@@ -1,0 +1,34 @@
+UltrametricPotentials.Transport.plans_compact {n : ℕ} (μ ν : Weights n) : IsCompact (plans μ ν)
+UltrametricPotentials.Transport.W1_minimum {n : ℕ} {μ ν : Weights n} (b : Table n) (hμ : Probability μ)
+  (hν : Probability ν) : IsLeast (cost b '' plans μ ν) (W1 b μ ν)
+UltrametricPotentials.Transport.W1_le_iff {n : ℕ} {μ ν : Weights n} (b : Table n) (hμ : Probability μ)
+  (hν : Probability ν) (r : ℝ) : W1 b μ ν ≤ r ↔ ∃ p ∈ plans μ ν, cost b p ≤ r
+UltrametricPotentials.Transport.WassersteinPoint.distance {n : ℕ} {D : Moments.Flip.LabelMetric n}
+  (x y : WassersteinPoint D) : dist x y = W1 D.table x.mass.weights y.mass.weights
+UltrametricPotentials.Transport.W1_triangle {n : ℕ} {μ ν ξ : Weights n} {b : Table n} (u : PositiveUltra b)
+  (hμ : Probability μ) (hν : Probability ν) (hξ : Probability ξ) : W1 b μ ξ ≤ W1 b μ ν + W1 b ν ξ
+UltrametricPotentials.Transport.W1_from_vertex {n : ℕ} {ν : Weights n} (b : Table n) (w : Fin n) (hν : Probability ν) :
+  W1 b (vertex w) ν = ∑ j, b w j * ν j
+UltrametricPotentials.Transport.cutNorm_le_W1 {n : ℕ} {μ ν : Weights n} {b : Table n} (hn : 2 ≤ n) (u : PositiveUltra b)
+  (hμ : Probability μ) (hν : Probability ν) : cutNorm b (μ - ν) ≤ W1 b μ ν
+UltrametricPotentials.Transport.W1_equidistant {n : ℕ} {μ ν : Weights n} {b : Table n} {d : ℝ} (hn : 2 ≤ n)
+  (u : PositiveUltra b) (hμ : Probability μ) (hν : Probability ν) (hd : ∀ (i j : Fin n), i ≠ j → b i j = d) :
+  W1 b μ ν = cutNorm b (μ - ν) ∧ W1 b μ ν = d / 2 * ∑ i, |(μ - ν) i| ∧ cost b (excessPlan μ ν) = W1 b μ ν
+UltrametricPotentials.Transport.W1Three_iff_coupled (C : ℝ) : W1Three C ↔ TraceObstruction.Coupled C
+UltrametricPotentials.Transport.sample_ratio {a : ℝ} {φ : Coordinates 3} (ha : 0 < a) (ha1 : a < 1)
+  (tr : Traces (TraceObstruction.sites a) (TraceObstruction.length a) φ) :
+  W1 (TraceObstruction.length a) (φ (TraceObstruction.sites a 2)) (φ (sample a)) /
+      euclidean (TraceObstruction.sites a 2) (sample a) =
+    √(2 - a)
+UltrametricPotentials.Transport.proposition_2_4 (C : ℝ) (nn : 0 ≤ C) :
+  (ScalarUniform C → √2 ≤ C) ∧ (W1Uniform C → √2 ≤ C)
+UltrametricPotentials.Transport.W1_lower {C : ℝ} (h : W1Uniform C) : √2 ≤ C
+UltrametricPotentials.Transport.strict_gap {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
+  W1 (TraceObstruction.length a) (vertex 2) (mixture a) - cutNorm (TraceObstruction.length a) (vertex 2 - mixture a) =
+      a * (1 - a) / 2 ∧
+    cutNorm (TraceObstruction.length a) (vertex 2 - mixture a) < W1 (TraceObstruction.length a) (vertex 2) (mixture a)
+UltrametricPotentials.Transport.half_values :
+  cutNorm (TraceObstruction.length (1 / 2)) (vertex 2 - mixture (1 / 2)) = 5 / 8 ∧
+    W1 (TraceObstruction.length (1 / 2)) (vertex 2) (mixture (1 / 2)) = 3 / 4
+UltrametricPotentials.Transport.half_no_extension :
+  ¬W1Extension (TraceObstruction.sites (1 / 2)) (TraceObstruction.length (1 / 2)) (2 / √3)

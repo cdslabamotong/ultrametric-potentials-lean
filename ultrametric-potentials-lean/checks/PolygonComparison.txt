@@ -1,0 +1,3 @@
+'UltrametricPotentials.Intrinsic.OrderFree.full_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.OrderFree.three_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.OrderFree.polygon_target' depends on axioms: [propext, Classical.choice, Quot.sound]

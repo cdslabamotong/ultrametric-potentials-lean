@@ -1,0 +1,513 @@
+def UltrametricPotentials.Moments.Present.Oriented : Collapse.Faces → Vary.Config → Prop :=
+fun K p => ∀ (i j k : ℕ), i < j → j < k → {i, j, k} ∈ K → 0 ≤ area (p i) (p j) (p k)
+def UltrametricPotentials.Moments.Present.StrictFaces : Collapse.Faces → Vary.Config → Prop :=
+fun K p => ∀ (i j k : ℕ), i < j → j < k → {i, j, k} ∈ K → 0 < area (p i) (p j) (p k)
+def UltrametricPotentials.Moments.Collapse.cornerDist : Collapse.Faces → ℕ → Vary.Config → ℕ → ℕ → ℝ :=
+fun K n p => Vary.distances (Collapse.cells K) Perturb.corner (Perturb.position p n)
+structure UltrametricPotentials.Moments.Reduce.Interpolation.{u_3} (Y : Type u_3) [MetricSpace Y] : Type u_3
+number of parameters: 2
+fields:
+  UltrametricPotentials.Moments.Reduce.Interpolation.path : Y → Y → ℝ → Y
+  UltrametricPotentials.Moments.Reduce.Interpolation.start : ∀ (a b : Y), self.path a b 0 = a
+  UltrametricPotentials.Moments.Reduce.Interpolation.finish : ∀ (a b : Y), self.path a b 1 = b
+  UltrametricPotentials.Moments.Reduce.Interpolation.reverse : ∀ (a b : Y),
+      ∀ t ∈ Set.Icc 0 1, self.path a b (1 - t) = self.path b a t
+  UltrametricPotentials.Moments.Reduce.Interpolation.speed : ∀ (a b : Y),
+      ∀ s ∈ Set.Icc 0 1, ∀ t ∈ Set.Icc 0 1, s ≤ t → dist (self.path a b s) (self.path a b t) ≤ (t - s) * dist a b
+constructor:
+  UltrametricPotentials.Moments.Reduce.Interpolation.mk.{u_3} {Y : Type u_3} [MetricSpace Y] (path : Y → Y → ℝ → Y)
+    (start : ∀ (a b : Y), path a b 0 = a) (finish : ∀ (a b : Y), path a b 1 = b)
+    (reverse : ∀ (a b : Y), ∀ t ∈ Set.Icc 0 1, path a b (1 - t) = path b a t)
+    (speed :
+      ∀ (a b : Y), ∀ s ∈ Set.Icc 0 1, ∀ t ∈ Set.Icc 0 1, s ≤ t → dist (path a b s) (path a b t) ≤ (t - s) * dist a b) :
+    Reduce.Interpolation Y
+def UltrametricPotentials.Moments.Reduce.MetricCases.{u_1} : {α : Type} →
+  {Y : Type u_1} →
+    [inst : MetricSpace Y] → ℕ → (α → Plane) → (α → Y) → (α → α → ℝ) → ℝ → Reduce.Interpolation Y → Prop :=
+fun {α} {Y} [MetricSpace Y] N p v u k J =>
+  ∀ m ≤ N,
+    ∀ (U : Present.Pattern m) (ι : ℕ → α),
+      Present.StrictFaces U.faces (p ∘ ι) →
+        (∀ i ≤ m, ∀ j ≤ m, u (ι i) (ι j) ≤ Collapse.cornerDist U.faces m (p ∘ ι) i j) →
+          Reduce.Solution U (p ∘ ι) (fun i => v (ι ↑i)) (fun i j => u (ι ↑i) (ι ↑j)) k J
+def UltrametricPotentials.Moments.Reduce.Solution.{u_1} : {Y : Type u_1} →
+  [inst : MetricSpace Y] →
+    {n : ℕ} →
+      Present.Pattern n →
+        Vary.Config → (Fin (n + 1) → Y) → (Fin (n + 1) → Fin (n + 1) → ℝ) → ℝ → Reduce.Interpolation Y → Prop :=
+fun {Y} [MetricSpace Y] {n} T q v u k J =>
+  ∃ G,
+    (∀ (x y : ⋯.Space q), dist (G x) (G y) ≤ k * dist x y) ∧
+      (∀ i ≤ n, G (Reduce.projection ⋯ q (Perturb.corner i)) = v (Reduce.index n i)) ∧
+        ∀ (i j : ℕ),
+          Reduce.RimSide n i j →
+            Collapse.cornerDist T.faces n q i j = u (Reduce.index n i) (Reduce.index n j) →
+              ∀ t ∈ Set.Icc 0 1,
+                G (Reduce.projection ⋯ q (Reduce.edgePoint i j t)) =
+                  J.path (v (Reduce.index n i)) (v (Reduce.index n j)) t
+UltrametricPotentials.Moments.Reduce.section_5_1_disk.{u_1} {Y : Type u_1} [MetricSpace Y] {k : ℝ} {n : ℕ}
+  {q : Vary.Config} {T : Present.Pattern n} {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ}
+  (J : Reduce.Interpolation Y) (ok : Present.Oriented T.faces q) (hk : 0 ≤ k)
+  (lower : ∀ (a b : Fin (n + 1)), u a b ≤ Collapse.cornerDist T.faces n q ↑a ↑b)
+  (symm : ∀ (a b : Fin (n + 1)), u a b = u b a) (ultra : ∀ (a b c : Fin (n + 1)), u a b ≤ max (u a c) (u c b))
+  (span : ∀ (a b : Fin (n + 1)), dist (v a) (v b) ≤ k * u a b)
+  (positive : Reduce.MetricCases n (Reduce.place q) v u k J) : Reduce.Solution T q v u k J
+UltrametricPotentials.Moments.Reduce.metric_to_chart.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {k : ℝ} {n : ℕ} {ι : ℕ → α} {T : Present.Pattern n} {v : α → Y} {u : α → α → ℝ} (J : Reduce.Interpolation Y)
+  (sol : Reduce.Solution T (p ∘ ι) (fun i => v (ι ↑i)) (fun i j => u (ι ↑i) (ι ↑j)) k J) :
+  ∃ F, Reduce.ChartMap ι (p ∘ ι) n k (Reduce.TightRule p v u J.test) T.faces F
+def UltrametricPotentials.Moments.Reduce.seg : Plane → Plane → Set Plane :=
+fun a b => {x | ∃ t ∈ Set.Icc 0 1, x = point a b t}
+def UltrametricPotentials.Moments.Reduce.tri : Plane → Plane → Plane → Set Plane :=
+fun a b c => {x | ∃ s t, 0 ≤ s ∧ 0 ≤ t ∧ s + t ≤ 1 ∧ x = Vary.mix3 a b c s t}
+UltrametricPotentials.Moments.Reduce.crossing {a b d x y : Plane} {t : ℝ} (ht : t ∈ Set.Ioo 0 1)
+  (hx : x ∈ Reduce.tri a (point a b t) d) (hy : y ∈ Reduce.tri (point a b t) b d) :
+  ∃ z ∈ Reduce.seg (point a b t) d, z ∈ Reduce.seg x y
+UltrametricPotentials.Moments.Reduce.overlap {a b d : Plane} {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
+  Reduce.tri a (point a b t) d ∩ Reduce.tri (point a b t) b d = Reduce.seg (point a b t) d
+UltrametricPotentials.Moments.Reduce.patch_union {a b d : Plane} {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
+  Reduce.tri a (point a b t) d ∪ Reduce.tri (point a b t) b d = Reduce.tri a b d
+UltrametricPotentials.Moments.Reduce.flip_walk.{u_2} {a b c d : Plane} {t : ℝ} {X : Type u_2} {D : X → Plane}
+  {j : Plane → X} {u v : X} {r : ℝ} {F : Finset (Set X)} (ht : t ∈ Set.Ioo 0 1) (e : c = point a b t)
+  (dev : ∀ z ∈ Reduce.tri a b d, D (j z) = z) :
+  Vary.Path (insert (j '' Reduce.tri a b c) (insert (j '' Reduce.tri a b d) F)) D u v r ↔
+    Vary.Path (Reduce.halves F j a b c d) D u v r
+UltrametricPotentials.Moments.Reduce.flip_metric.{u_2} {a b c d : Plane} {t : ℝ} {X : Type u_2} {D : X → Plane}
+  {j : Plane → X} (ht : t ∈ Set.Ioo 0 1) (e : c = point a b t) (dev : ∀ z ∈ Reduce.tri a b d, D (j z) = z)
+  (F : Finset (Set X)) (u v : X) :
+  Vary.travel (insert (j '' Reduce.tri a b c) (insert (j '' Reduce.tri a b d) F)) D u v =
+    Vary.travel (Reduce.halves F j a b c d) D u v
+UltrametricPotentials.Moments.Reduce.delete_zero_metric.{u_2} {X : Type u_2} (F : Finset (Set X)) (j : Plane → X)
+  (D : X → Plane) (a c : Plane) (u v : X) {W : Set X} (hw : W ∈ F) (side : j '' Reduce.seg a c ⊆ W) :
+  Vary.travel (insert (j '' Reduce.tri a a c) F) D u v = Vary.travel F D u v
+inductive UltrametricPotentials.Moments.Reduce.Arm : Type → Type
+number of parameters: 1
+constructors:
+UltrametricPotentials.Moments.Reduce.Arm.side : {α : Type} → Reduce.Arm α
+UltrametricPotentials.Moments.Reduce.Arm.fork : {α : Type} → Reduce.Arm α → α → Reduce.Arm α → Reduce.Arm α
+structure UltrametricPotentials.Moments.Reduce.Disk (α : Type) : Type
+number of parameters: 1
+fields:
+  UltrametricPotentials.Moments.Reduce.Disk.a : α
+  UltrametricPotentials.Moments.Reduce.Disk.b : α
+  UltrametricPotentials.Moments.Reduce.Disk.left : Reduce.Arm α
+  UltrametricPotentials.Moments.Reduce.Disk.right : Reduce.Arm α
+constructor:
+  UltrametricPotentials.Moments.Reduce.Disk.mk {α : Type} (a b : α) (left right : Reduce.Arm α) : Reduce.Disk α
+def UltrametricPotentials.Moments.Reduce.Fits.{u_1} : {α : Type} →
+  {Y : Type u_1} →
+    [inst : MetricSpace Y] → (α → Plane) → ℝ → Reduce.Rule α Y → Reduce.Arm α → α → α → (Plane → Y) → Prop :=
+fun {α} {Y} [MetricSpace Y] p k Q x x_1 x_2 x_3 =>
+  Reduce.Arm.brecOn (motive := fun x => α → α → (Plane → Y) → Prop) x
+    (fun x f x_4 x_5 x_6 =>
+      (match (motive :=
+          (x : Reduce.Arm α) →
+            α → α → (Plane → Y) → Reduce.Arm.below (motive := fun x => α → α → (Plane → Y) → Prop) x → Prop)
+          x, x_4, x_5, x_6 with
+        | Reduce.Arm.side, a, b, f => fun x => Reduce.Accept p k Q a b f
+        | L.fork c R, a, b, f => fun x =>
+          ∃ g,
+            Reduce.Short k (Reduce.tri (p a) (p c) (p b)) g ∧
+              Set.EqOn f g (Reduce.seg (p a) (p b)) ∧ x.1.1 a c g ∧ x.2.1 c b g)
+        f)
+    x_1 x_2 x_3
+def UltrametricPotentials.Moments.Reduce.Accept.{u_1} : {α : Type} →
+  {Y : Type u_1} → [inst : MetricSpace Y] → (α → Plane) → ℝ → Reduce.Rule α Y → α → α → (Plane → Y) → Prop :=
+fun {α} {Y} [MetricSpace Y] p k Q a b f =>
+  Reduce.Short k (Reduce.seg (p a) (p b)) f ∧ ∃ g, Q a b g ∧ Set.EqOn f g (Reduce.seg (p a) (p b))
+def UltrametricPotentials.Moments.Reduce.Solves.{u_1} : {α : Type} →
+  {Y : Type u_1} → [inst : MetricSpace Y] → (α → Plane) → ℝ → Reduce.Rule α Y → Reduce.Disk α → Prop :=
+fun {α} {Y} [MetricSpace Y] p k Q S => ∃ f, Reduce.Fits p k Q S.left S.a S.b f ∧ Reduce.Fits p k Q S.right S.b S.a f
+UltrametricPotentials.Moments.Reduce.flip_iff.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {a b c d : α} {k t : ℝ} {B C L R : Reduce.Arm α} {Q : Reduce.Rule α Y} (ht : t ∈ Set.Ioo 0 1)
+  (e : p c = point (p a) (p b) t) :
+  Reduce.Solves p k Q (Reduce.focus a b c (L.fork d R) B C) ↔ Reduce.Solves p k Q (Reduce.focus d c a (R.fork b B) C L)
+UltrametricPotentials.Moments.Reduce.flip_valid {α : Type} {p : α → Plane} {a b c d : α} {t : ℝ}
+  {B C L R : Reduce.Arm α} (ht : t ∈ Set.Ioo 0 1) (e : p c = point (p a) (p b) t)
+  (h : Reduce.Valid p (Reduce.focus a b c (L.fork d R) B C)) : Reduce.Valid p (Reduce.focus d c a (R.fork b B) C L)
+UltrametricPotentials.Moments.Reduce.positive_drop {a b c d : Plane} {t : ℝ} (hc : c ∈ Reduce.seg a b)
+  (ht : t ∈ Set.Ioo 0 1) (e : c = point a b t) (u : 0 < area a d b) :
+  Reduce.charge a b c + Reduce.charge a d b - (Reduce.charge d c a + Reduce.charge d b c) = 2 * Perturb.length a b
+UltrametricPotentials.Moments.Reduce.flat_drop {a b c d : Plane} (hc : c ∈ Reduce.seg a b) (hd : d ∈ Reduce.seg a b) :
+  Reduce.charge a b c + Reduce.charge a d b - (Reduce.charge d c a + Reduce.charge d b c) =
+    2 * (Perturb.length a b - Perturb.length c d)
+UltrametricPotentials.Moments.Reduce.flip_drop {α : Type} {a b c d : α} {L R B C : Reduce.Arm α} {p : α → Plane} {t : ℝ}
+  (ne : p a ≠ p b) (ht : t ∈ Set.Ioo 0 1) (e : p c = point (p a) (p b) t) (valid : 0 ≤ area (p a) (p d) (p b))
+  (long :
+    area (p a) (p d) (p b) = 0 →
+      Perturb.length (p a) (p d) ≤ Perturb.length (p a) (p b) ∧
+        Perturb.length (p d) (p b) ≤ Perturb.length (p a) (p b)) :
+  Reduce.mass p (Reduce.focus d c a (R.fork b B) C L) < Reduce.mass p (Reduce.focus a b c (L.fork d R) B C)
+def UltrametricPotentials.Moments.Reduce.charge : Plane → Plane → Plane → ℝ :=
+fun a b c => if area a b c = 0 then Perturb.length a b + Perturb.length b c + Perturb.length c a else 0
+def UltrametricPotentials.Moments.Reduce.mass : {α : Type} → (α → Plane) → Reduce.Disk α → ℝ :=
+fun {α} p S => Reduce.cost p S.left S.a S.b + Reduce.cost p S.right S.b S.a
+inductive UltrametricPotentials.Moments.Reduce.Route : {α : Type} → (α → Plane) → Reduce.Disk α → Reduce.Disk α → Prop
+number of parameters: 2
+constructors:
+UltrametricPotentials.Moments.Reduce.Route.stay : ∀ {α : Type} {p : α → Plane} (S : Reduce.Disk α), Reduce.Route p S S
+UltrametricPotentials.Moments.Reduce.Route.swap : ∀ {α : Type} {p : α → Plane} (S : Reduce.Disk α),
+  Reduce.Route p S S.swap
+UltrametricPotentials.Moments.Reduce.Route.turn : ∀ {α : Type} {p : α → Plane} (a b c : α) (A B C : Reduce.Arm α),
+  Reduce.Route p (Reduce.focus a b c A B C) (Reduce.focus b c a B C A)
+UltrametricPotentials.Moments.Reduce.Route.replace : ∀ {α : Type} {p : α → Plane} {a b c d : α} {L R B C : Reduce.Arm α}
+  {t : ℝ},
+  t ∈ Set.Ioo 0 1 →
+    p c = point (p a) (p b) t →
+      Reduce.mass p (Reduce.focus d c a (R.fork b B) C L) < Reduce.mass p (Reduce.focus a b c (L.fork d R) B C) →
+        Reduce.Route p (Reduce.focus a b c (L.fork d R) B C) (Reduce.focus d c a (R.fork b B) C L)
+UltrametricPotentials.Moments.Reduce.Route.trans : ∀ {α : Type} {p : α → Plane} {S T U : Reduce.Disk α},
+  Reduce.Route p S T → Reduce.Route p T U → Reduce.Route p S U
+inductive UltrametricPotentials.Moments.Reduce.Stop : {α : Type} → (α → Plane) → Reduce.Disk α → Prop
+number of parameters: 2
+constructors:
+UltrametricPotentials.Moments.Reduce.Stop.positive : ∀ {α : Type} {p : α → Plane} {S : Reduce.Disk α},
+  Reduce.Positive p S → Reduce.Stop p S
+UltrametricPotentials.Moments.Reduce.Stop.zero : ∀ {α : Type} {p : α → Plane} {a b c : α} {A B C : Reduce.Arm α},
+  p a = p b → Reduce.Stop p (Reduce.focus a b c A B C)
+UltrametricPotentials.Moments.Reduce.Stop.boundary : ∀ {α : Type} {p : α → Plane} {a b c : α} {B C : Reduce.Arm α}
+  {t : ℝ},
+  p a ≠ p b → t ∈ Set.Ioo 0 1 → p c = point (p a) (p b) t → Reduce.Stop p (Reduce.focus a b c Reduce.Arm.side B C)
+UltrametricPotentials.Moments.Reduce.no_infinite_flips {α : Type} [Finite α] (p : α → Plane) (z : ℕ → Reduce.Disk α)
+  (step : ∀ (i : ℕ), Reduce.Route p (z i) (z (i + 1)))
+  (drop : ∀ (i : ℕ), Reduce.mass p (z (i + 1)) < Reduce.mass p (z i)) : False
+UltrametricPotentials.Moments.Reduce.finite_reduction {α : Type} {p : α → Plane} {S : Reduce.Disk α} [Finite α]
+  (ok : Reduce.Valid p S) : ∃ T, Reduce.Route p S T ∧ Reduce.Valid p T ∧ T.size = S.size ∧ Reduce.Stop p T
+UltrametricPotentials.Moments.Reduce.Route.preserve.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {k : ℝ} {S : Reduce.Disk α} {Q : Reduce.Rule α Y} {T : Reduce.Disk α} (h : Reduce.Route p S T) :
+  Reduce.Solves p k Q S ↔ Reduce.Solves p k Q T
+UltrametricPotentials.Moments.Reduce.Route.rim {α : Type} {p : α → Plane} {S T : Reduce.Disk α}
+  (h : Reduce.Route p S T) : S.rim ~r T.rim
+UltrametricPotentials.Moments.Reduce.numbered_positive {α : Type} {p : α → Plane} {S : Reduce.Disk α}
+  (pos : Reduce.Positive p S) (size : 0 < S.size) :
+  ∃ T ι A,
+    Reduce.Code ι 0 (S.size + 1) T.faces A ∧
+      Present.StrictFaces T.faces (p ∘ ι) ∧ Reduce.Route p S (Reduce.outer ι (S.size + 1) A)
+structure UltrametricPotentials.Moments.Reduce.Data.{u_1, u_2} {α : Type} {Y : Type u_1} {X : Type u_2} [MetricSpace X]
+  (w : α → X) (v : α → Y) (u : α → α → ℝ) : Prop
+number of parameters: 7
+fields:
+  UltrametricPotentials.Moments.Reduce.Data.bound : ∀ (a b : α), u a b ≤ dist (w a) (w b)
+  UltrametricPotentials.Moments.Reduce.Data.symm : ∀ (a b : α), u a b = u b a
+  UltrametricPotentials.Moments.Reduce.Data.ultra : ∀ (a b c : α), u a b ≤ max (u a c) (u c b)
+  UltrametricPotentials.Moments.Reduce.Data.identify : ∀ (a b : α), w a = w b → v a = v b
+constructor:
+  UltrametricPotentials.Moments.Reduce.Data.mk.{u_1, u_2} {α : Type} {Y : Type u_1} {X : Type u_2} [MetricSpace X]
+    {w : α → X} {v : α → Y} {u : α → α → ℝ} (bound : ∀ (a b : α), u a b ≤ dist (w a) (w b))
+    (symm : ∀ (a b : α), u a b = u b a) (ultra : ∀ (a b c : α), u a b ≤ max (u a c) (u c b))
+    (identify : ∀ (a b : α), w a = w b → v a = v b) : Reduce.Data w v u
+def UltrametricPotentials.Moments.Reduce.TightRule.{u_1} : {α : Type} →
+  {Y : Type u_1} → (α → Plane) → (α → Y) → (α → α → ℝ) → (Y → Y → ℝ → Y → Prop) → Reduce.Rule α Y :=
+fun {α} {Y} p v u P a b f =>
+  Reduce.Ends p v a b f ∧
+    (p a ≠ p b → Perturb.length (p a) (p b) = u a b → ∀ t ∈ Set.Icc 0 1, P (v a) (v b) t (f (point (p a) (p b) t)))
+def UltrametricPotentials.Moments.Reduce.Smaller.{u_1, u_2} : {α : Type} →
+  {Y : Type u_1} →
+    [inst : MetricSpace Y] →
+      {X : Type u_2} → [inst : MetricSpace X] → (α → Plane) → (α → X) → ℝ → Reduce.Rule α Y → ℕ → Prop :=
+fun {α} {Y} [MetricSpace Y] {X} [MetricSpace X] p w k Q n =>
+  ∀ (T : Reduce.Disk α), T.size < n → Reduce.Valid p T → Reduce.Solves p 1 (Reduce.Ends p w) T → Reduce.Solves p k Q T
+UltrametricPotentials.Moments.Reduce.zero_split.{u_2} {α : Type} {p : α → Plane} {a b : α} {k : ℝ} {A R : Reduce.Arm α}
+  {X : Type u_2} [MetricSpace X] {w : α → X}
+  (h : Reduce.Solves p k (Reduce.Ends p w) { a := a, b := b, left := A, right := R }) :
+  Reduce.Solves p k (Reduce.Ends p w) { a := a, b := b, left := A, right := Reduce.Arm.side } ∧
+    Reduce.Solves p k (Reduce.Ends p w) { a := a, b := b, left := Reduce.Arm.side, right := R }
+UltrametricPotentials.Moments.Reduce.zero_join.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane} {a b : α}
+  {k : ℝ} {A R : Reduce.Arm α} {Q : Reduce.Rule α Y} {v : α → Y} (z : p a = p b) (anc : Reduce.Anchors p v Q)
+  (l : Reduce.Solves p k Q { a := a, b := b, left := A, right := Reduce.Arm.side })
+  (r : Reduce.Solves p k Q { a := a, b := b, left := Reduce.Arm.side, right := R }) :
+  Reduce.Solves p k Q { a := a, b := b, left := A, right := R }
+UltrametricPotentials.Moments.Reduce.merge_iff.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {a b c : α} {k : ℝ} {B C : Reduce.Arm α} {v : α → Y} (z : p a = p b) (same : v a = v b) :
+  Reduce.Solves p k (Reduce.Ends p v) (Reduce.focus a b c Reduce.Arm.side B C) ↔
+    Reduce.Solves p k (Reduce.Ends p v) { a := a, b := c, left := B, right := C }
+UltrametricPotentials.Moments.Reduce.reduce_zero.{u_1, u_2} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {a b c : α} {k : ℝ} {A B C : Reduce.Arm α} {X : Type u_2} [MetricSpace X] {w : α → X} {v : α → Y} {u : α → α → ℝ}
+  {P : Y → Y → ℝ → Y → Prop} (data : Reduce.Data w v u) (z : p a = p b) (ok : Reduce.Valid p (Reduce.focus a b c A B C))
+  (h : Reduce.Solves p 1 (Reduce.Ends p w) (Reduce.focus a b c A B C))
+  (ih : Reduce.Smaller p w k (Reduce.TightRule p v u P) (Reduce.focus a b c A B C).size) :
+  Reduce.Solves p k (Reduce.TightRule p v u P) (Reduce.focus a b c A B C)
+UltrametricPotentials.Moments.Reduce.boundary_slack.{u_1, u_2} {α : Type} {Y : Type u_1} {p : α → Plane} {a b c : α}
+  {t : ℝ} {B C : Reduce.Arm α} {X : Type u_2} [MetricSpace X] {w : α → X} {v : α → Y} {u : α → α → ℝ}
+  (data : Reduce.Data w v u) (ne : p a ≠ p b) (ht : t ∈ Set.Ioo 0 1) (e : p c = point (p a) (p b) t)
+  (h : Reduce.Solves p 1 (Reduce.Ends p w) (Reduce.focus a b c Reduce.Arm.side B C)) :
+  u a b < Perturb.length (p a) (p b)
+UltrametricPotentials.Moments.Reduce.reduce_boundary.{u_1, u_2} {α : Type} {Y : Type u_1} [MetricSpace Y]
+  {p : α → Plane} {a b c : α} {k t : ℝ} {B C : Reduce.Arm α} {X : Type u_2} [MetricSpace X] {w : α → X} {v : α → Y}
+  {u : α → α → ℝ} {P : Y → Y → ℝ → Y → Prop} (data : Reduce.Data w v u) (ne : p a ≠ p b) (ht : t ∈ Set.Ioo 0 1)
+  (e : p c = point (p a) (p b) t) (ok : Reduce.Valid p (Reduce.focus a b c Reduce.Arm.side B C))
+  (h : Reduce.Solves p 1 (Reduce.Ends p w) (Reduce.focus a b c Reduce.Arm.side B C))
+  (ih : Reduce.Smaller p w k (Reduce.TightRule p v u P) (Reduce.focus a b c Reduce.Arm.side B C).size) :
+  Reduce.Solves p k (Reduce.TightRule p v u P) (Reduce.focus a b c Reduce.Arm.side B C)
+UltrametricPotentials.Moments.Reduce.section_5_1_reduction.{u_1, u_2} {α : Type} {Y : Type u_1} [MetricSpace Y]
+  {p : α → Plane} {k : ℝ} {S : Reduce.Disk α} {X : Type u_2} [MetricSpace X] {w : α → X} {v : α → Y} {u : α → α → ℝ}
+  {P : Y → Y → ℝ → Y → Prop} [Finite α] (data : Reduce.Data w v u) (ok : Reduce.Valid p S)
+  (h : Reduce.Solves p 1 (Reduce.Ends p w) S)
+  (pos :
+    ∀ (T : Reduce.Disk α),
+      T.size ≤ S.size →
+        Reduce.Positive p T → Reduce.Solves p 1 (Reduce.Ends p w) T → Reduce.Solves p k (Reduce.TightRule p v u P) T) :
+  Reduce.Solves p k (Reduce.TightRule p v u P) S
+UltrametricPotentials.Moments.Reduce.segment_base.{u_1, u_2} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {a b : α} {k : ℝ} {X : Type u_2} [MetricSpace X] {w : α → X} {v : α → Y} {u : α → α → ℝ} (J : Reduce.Interpolation Y)
+  (data : Reduce.Data w v u) (hk : 0 ≤ k) (span : ∀ (a b : α), dist (v a) (v b) ≤ k * u a b)
+  (h : Reduce.Solves p 1 (Reduce.Ends p w) { a := a, b := b, left := Reduce.Arm.side, right := Reduce.Arm.side }) :
+  Reduce.Solves p k (Reduce.TightRule p v u J.test)
+    { a := a, b := b, left := Reduce.Arm.side, right := Reduce.Arm.side }
+inductive UltrametricPotentials.Moments.Reduce.Code : {α : Type} →
+  (ℕ → α) → ℕ → ℕ → Collapse.Faces → Reduce.Arm α → Prop
+number of parameters: 2
+constructors:
+UltrametricPotentials.Moments.Reduce.Code.side : ∀ {α : Type} {ι : ℕ → α} (i : ℕ),
+  Reduce.Code ι i (i + 1) ∅ Reduce.Arm.side
+UltrametricPotentials.Moments.Reduce.Code.cut : ∀ {α : Type} {ι : ℕ → α} {l m r : ℕ} {K H : Collapse.Faces}
+  {A B : Reduce.Arm α},
+  l < m →
+    m < r →
+      Reduce.Code ι l m K A → Reduce.Code ι m r H B → Reduce.Code ι l r (insert {l, m, r} (K ∪ H)) (A.fork (ι m) B)
+def UltrametricPotentials.Moments.Reduce.ChartMap.{u_1} : {α : Type} →
+  {Y : Type u_1} →
+    [inst : MetricSpace Y] →
+      (ℕ → α) → Vary.Config → ℕ → ℝ → Reduce.Rule α Y → Collapse.Faces → (Perturb.Node → Y) → Prop :=
+fun {α} {Y} [MetricSpace Y] ι q n k Q K F =>
+  Reduce.Local q n k K F ∧ (∀ i < n, Reduce.Trace ι q n Q F i (i + 1)) ∧ Reduce.Trace ι q n Q F n 0
+UltrametricPotentials.Moments.Reduce.outer_iff.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane} {k : ℝ}
+  {n : ℕ} {A : Reduce.Arm α} {ι : ℕ → α} {Q : Reduce.Rule α Y} {T : Present.Pattern n}
+  (code : Reduce.Code ι 0 n T.faces A) :
+  Reduce.Solves p k Q (Reduce.outer ι n A) ↔ ∃ F, Reduce.ChartMap ι (p ∘ ι) n k Q T.faces F
+UltrametricPotentials.Moments.Reduce.Local.descend.{u_1} {Y : Type u_1} [MetricSpace Y] {k : ℝ} {n : ℕ}
+  {K : Collapse.Faces} {q : Vary.Config} {F : Perturb.Node → Y} (h : Reduce.Local q n k K F) (hk : 0 ≤ k)
+  (H : Collapse.Boundary K n) :
+  ∃ G, (∀ (x y : H.Space q), dist (G x) (G y) ≤ k * dist x y) ∧ ∀ (x : Collapse.Point K), G (H.project q x) = F ↑x
+UltrametricPotentials.Moments.Reduce.route_bound.{u_1} {Y : Type u_1} [MetricSpace Y] {n : ℕ} {q : Vary.Config}
+  {T : Present.Pattern n} {A : Reduce.Arm (Fin (n + 1))} {S : Reduce.Disk (Fin (n + 1))}
+  (code : Reduce.Code (Reduce.index n) 0 n T.faces A)
+  (r : Reduce.Route (Reduce.place q) (Reduce.outer (Reduce.index n) n A) S) {v : Fin (n + 1) → Y}
+  (h : Reduce.Solves (Reduce.place q) 1 (Reduce.Ends (Reduce.place q) v) S) (a b : Fin (n + 1)) :
+  dist (v a) (v b) ≤ Collapse.cornerDist T.faces n q ↑a ↑b
+UltrametricPotentials.Moments.Reduce.route_sharp {n : ℕ} {q : Vary.Config} {T : Present.Pattern n}
+  {A : Reduce.Arm (Fin (n + 1))} {S : Reduce.Disk (Fin (n + 1))} (code : Reduce.Code (Reduce.index n) 0 n T.faces A)
+  (r : Reduce.Route (Reduce.place q) (Reduce.outer (Reduce.index n) n A) S) :
+  Reduce.Solves (Reduce.place q) 1 (Reduce.Ends (Reduce.place q) (Reduce.Ref T q)) S ∧
+    ∀ (a b : Fin (n + 1)), dist (Reduce.Ref T q a) (Reduce.Ref T q b) = Collapse.cornerDist T.faces n q ↑a ↑b
+UltrametricPotentials.Moments.Reduce.pattern_reduction.{u_1} {Y : Type u_1} [MetricSpace Y] {k : ℝ} {n : ℕ}
+  {q : Vary.Config} {T : Present.Pattern n} {P : Y → Y → ℝ → Y → Prop} {v : Fin (n + 1) → Y}
+  {u : Fin (n + 1) → Fin (n + 1) → ℝ} (data : Reduce.Data (Reduce.Ref T q) v u) (ok : Present.Oriented T.faces q)
+  (hk : 0 ≤ k)
+  (pos :
+    ∀ (S : Reduce.Disk (Fin (n + 1))),
+      S.size + 1 ≤ n →
+        Reduce.Positive (Reduce.place q) S →
+          Reduce.Solves (Reduce.place q) 1 (Reduce.Ends (Reduce.place q) (Reduce.Ref T q)) S →
+            Reduce.Solves (Reduce.place q) k (Reduce.TightRule (Reduce.place q) v u P) S) :
+  ∃ G,
+    (∀ (x y : ⋯.Space q), dist (G x) (G y) ≤ k * dist x y) ∧
+      (∀ i ≤ n, G (Reduce.projection ⋯ q (Perturb.corner i)) = v (Reduce.index n i)) ∧
+        (∀ i < n,
+            Reduce.Follows (Reduce.place q) (Reduce.index n) n (Reduce.TightRule (Reduce.place q) v u P)
+              (G ∘ Reduce.projection ⋯ q) i (i + 1)) ∧
+          Reduce.Follows (Reduce.place q) (Reduce.index n) n (Reduce.TightRule (Reduce.place q) v u P)
+            (G ∘ Reduce.projection ⋯ q) n 0
+UltrametricPotentials.Moments.Reduce.degenerate_reduction.{u_1} {Y : Type u_1} [MetricSpace Y] {k : ℝ} {n : ℕ}
+  {q : Vary.Config} {T : Present.Pattern n} {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ}
+  (J : Reduce.Interpolation Y) (ok : Present.Oriented T.faces q) (hk : 0 ≤ k)
+  (lower : ∀ (a b : Fin (n + 1)), u a b ≤ Collapse.cornerDist T.faces n q ↑a ↑b)
+  (symm : ∀ (a b : Fin (n + 1)), u a b = u b a) (ultra : ∀ (a b c : Fin (n + 1)), u a b ≤ max (u a c) (u c b))
+  (span : ∀ (a b : Fin (n + 1)), dist (v a) (v b) ≤ k * u a b) (pos : Reduce.PositiveCases n (Reduce.place q) v u k J) :
+  Reduce.Solution T q v u k J
+UltrametricPotentials.Moments.Reduce.Check.collapsed_diagonal :
+  Perturb.length Reduce.Check.C Reduce.Check.C = 0 ∧
+    Reduce.charge Reduce.Check.A Reduce.Check.B Reduce.Check.C +
+          Reduce.charge Reduce.Check.A Reduce.Check.C Reduce.Check.B -
+        (Reduce.charge Reduce.Check.C Reduce.Check.C Reduce.Check.A +
+          Reduce.charge Reduce.Check.C Reduce.Check.B Reduce.Check.C) =
+      8
+UltrametricPotentials.Moments.Reduce.Check.positive_neighbor :
+  let D := (0, -3);
+  Reduce.charge Reduce.Check.A Reduce.Check.B Reduce.Check.C + Reduce.charge Reduce.Check.A D Reduce.Check.B -
+      (Reduce.charge D Reduce.Check.C Reduce.Check.A + Reduce.charge D Reduce.Check.B Reduce.Check.C) =
+    8
+UltrametricPotentials.Moments.Reduce.Check.nonmaximal_edge :
+  let D := (9, 0);
+  Reduce.charge D Reduce.Check.C Reduce.Check.A + Reduce.charge D Reduce.Check.B Reduce.Check.C =
+    Reduce.charge Reduce.Check.A Reduce.Check.B Reduce.Check.C + Reduce.charge Reduce.Check.A D Reduce.Check.B + 6
+UltrametricPotentials.Moments.Reduce.Check.pentagon.{u_1} {Y : Type u_1} [MetricSpace Y] {p : ℕ → Plane} {v : ℕ → Y}
+  {k : ℝ} (z : p 0 = p 1) (e : v 0 = v 1) :
+  let L := Reduce.Arm.side.fork 2 Reduce.Arm.side;
+  let R := Reduce.Arm.side.fork 4 Reduce.Arm.side;
+  Reduce.Solves p k (Reduce.Ends p v) (Reduce.focus 0 1 3 Reduce.Arm.side L R) ↔
+    Reduce.Solves p k (Reduce.Ends p v) { a := 0, b := 3, left := L, right := R }
+'UltrametricPotentials.Moments.Reduce.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.seg_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.seg_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.seg_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.seg_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.rotate_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.swap_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.edge₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.edge₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.edge₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flat_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.sub_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.cover_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.len_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.len_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Short.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Short.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Short.paste' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.paste_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.paste_seg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Fits.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Fits.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.solve_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.focus_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.solve_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.rot_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.focus_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.focus_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.tri_rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.old_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.new_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_areas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_size' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.len_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.line_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.shorter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.on_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flat_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.positive_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Route.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Route.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Route.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Route.mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.arms_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.disks_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.routes_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.minimum_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.no_infinite_flips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Rooted.turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.every_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.every_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Flat.turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.longest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.finite_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.ends_anchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.tight_anchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Fits.ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.change_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.add_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.close_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.side_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Data.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Data.rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.collapse_identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.zero_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.zero_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.zero_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.merge_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.merge_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.merge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.all_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.reduce_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.boundary_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.boundary_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.reduce_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.reduction_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.section_5_1_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Code.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Code.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Code.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.edge_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.edge_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.on_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.edge_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.triangle_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.block_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.merge_canvas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Canvas.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.writes_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.build_canvas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.factor_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.written_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.restrict_canvas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.outer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Local.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Local.global_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Local.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.project_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.projected_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.end_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.ChartMap.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.trace_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.endpoint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.at_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.at_symbol' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.at_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.trunc_position' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.reference_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.initial_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.ref_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.data_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.route_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.route_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.follows_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.pattern_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.patch_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.old_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.replace_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.redundant_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.patch_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.halves_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.flip_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.delete_zero_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.inside_length' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.rim_length' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Route.rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.sequence_cut' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.inside_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.code_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.read_word' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.arm_numbering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.sorted_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Code.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.outer_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.numbered_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.witness_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.numbered_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.interpolate_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.segment_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.empty_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Interpolation.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.trace_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.positive_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.degenerate_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.rim_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.metric_to_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.section_5_1_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Check.mid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Check.axis_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Check.collapsed_diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Check.nonmaximal_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Check.positive_neighbor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Reduce.Check.pentagon' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,265 @@
+structure UltrametricPotentials.Moments.Flip.PairPos (a b c d : Plane) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Moments.Flip.PairPos.abc : 0 < area a b c
+  UltrametricPotentials.Moments.Flip.PairPos.adb : 0 < area a d b
+constructor:
+  UltrametricPotentials.Moments.Flip.PairPos.mk {a b c d : Plane} (abc : 0 < area a b c) (adb : 0 < area a d b) :
+    Flip.PairPos a b c d
+structure UltrametricPotentials.Moments.Flip.ConvexQuad (a b c d : Plane) : Prop
+number of parameters: 4
+parents:
+  UltrametricPotentials.Moments.Flip.ConvexQuad.toPairPos : Flip.PairPos a b c d
+fields:
+  UltrametricPotentials.Moments.Flip.PairPos.abc : 0 < area a b c
+  UltrametricPotentials.Moments.Flip.PairPos.adb : 0 < area a d b
+  UltrametricPotentials.Moments.Flip.ConvexQuad.dca : 0 < area d c a
+  UltrametricPotentials.Moments.Flip.ConvexQuad.dbc : 0 < area d b c
+constructor:
+  UltrametricPotentials.Moments.Flip.ConvexQuad.mk {a b c d : Plane} (toPairPos : Flip.PairPos a b c d)
+    (dca : 0 < area d c a) (dbc : 0 < area d b c) : Flip.ConvexQuad a b c d
+field notation resolution order:
+  UltrametricPotentials.Moments.Flip.ConvexQuad, UltrametricPotentials.Moments.Flip.PairPos
+def UltrametricPotentials.Moments.Flip.height : Plane → Plane → Plane → ℝ :=
+fun i j x => |area i j x|
+def UltrametricPotentials.Moments.Flip.weight : (Plane → ℝ) → Plane → Plane → Plane → ℝ :=
+fun w a b c => |area a b c| / 2 * (w a + w b + w c)
+def UltrametricPotentials.Moments.Flip.pairCost : (Plane → ℝ) → Plane → Plane → Plane → Plane → ℝ :=
+fun w a b c d => Flip.weight w a b c + Flip.weight w a d b
+def UltrametricPotentials.Moments.Flip.phi : {α : Type} → (Plane → ℝ) → (α → Plane) → Reduce.Disk α → ℝ :=
+fun {α} w p S => Flip.armCost w p S.left S.a S.b + Flip.armCost w p S.right S.b S.a
+def UltrametricPotentials.Moments.Flip.defect : (Plane → ℝ) → Plane → Plane → Plane → Plane → ℝ :=
+fun w a b c d => area d b c * w a + area d c a * w b - area a d b * w c - area a b c * w d
+def UltrametricPotentials.Moments.Flip.interp : (Plane → ℝ) → Plane → Plane → Plane → Plane → ℝ :=
+fun w a b c x => (area b c x * w a + area c a x * w b + area a b x * w c) / area a b c
+def UltrametricPotentials.Moments.Flip.slope : (Plane → ℝ) → Plane → Plane → ℝ → ℝ → ℝ :=
+fun f i j s t => (f (point i j t) - f (point i j s)) / (t - s)
+structure UltrametricPotentials.Moments.Flip.Downward (i j a b c d : Plane) (s t u : ℝ) : Prop
+number of parameters: 9
+fields:
+  UltrametricPotentials.Moments.Flip.Downward.st : s < t
+  UltrametricPotentials.Moments.Flip.Downward.tu : t < u
+  UltrametricPotentials.Moments.Flip.Downward.line : area b a (point i j t) = 0
+  UltrametricPotentials.Moments.Flip.Downward.after : 0 < area b a (point i j u)
+  UltrametricPotentials.Moments.Flip.Downward.drop : Flip.slope (Flip.interp (Flip.height i j) a d b) i j t u <
+      Flip.slope (Flip.interp (Flip.height i j) a b c) i j s t
+constructor:
+  UltrametricPotentials.Moments.Flip.Downward.mk {i j a b c d : Plane} {s t u : ℝ} (st : s < t) (tu : t < u)
+    (line : area b a (point i j t) = 0) (after : 0 < area b a (point i j u))
+    (drop :
+      Flip.slope (Flip.interp (Flip.height i j) a d b) i j t u <
+        Flip.slope (Flip.interp (Flip.height i j) a b c) i j s t) :
+    Flip.Downward i j a b c d s t u
+UltrametricPotentials.Moments.Flip.task_A {a b c d i j : Plane} {s t u : ℝ} (pos : Flip.PairPos a b c d)
+  (bend : Flip.Downward i j a b c d s t u) :
+  Flip.ConvexQuad a b c d ∧
+    Meet a b d c ∧
+      Flip.patch a b c d = Flip.patch d c a b ∧
+        Flip.pairCost (Flip.height i j) a b c d - Flip.pairCost (Flip.height i j) d c a b =
+            |area a b c| / 2 * (Flip.interp (Flip.height i j) a b c d - Flip.height i j d) ∧
+          Flip.pairCost (Flip.height i j) d c a b < Flip.pairCost (Flip.height i j) a b c d
+UltrametricPotentials.Moments.Flip.task_A_realized {i j : Plane} {s t u : ℝ} {n a b c d : ℕ} (M : Realize.Model n)
+  (m : {a, b, c} ∈ M.pattern.faces) (k : {a, d, b} ∈ M.pattern.faces)
+  (pos : Flip.PairPos (M.p a) (M.p b) (M.p c) (M.p d))
+  (bend : Flip.Downward i j (M.p a) (M.p b) (M.p c) (M.p d) s t u) :
+  Flip.ConvexQuad (M.p a) (M.p b) (M.p c) (M.p d) ∧
+    Flip.pairCost (Flip.height i j) (M.p d) (M.p c) (M.p a) (M.p b) <
+        Flip.pairCost (Flip.height i j) (M.p a) (M.p b) (M.p c) (M.p d) ∧
+      ∀ (x y : M.Space), Vary.travel (Flip.newCells M a b c d) M.dev x y = dist x y
+UltrametricPotentials.Moments.Flip.task_A_disk.{u_1} {i j : Plane} {s t u : ℝ} {α : Type} {p : α → Plane} {a b c d : α}
+  {L R B C : Reduce.Arm α} (pos : Reduce.Positive p (Reduce.focus a b c (L.fork d R) B C))
+  (bend : Flip.Downward i j (p a) (p b) (p c) (p d) s t u) :
+  let old := Reduce.focus a b c (L.fork d R) B C;
+  let new := Reduce.focus d c a (R.fork b B) C L;
+  Reduce.Positive p new ∧
+    new.size = old.size ∧
+      old.rim ~r new.rim ∧
+        Flip.phi (Flip.height i j) p new < Flip.phi (Flip.height i j) p old ∧
+          ∀ (Y : Type u_1) [inst : MetricSpace Y] (k : ℝ) (Q : Reduce.Rule α Y),
+            Reduce.Solves p k Q old ↔ Reduce.Solves p k Q new
+UltrametricPotentials.Moments.Flip.signed_identity (a b c d i j : Plane) : Flip.defect (area i j) a b c d = 0
+UltrametricPotentials.Moments.Flip.cost_identity {a b c d : Plane} (h : Flip.ConvexQuad a b c d) (w : Plane → ℝ) :
+  Flip.pairCost w a b c d - Flip.pairCost w d c a b = Flip.defect w a b c d / 2
+UltrametricPotentials.Moments.Flip.defect_extrapolate {a b c : Plane} (h : 0 < area a b c) (w : Plane → ℝ) (d : Plane) :
+  Flip.defect w a b c d = area a b c * (Flip.interp w a b c d - w d)
+UltrametricPotentials.Moments.Flip.convex_of_defect {a b c d i j : Plane} (h : Flip.PairPos a b c d)
+  (g : 0 < Flip.defect (Flip.height i j) a b c d) : Flip.ConvexQuad a b c d
+UltrametricPotentials.Moments.Flip.exact_drop {a b c d : Plane} (h : Flip.ConvexQuad a b c d) (w : Plane → ℝ) :
+  Flip.pairCost w a b c d - Flip.pairCost w d c a b = |area a b c| / 2 * (Flip.interp w a b c d - w d)
+UltrametricPotentials.Moments.Flip.interp_mix {a b c : Plane} (h : 0 < area a b c) (w : Plane → ℝ) (s t : ℝ) :
+  Flip.interp w a b c (Vary.mix3 a b c s t) = (1 - s - t) * w a + s * w b + t * w c
+UltrametricPotentials.Moments.Flip.jump {a b c d : Plane} (h : Flip.PairPos a b c d) (w : Plane → ℝ) (x : Plane) :
+  area a d b * (Flip.interp w a b c x - Flip.interp w a d b x) = area b a x * (Flip.interp w a b c d - w d)
+UltrametricPotentials.Moments.Flip.bend_iff {a b c d i j : Plane} {s t u : ℝ} (h : Flip.PairPos a b c d) (w : Plane → ℝ)
+  (st : s < t) (tu : t < u) (onLine : area b a (point i j t) = 0) (after : 0 < area b a (point i j u)) :
+  Flip.slope (Flip.interp w a d b) i j t u < Flip.slope (Flip.interp w a b c) i j s t ↔ 0 < Flip.defect w a b c d
+UltrametricPotentials.Moments.Flip.first_peak {a b c d i j : Plane} {s t u : ℝ} (h : Flip.PairPos a b c d) (st : s < t)
+  (tu : t < u) (onLine : area b a (point i j t) = 0) (after : 0 < area b a (point i j u))
+  (inc : Flip.interp (Flip.height i j) a b c (point i j s) < Flip.interp (Flip.height i j) a b c (point i j t))
+  (dec : Flip.interp (Flip.height i j) a d b (point i j u) ≤ Flip.interp (Flip.height i j) a b c (point i j t)) :
+  Flip.Downward i j a b c d s t u
+UltrametricPotentials.Moments.Flip.ConvexQuad.test {a b c d x : Plane} (h : Flip.ConvexQuad a b c d) :
+  x ∈ Flip.patch a b c d ↔ 0 ≤ area a d x ∧ 0 ≤ area d b x ∧ 0 ≤ area b c x ∧ 0 ≤ area c a x
+UltrametricPotentials.Moments.Flip.ConvexQuad.convex {a b c d x y : Plane} (h : Flip.ConvexQuad a b c d)
+  (hx : x ∈ Flip.patch a b c d) (hy : y ∈ Flip.patch a b c d) : Reduce.seg x y ⊆ Flip.patch a b c d
+UltrametricPotentials.Moments.Flip.ConvexQuad.cross {a b c d x y : Plane} (h : Flip.ConvexQuad a b c d)
+  (hx : x ∈ Reduce.tri a b c) (hy : y ∈ Reduce.tri a d b) : ∃ z ∈ Reduce.seg a b, z ∈ Reduce.seg x y
+def UltrametricPotentials.Moments.Flip.slice.{u_1} : {X : Type u_1} →
+  (X → Plane) → Set X → Plane → Plane → Plane → Set X :=
+fun {X} D S a b c => S ∩ D ⁻¹' Reduce.tri a b c
+def UltrametricPotentials.Moments.Flip.splitCells.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (X → Plane) → Set X → Plane → Plane → Plane → Plane → Finset (Set X) :=
+fun {X} F D S a b c d => insert (Flip.slice D S a b c) (insert (Flip.slice D S a d b) F)
+def UltrametricPotentials.Moments.Flip.newCells : {n : ℕ} →
+  (M : Realize.Model n) → ℕ → ℕ → ℕ → ℕ → Finset (Set M.Space) :=
+fun {n} M a b c d =>
+  let U := M.tile {a, b, c};
+  let V := M.tile {a, d, b};
+  Flip.splitCells ((M.faces.erase U).erase V) M.dev (U ∪ V) (M.p d) (M.p c) (M.p a) (M.p b)
+UltrametricPotentials.Moments.Flip.convex_flip_walk.{u_1} {a b c d : Plane} {X : Type u_1} {D : X → Plane} {S : Set X}
+  {F : Finset (Set X)} {v r : X} {cost : ℝ} (h : Flip.ConvexQuad a b c d) (im : D '' S = Flip.patch a b c d) :
+  Vary.Path (Flip.splitCells F D S a b c d) D v r cost ↔ Vary.Path (Flip.splitCells F D S d c a b) D v r cost
+UltrametricPotentials.Moments.Flip.replace_pair.{u_1} {a b c d : Plane} {X : Type u_1} {D : X → Plane} {U V : Set X}
+  (h : Flip.ConvexQuad a b c d) (iu : Set.InjOn D U) (iv : Set.InjOn D V) (lu : D '' U = Reduce.tri a b c)
+  (rv : D '' V = Reduce.tri a d b) (side : Reduce.seg a b ⊆ D '' (U ∩ V)) (F : Finset (Set X)) (v r : X) :
+  Vary.travel (insert U (insert V F)) D v r = Vary.travel (Flip.splitCells F D (U ∪ V) d c a b) D v r
+UltrametricPotentials.Moments.Flip.realized_metric {n a b c d : ℕ} (M : Realize.Model n)
+  (m : {a, b, c} ∈ M.pattern.faces) (k : {a, d, b} ∈ M.pattern.faces)
+  (h : Flip.ConvexQuad (M.p a) (M.p b) (M.p c) (M.p d)) (x y : M.Space) :
+  Vary.travel (Flip.newCells M a b c d) M.dev x y = dist x y
+UltrametricPotentials.Moments.Flip.phi_difference {α : Type} {p : α → Plane} {a b c d : α}
+  (h : Flip.ConvexQuad (p a) (p b) (p c) (p d)) (w : Plane → ℝ) (L R B C : Reduce.Arm α) :
+  Flip.phi w p (Reduce.focus a b c (L.fork d R) B C) - Flip.phi w p (Reduce.focus d c a (R.fork b B) C L) =
+    Flip.defect w (p a) (p b) (p c) (p d) / 2
+UltrametricPotentials.Moments.Flip.flip_traces.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {a b c d : α} {k : ℝ} {Q : Reduce.Rule α Y} {L R B C : Reduce.Arm α} (h : Flip.ConvexQuad (p a) (p b) (p c) (p d)) :
+  Reduce.Solves p k Q (Reduce.focus a b c (L.fork d R) B C) ↔ Reduce.Solves p k Q (Reduce.focus d c a (R.fork b B) C L)
+inductive UltrametricPotentials.Moments.Flip.Steps : {α : Type} →
+  Plane → Plane → (α → Plane) → Reduce.Disk α → Reduce.Disk α → Prop
+number of parameters: 4
+constructors:
+UltrametricPotentials.Moments.Flip.Steps.stay : ∀ {α : Type} {i j : Plane} {p : α → Plane} (S : Reduce.Disk α),
+  Flip.Steps i j p S S
+UltrametricPotentials.Moments.Flip.Steps.swap : ∀ {α : Type} {i j : Plane} {p : α → Plane} (S : Reduce.Disk α),
+  Flip.Steps i j p S S.swap
+UltrametricPotentials.Moments.Flip.Steps.turn : ∀ {α : Type} {i j : Plane} {p : α → Plane} (a b c : α)
+  (L B C : Reduce.Arm α), Flip.Steps i j p (Reduce.focus a b c L B C) (Reduce.focus b c a B C L)
+UltrametricPotentials.Moments.Flip.Steps.replace : ∀ {α : Type} {i j : Plane} {p : α → Plane} {a b c d : α}
+  {L R B C : Reduce.Arm α},
+  Flip.PairPos (p a) (p b) (p c) (p d) →
+    0 < Flip.defect (Flip.height i j) (p a) (p b) (p c) (p d) →
+      Flip.Steps i j p (Reduce.focus a b c (L.fork d R) B C) (Reduce.focus d c a (R.fork b B) C L)
+UltrametricPotentials.Moments.Flip.Steps.trans : ∀ {α : Type} {i j : Plane} {p : α → Plane} {S T U : Reduce.Disk α},
+  Flip.Steps i j p S T → Flip.Steps i j p T U → Flip.Steps i j p S U
+UltrametricPotentials.Moments.Flip.Steps.preserve.{u_1} {α : Type} {Y : Type u_1} [MetricSpace Y] {p : α → Plane}
+  {i j : Plane} {k : ℝ} {Q : Reduce.Rule α Y} {S T : Reduce.Disk α} (r : Flip.Steps i j p S T) :
+  Reduce.Solves p k Q S ↔ Reduce.Solves p k Q T
+UltrametricPotentials.Moments.Flip.reachable_minimum {α : Type} [Finite α] (i j : Plane) (p : α → Plane)
+  (S : Reduce.Disk α) :
+  ∃ T,
+    Flip.Steps i j p S T ∧
+      ∀ (U : Reduce.Disk α), Flip.Steps i j p S U → Flip.phi (Flip.height i j) p T ≤ Flip.phi (Flip.height i j) p U
+UltrametricPotentials.Moments.Flip.no_infinite_descent {α : Type} [Finite α] (i j : Plane) (p : α → Plane)
+  (z : ℕ → Reduce.Disk α) (r : ∀ (n : ℕ), Flip.Steps i j p (z n) (z (n + 1)))
+  (strict : ∀ (n : ℕ), Flip.phi (Flip.height i j) p (z (n + 1)) < Flip.phi (Flip.height i j) p (z n)) : False
+UltrametricPotentials.Moments.Flip.minimum_no_bend {α : Type} {p : α → Plane} {a b c d : α} {i j : Plane} {s t u : ℝ}
+  {L R B C : Reduce.Arm α} {S T : Reduce.Disk α} (pos : Reduce.Positive p S)
+  (min : ∀ (U : Reduce.Disk α), Flip.Steps i j p S U → Flip.phi (Flip.height i j) p T ≤ Flip.phi (Flip.height i j) p U)
+  (reach : Flip.Steps i j p T (Reduce.focus a b c (L.fork d R) B C)) (toMin : Flip.Steps i j p S T) :
+  ¬Flip.Downward i j (p a) (p b) (p c) (p d) s t u
+UltrametricPotentials.Moments.Flip.Check.convex (r : ℝ) :
+  Flip.ConvexQuad Flip.Check.A Flip.Check.B (Flip.Check.C r) (Flip.Check.D r)
+UltrametricPotentials.Moments.Flip.Check.crossed : Meet Flip.Check.I Flip.Check.J Flip.Check.A Flip.Check.B
+UltrametricPotentials.Moments.Flip.Check.costs (r : ℝ) :
+  Flip.pairCost Flip.Check.W Flip.Check.A Flip.Check.B (Flip.Check.C r) (Flip.Check.D r) = 8 + 4 * |r| ∧
+    Flip.pairCost Flip.Check.W (Flip.Check.D r) (Flip.Check.C r) Flip.Check.A Flip.Check.B = 4 + 8 * |r|
+UltrametricPotentials.Moments.Flip.Check.bend :
+  Flip.Downward Flip.Check.I Flip.Check.J Flip.Check.A Flip.Check.B (Flip.Check.C 0) (Flip.Check.D 0) 0 (1 / 2) 1
+UltrametricPotentials.Moments.Flip.Check.decreasing :
+  Flip.pairCost Flip.Check.W Flip.Check.A Flip.Check.B (Flip.Check.C 0) (Flip.Check.D 0) = 8 ∧
+    Flip.pairCost Flip.Check.W (Flip.Check.D 0) (Flip.Check.C 0) Flip.Check.A Flip.Check.B = 4
+UltrametricPotentials.Moments.Flip.Check.unchanged :
+  Flip.pairCost Flip.Check.W Flip.Check.A Flip.Check.B (Flip.Check.C 1) (Flip.Check.D 1) = 12 ∧
+    Flip.pairCost Flip.Check.W (Flip.Check.D 1) (Flip.Check.C 1) Flip.Check.A Flip.Check.B = 12
+UltrametricPotentials.Moments.Flip.Check.increasing :
+  Flip.pairCost Flip.Check.W Flip.Check.A Flip.Check.B (Flip.Check.C 3) (Flip.Check.D 3) = 20 ∧
+    Flip.pairCost Flip.Check.W (Flip.Check.D 3) (Flip.Check.C 3) Flip.Check.A Flip.Check.B = 28
+UltrametricPotentials.Moments.Flip.Check.increasing_samples :
+  point Flip.Check.I Flip.Check.J (7 / 16) ∈ Reduce.tri Flip.Check.A Flip.Check.B (Flip.Check.C 3) ∧
+    point Flip.Check.I Flip.Check.J (1 / 2) ∈ Reduce.seg Flip.Check.A Flip.Check.B ∧
+      point Flip.Check.I Flip.Check.J (9 / 16) ∈ Reduce.tri Flip.Check.A (Flip.Check.D 3) Flip.Check.B ∧
+        Flip.slope (Flip.interp Flip.Check.W Flip.Check.A Flip.Check.B (Flip.Check.C 3)) Flip.Check.I Flip.Check.J
+            (7 / 16) (1 / 2) <
+          Flip.slope (Flip.interp Flip.Check.W Flip.Check.A (Flip.Check.D 3) Flip.Check.B) Flip.Check.I Flip.Check.J
+            (1 / 2) (9 / 16)
+'UltrametricPotentials.Moments.Flip.rotate_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.total_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.signed_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.cost_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.both_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.convex_of_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.drop_of_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.interp_along' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.interp_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.defect_extrapolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.interp_defect_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.seam_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.after_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.slope_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.bend_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.bend_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ConvexQuad.other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ConvexQuad.meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.in_halfplane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.tri_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.PairPos.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ConvexQuad.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ConvexQuad.same_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ConvexQuad.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ConvexQuad.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.patch_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.patch_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.convex_flip_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.convex_flip_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.patch_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.recover_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.replace_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.tile_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.tile_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.side_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.restore_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.realized_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.phi_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.phi_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.phi_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.phi_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.positive_focus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.pair_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.flip_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.flip_rim' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.solve_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.flip_traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Downward.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.first_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.interp_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.exact_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_A_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_A_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.crossed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.bend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Check.increasing_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.reachable_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.no_infinite_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.minimum_no_bend' depends on axioms: [propext, Classical.choice, Quot.sound]

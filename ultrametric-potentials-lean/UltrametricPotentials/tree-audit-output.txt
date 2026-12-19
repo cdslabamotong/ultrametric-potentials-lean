@@ -1,0 +1,259 @@
+structure UltrametricPotentials.Assembly.Sheet {n : ℕ} {F : Finset (Set (Fin n))} {N : ℕ} (p : Sites n) (b : Table n)
+  (U : Finset (Dual.Face F)) (T : Moments.Present.Pattern N) (ι : ℕ → Fin n) : Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Assembly.Sheet.size : N = U.card + 1
+  UltrametricPotentials.Assembly.Sheet.positive : Moments.Present.StrictFaces T.faces (p ∘ ι)
+  UltrametricPotentials.Assembly.Sheet.numbering : ∃ P,
+      Moments.Reduce.Code ι 0 N T.faces P ∧ Assembly.Stitched p b F P (ι 0) (ι N)
+  UltrametricPotentials.Assembly.Sheet.closing : Assembly.CutSide p b F (ι N) (ι 0)
+  UltrametricPotentials.Assembly.Sheet.panels_eq : Finset.image (fun I => Finset.image ι I) T.faces =
+      Finset.image Assembly.sites U
+  UltrametricPotentials.Assembly.Sheet.unique : Set.InjOn (fun I => Finset.image ι I) ↑T.faces
+constructor:
+  UltrametricPotentials.Assembly.Sheet.mk {n : ℕ} {F : Finset (Set (Fin n))} {N : ℕ} {p : Sites n} {b : Table n}
+    {U : Finset (Dual.Face F)} {T : Moments.Present.Pattern N} {ι : ℕ → Fin n} (size : N = U.card + 1)
+    (positive : Moments.Present.StrictFaces T.faces (p ∘ ι))
+    (numbering : ∃ P, Moments.Reduce.Code ι 0 N T.faces P ∧ Assembly.Stitched p b F P (ι 0) (ι N))
+    (closing : Assembly.CutSide p b F (ι N) (ι 0))
+    (panels_eq : Finset.image (fun I => Finset.image ι I) T.faces = Finset.image Assembly.sites U)
+    (unique : Set.InjOn (fun I => Finset.image ι I) ↑T.faces) : Assembly.Sheet p b U T ι
+def UltrametricPotentials.Assembly.CutSide : {n : ℕ} →
+  Sites n → Table n → Finset (Set (Fin n)) → Fin n → Fin n → Prop :=
+fun {n} p b F i j => Eligible p b i j ∨ ∀ (B : Dual.Face F), ¬Dual.OnLeft p (↑B) j i
+def UltrametricPotentials.Assembly.Port : Finset ℕ → ℕ → ℕ → Prop :=
+fun I s t => ∃ x y z, x < y ∧ y < z ∧ I = {x, y, z} ∧ (s = x ∧ t = y ∨ s = y ∧ t = z ∨ s = z ∧ t = x)
+def UltrametricPotentials.Assembly.CornerStep : Moments.Collapse.Faces → Finset ℕ × ℕ → Finset ℕ × ℕ → Prop :=
+fun K a d =>
+  a.1 ∈ K ∧ d.1 ∈ K ∧ ∃ x y, Assembly.Port a.1 x y ∧ Assembly.Port d.1 y x ∧ (a.2 = x ∧ d.2 = x ∨ a.2 = y ∧ d.2 = y)
+structure UltrametricPotentials.Assembly.LocalWeights {n N : ℕ} (p : Sites n) (b : Table n)
+  (T : Moments.Present.Pattern N) (ι : ℕ → Fin n) (φ : ⋯.Space (p ∘ ι) → Weights n) : Prop
+number of parameters: 7
+fields:
+  UltrametricPotentials.Assembly.LocalWeights.nonneg : ∀ (x : ⋯.Space (p ∘ ι)) (k : Fin n), 0 ≤ φ x k
+  UltrametricPotentials.Assembly.LocalWeights.total : ∀ (x : ⋯.Space (p ∘ ι)), ∑ k, φ x k = 1
+  UltrametricPotentials.Assembly.LocalWeights.mark : ∀ i ≤ N,
+      φ (Moments.Reduce.projection ⋯ (p ∘ ι) (Moments.Perturb.corner i)) = vertex (ι i)
+  UltrametricPotentials.Assembly.LocalWeights.trace : ∀ (s t : ℕ),
+      Assembly.Directed T.faces s t →
+        Eligible p b (ι s) (ι t) →
+          ∀ r ∈ Set.Icc 0 1,
+            φ (Moments.Reduce.projection ⋯ (p ∘ ι) (Moments.Reduce.edgePoint s t r)) =
+              Moments.Flip.lineWeights (ι s) (ι t) r
+  UltrametricPotentials.Assembly.LocalWeights.continuous : Continuous φ
+  UltrametricPotentials.Assembly.LocalWeights.bound : ∀ (x y : ⋯.Space (p ∘ ι)),
+      cutNorm b (φ x - φ y) ≤ 2 / √3 * dist x y
+constructor:
+  UltrametricPotentials.Assembly.LocalWeights.mk {n N : ℕ} {p : Sites n} {b : Table n} {T : Moments.Present.Pattern N}
+    {ι : ℕ → Fin n} {φ : ⋯.Space (p ∘ ι) → Weights n} (nonneg : ∀ (x : ⋯.Space (p ∘ ι)) (k : Fin n), 0 ≤ φ x k)
+    (total : ∀ (x : ⋯.Space (p ∘ ι)), ∑ k, φ x k = 1)
+    (mark : ∀ i ≤ N, φ (Moments.Reduce.projection ⋯ (p ∘ ι) (Moments.Perturb.corner i)) = vertex (ι i))
+    (trace :
+      ∀ (s t : ℕ),
+        Assembly.Directed T.faces s t →
+          Eligible p b (ι s) (ι t) →
+            ∀ r ∈ Set.Icc 0 1,
+              φ (Moments.Reduce.projection ⋯ (p ∘ ι) (Moments.Reduce.edgePoint s t r)) =
+                Moments.Flip.lineWeights (ι s) (ι t) r)
+    (continuous : Continuous φ) (bound : ∀ (x y : ⋯.Space (p ∘ ι)), cutNorm b (φ x - φ y) ≤ 2 / √3 * dist x y) :
+    Assembly.LocalWeights p b T ι φ
+UltrametricPotentials.Assembly.task_E4 {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b)
+  (D : (Dual.retained p b F).ConnectedComponent) : ∃ N T ι, Assembly.Sheet p b D.supp.toFinset T ι
+UltrametricPotentials.Assembly.of_forest {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (ac : (Dual.retained p b F).IsAcyclic)
+  (D : (Dual.retained p b F).ConnectedComponent) : ∃ N T ι, Assembly.Sheet p b D.supp.toFinset T ι
+UltrametricPotentials.Assembly.plane_disks {n : ℕ} {p : Sites n} (hp : Function.Injective p) (span : Delaunay.Spans p) :
+  ∃ b F,
+    IsBottleneck p b ∧
+      EligibleGraph.PlaneGraph p b ∧
+        Delaunay.Triangulates p F ∧
+          Delaunay.EmptyCircles p F ∧
+            Delaunay.Retains F p b ∧
+              (Dual.retained p b F).IsAcyclic ∧
+                ∀ (D : (Dual.retained p b F).ConnectedComponent), ∃ N T ι, Assembly.Sheet p b D.supp.toFinset T ι
+UltrametricPotentials.Assembly.component_coordinates {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b)
+  (D : (Dual.retained p b F).ConnectedComponent) :
+  ∃ N T ι, Assembly.Sheet p b D.supp.toFinset T ι ∧ ∃ φ, Assembly.LocalWeights p b T ι φ
+UltrametricPotentials.Assembly.Piece.child.{u_1} {V : Type u_1} {G : SimpleGraph V} {U : Finset V} {a b : V}
+  (t : Assembly.Piece G U a) (ac : G.IsAcyclic) (m : b ∈ U) (e : G.Adj a b) :
+  Assembly.Piece G (Assembly.branch G U a b) b
+UltrametricPotentials.Assembly.Rooted.assemble {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A : Dual.Face F} {i j : Fin n} {U : Finset (Dual.Face F)} (t : Assembly.Rooted p b U A i j) (hb : IsBottleneck p b)
+  (u : Delaunay.Triangulates p F) (ac : (Dual.retained p b F).IsAcyclic) : ∃ P, Assembly.Built p b U P i j
+UltrametricPotentials.Assembly.number {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))} {i j : Fin n}
+  {U : Finset (Dual.Face F)} {P : Moments.Reduce.Arm (Fin n)} (d : Assembly.Built p b U P i j) (m : U.Nonempty)
+  (q : Assembly.CutSide p b F j i) : ∃ N T ι, Assembly.Sheet p b U T ι
+UltrametricPotentials.Assembly.Sheet.occurrence {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A : Dual.Face F} {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {T : Moments.Present.Pattern N}
+  (h : Assembly.Sheet p b U T ι) (m : A ∈ U) : ∃! I, I ∈ T.faces ∧ Finset.image ι I = Assembly.sites A
+UltrametricPotentials.Assembly.Sheet.face {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {I : Finset ℕ} {T : Moments.Present.Pattern N}
+  (h : Assembly.Sheet p b U T ι) (m : I ∈ T.faces) : ∃! A, A ∈ U ∧ Finset.image ι I = Assembly.sites A
+UltrametricPotentials.Assembly.Sheet.adj_iff {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A B : Dual.Face F} {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {I J : Finset ℕ}
+  {T : Moments.Present.Pattern N} (h : Assembly.Sheet p b U T ι) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F)
+  (a : I ∈ T.faces) (d : J ∈ T.faces) (la : Finset.image ι I = Assembly.sites A)
+  (lb : Finset.image ι J = Assembly.sites B) :
+  (Dual.retained p b F).Adj A B ↔ ∃ s t, Assembly.Port I s t ∧ Assembly.Port J t s
+UltrametricPotentials.Assembly.Sheet.glue {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A B : Dual.Face F} {i j : Fin n} {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {T : Moments.Present.Pattern N}
+  (h : Assembly.Sheet p b U T ι) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (m : A ∈ U)
+  (e : Assembly.Across p b A i j B) :
+  ∃ I J s t,
+    I ∈ T.faces ∧
+      J ∈ T.faces ∧
+        Finset.image ι I = Assembly.sites A ∧
+          Finset.image ι J = Assembly.sites B ∧ Assembly.Port I s t ∧ Assembly.Port J t s ∧ ι s = i ∧ ι t = j
+UltrametricPotentials.Assembly.Sheet.rim_iff {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {s t N : ℕ} {T : Moments.Present.Pattern N} (h : Assembly.Sheet p b U T ι)
+  (hb : IsBottleneck p b) (d : Assembly.Directed T.faces s t) :
+  Moments.Reduce.RimSide N s t ↔ Assembly.CutSide p b F (ι s) (ι t)
+UltrametricPotentials.Assembly.Sheet.rim_once {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {s t N : ℕ} {T : Moments.Present.Pattern N} (h : Assembly.Sheet p b U T ι)
+  (u : Delaunay.Triangulates p F) (d : Moments.Reduce.RimSide N s t) : ∃! I, I ∈ T.faces ∧ Assembly.Port I s t
+UltrametricPotentials.Assembly.Sheet.mark_iff {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {s t N : ℕ} {I J : Finset ℕ} {T : Moments.Present.Pattern N}
+  (h : Assembly.Sheet p b U T ι) (a : I ∈ T.faces) (d : J ∈ T.faces) (v : s ∈ I) (w : t ∈ J) :
+  h.model.mark s = h.model.mark t ↔ Relation.EqvGen (Assembly.CornerStep T.faces) (I, s) (J, t)
+UltrametricPotentials.Assembly.Sheet.develop {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A : Dual.Face F} {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {I : Finset ℕ} {T : Moments.Present.Pattern N}
+  (h : Assembly.Sheet p b U T ι) (a : I ∈ T.faces) (lab : Finset.image ι I = Assembly.sites A) :
+  Moments.Perturb.position (p ∘ ι) N '' Moments.Collapse.simplex I = Delaunay.cell p ↑A
+UltrametricPotentials.Assembly.corner_lower {n : ℕ} {p : Sites n} {b : Table n} {s t N : ℕ}
+  (T : Moments.Present.Pattern N) (ι : ℕ → Fin n) (hb : IsBottleneck p b) (hs : s ≤ N) (ht : t ≤ N) :
+  b (ι s) (ι t) ≤ Moments.Collapse.cornerDist T.faces N (p ∘ ι) s t
+UltrametricPotentials.Assembly.Sheet.eligible_rim {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A : Dual.Face F} {i j : Fin n} {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {T : Moments.Present.Pattern N}
+  (h : Assembly.Sheet p b U T ι) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (m : A ∈ U)
+  (v : Dual.OnLeft p (↑A) i j) (e : Eligible p b i j) :
+  ∃ I s t,
+    I ∈ T.faces ∧
+      Finset.image ι I = Assembly.sites A ∧
+        Assembly.Port I s t ∧
+          ι s = i ∧ ι t = j ∧ Moments.Reduce.RimSide N s t ∧ Moments.Collapse.cornerDist T.faces N (p ∘ ι) s t = b i j
+UltrametricPotentials.Assembly.Sheet.coordinates {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {U : Finset (Dual.Face F)} {ι : ℕ → Fin n} {N : ℕ} {T : Moments.Present.Pattern N} (h : Assembly.Sheet p b U T ι)
+  (hp : Function.Injective p) (hb : IsBottleneck p b) : ∃ φ, Assembly.LocalWeights p b T ι φ
+UltrametricPotentials.Assembly.singleton_disk {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A : Dual.Face F} {ι : ℕ → Fin n} {N : ℕ} {T : Moments.Present.Pattern N} (h : Assembly.Sheet p b {A} T ι) :
+  N = 2 ∧ Finset.card T.faces = 1
+UltrametricPotentials.Assembly.square_seam {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  ∃ F,
+    Delaunay.Triangulates EligibleExamples.square F ∧
+      Delaunay.Retains F EligibleExamples.square b ∧
+        ∃ D N T ι,
+          Assembly.Sheet EligibleExamples.square b D.supp.toFinset T ι ∧
+            ∃ I J s t,
+              I ∈ T.faces ∧
+                J ∈ T.faces ∧
+                  I ≠ J ∧
+                    Assembly.Port I s t ∧
+                      Assembly.Port J t s ∧
+                        ¬Moments.Reduce.RimSide N s t ∧ ¬Eligible EligibleExamples.square b (ι s) (ι t)
+UltrametricPotentials.Assembly.repeated_corner :
+  Assembly.repeatSite 1 = Assembly.repeatSite 4 ∧
+    Assembly.slitDisk.dev (Assembly.slitDisk.mark 1) = Assembly.slitDisk.dev (Assembly.slitDisk.mark 4) ∧
+      0 < dist (Assembly.slitDisk.mark 1) (Assembly.slitDisk.mark 4)
+'UltrametricPotentials.Assembly.Via' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.Via.last' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.Piece' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.mem_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.branch_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.branch_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.branch_smaller' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.branch_continue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Via.avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.branch_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Piece.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Piece.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Piece.child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Piece.leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.leaf_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Across.rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Across.adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Across.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Across.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted.child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted.apex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.base_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.root_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.mem_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.slot_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.slot_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.root_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.slots_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.CutSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Free.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Across.sewn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.MatchesSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Stitched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.sites_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Built' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.empty_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Rooted.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Port' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.Directed' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.Port.ends' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.Port.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Directed.mono' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.no_reverse_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.numbered_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.numbered_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.DoneSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.DoneSide.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.child_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.nonempty_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.occurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.lift_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.rim_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.develop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.site_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.corner_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.eligible_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.CornerStep' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.fixed_index' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.Fan' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.follow_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.corner_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.corner_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.mark_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.rim_directed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.side_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.rim_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.of_forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.task_E4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.plane_disks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.LocalWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.Sheet.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.component_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.singleton_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.square_seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.slit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.repeatSite' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Assembly.slit_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.slitDisk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Assembly.repeated_corner' depends on axioms: [propext, Classical.choice, Quot.sound]

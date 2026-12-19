@@ -1,0 +1,188 @@
+def UltrametricPotentials.Delaunay.Spans : {n : ℕ} → Sites n → Prop :=
+fun {n} p => ∃ i j k, Moments.area (p i) (p j) (p k) ≠ 0
+def UltrametricPotentials.Delaunay.cell : {n : ℕ} → Sites n → Set (Fin n) → Set Plane :=
+fun {n} p S => (convexHull ℝ) (p '' S)
+def UltrametricPotentials.Delaunay.Subface : {n : ℕ} → Finset (Set (Fin n)) → Set (Fin n) → Prop :=
+fun {n} F S => ∃ T ∈ F, S ⊆ T
+def UltrametricPotentials.Delaunay.Edge : {n : ℕ} → Finset (Set (Fin n)) → Fin n → Fin n → Prop :=
+fun {n} F i j => i ≠ j ∧ Delaunay.Subface F {i, j}
+def UltrametricPotentials.Delaunay.LeftFace : {n : ℕ} → Sites n → Finset (Set (Fin n)) → Fin n → Fin n → Fin n → Prop :=
+fun {n} p F i j k => 0 < Moments.area (p i) (p j) (p k) ∧ {i, j, k} ∈ F
+def UltrametricPotentials.Delaunay.BoundaryGap : {n : ℕ} → Sites n → Fin n → Fin n → Prop :=
+fun {n} p i j =>
+  i ≠ j ∧ (∀ (k : Fin n), 0 ≤ Moments.area (p i) (p j) (p k)) ∧ ∀ (k : Fin n), p k ∉ openSegment ℝ (p i) (p j)
+structure UltrametricPotentials.Delaunay.Triangulates {n : ℕ} (p : Sites n) (F : Finset (Set (Fin n))) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Delaunay.Triangulates.triangle : ∀ S ∈ F,
+      ∃ i j k,
+        S = {i, j, k} ∧ 0 < Moments.area (p i) (p j) (p k) ∧ Delaunay.cell p S = Moments.Reduce.tri (p i) (p j) (p k)
+  UltrametricPotentials.Delaunay.Triangulates.hull : ∀ (X : Plane),
+      X ∈ (convexHull ℝ) (Set.range p) ↔ ∃ S ∈ F, X ∈ Delaunay.cell p S
+  UltrametricPotentials.Delaunay.Triangulates.meet : ∀ ⦃S T : Set (Fin n)⦄,
+      Delaunay.Subface F S → Delaunay.Subface F T → Delaunay.cell p S ∩ Delaunay.cell p T = Delaunay.cell p (S ∩ T)
+  UltrametricPotentials.Delaunay.Triangulates.site : ∀ ⦃S : Set (Fin n)⦄,
+      Delaunay.Subface F S → ∀ (i : Fin n), p i ∈ Delaunay.cell p S ↔ i ∈ S
+  UltrametricPotentials.Delaunay.Triangulates.vertices : ∀ (i : Fin n), ∃ S ∈ F, i ∈ S
+  UltrametricPotentials.Delaunay.Triangulates.incidence : ∀ ⦃i j : Fin n⦄,
+      Delaunay.Edge F i j → ((∃ l, 0 < Moments.area (p i) (p j) (p l)) ↔ ∃! k, Delaunay.LeftFace p F i j k)
+  UltrametricPotentials.Delaunay.Triangulates.boundary : ∀ ⦃i j : Fin n⦄,
+      Delaunay.BoundaryGap p i j → Delaunay.Edge F i j
+constructor:
+  UltrametricPotentials.Delaunay.Triangulates.mk {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))}
+    (triangle :
+      ∀ S ∈ F,
+        ∃ i j k,
+          S = {i, j, k} ∧ 0 < Moments.area (p i) (p j) (p k) ∧ Delaunay.cell p S = Moments.Reduce.tri (p i) (p j) (p k))
+    (hull : ∀ (X : Plane), X ∈ (convexHull ℝ) (Set.range p) ↔ ∃ S ∈ F, X ∈ Delaunay.cell p S)
+    (meet :
+      ∀ ⦃S T : Set (Fin n)⦄,
+        Delaunay.Subface F S → Delaunay.Subface F T → Delaunay.cell p S ∩ Delaunay.cell p T = Delaunay.cell p (S ∩ T))
+    (site : ∀ ⦃S : Set (Fin n)⦄, Delaunay.Subface F S → ∀ (i : Fin n), p i ∈ Delaunay.cell p S ↔ i ∈ S)
+    (vertices : ∀ (i : Fin n), ∃ S ∈ F, i ∈ S)
+    (incidence :
+      ∀ ⦃i j : Fin n⦄,
+        Delaunay.Edge F i j → ((∃ l, 0 < Moments.area (p i) (p j) (p l)) ↔ ∃! k, Delaunay.LeftFace p F i j k))
+    (boundary : ∀ ⦃i j : Fin n⦄, Delaunay.BoundaryGap p i j → Delaunay.Edge F i j) : Delaunay.Triangulates p F
+def UltrametricPotentials.Delaunay.EmptyCircles : {n : ℕ} → Sites n → Finset (Set (Fin n)) → Prop :=
+fun {n} p F => ∀ S ∈ F, EligibleGraph.OnEmptyCircle p S
+def UltrametricPotentials.Delaunay.Retains : {n : ℕ} → Finset (Set (Fin n)) → Sites n → Table n → Prop :=
+fun {n} F p b => ∀ ⦃i j : Fin n⦄, Eligible p b i j → Delaunay.Edge F i j
+UltrametricPotentials.Delaunay.task_E2 {n : ℕ} {p : Sites n} (hp : Function.Injective p) (span : Delaunay.Spans p) :
+  ∃ F,
+    Delaunay.Triangulates p F ∧ Delaunay.EmptyCircles p F ∧ ∀ (b : Table n), IsBottleneck p b → Delaunay.Retains F p b
+UltrametricPotentials.Delaunay.plane_data {n : ℕ} {p : Sites n} (hp : Function.Injective p) (span : Delaunay.Spans p) :
+  ∃ b F,
+    IsBottleneck p b ∧
+      EligibleGraph.PlaneGraph p b ∧ Delaunay.Triangulates p F ∧ Delaunay.EmptyCircles p F ∧ Delaunay.Retains F p b
+UltrametricPotentials.Delaunay.Triangulates.edge_meet {n : ℕ} {p : Sites n} {i j k l : Fin n} {F : Finset (Set (Fin n))}
+  (u : Delaunay.Triangulates p F) (e : Delaunay.Edge F i j) (d : Delaunay.Edge F k l) :
+  segment ℝ (p i) (p j) ∩ segment ℝ (p k) (p l) = Delaunay.cell p ({i, j} ∩ {k, l})
+UltrametricPotentials.Delaunay.Triangulates.interior {n : ℕ} {p : Sites n} {i j : Fin n} {F : Finset (Set (Fin n))}
+  (u : Delaunay.Triangulates p F) (e : Delaunay.Edge F i j) (left : ∃ k, 0 < Moments.area (p i) (p j) (p k))
+  (right : ∃ k, Moments.area (p i) (p j) (p k) < 0) :
+  (∃! k, Delaunay.LeftFace p F i j k) ∧ ∃! l, Delaunay.LeftFace p F j i l
+UltrametricPotentials.Delaunay.generic_refinement {n : ℕ} (p : Sites n) (h : Fin n → ℝ) :
+  ∃ w, Delaunay.Refines p h w ∧ Delaunay.Generic p w
+UltrametricPotentials.Delaunay.lower_cover {n : ℕ} {p : Sites n} {w : Fin n → ℝ} {X : Plane} (span : Delaunay.Spans p)
+  (u : Delaunay.Generic p w) (m : X ∈ (convexHull ℝ) (Set.range p)) :
+  ∃ i j k, Delaunay.Lower p w i j k ∧ X ∈ Delaunay.cell p {i, j, k}
+UltrametricPotentials.Delaunay.Exposed.meet {n : ℕ} {p : Sites n} {w : Fin n → ℝ} {S T : Set (Fin n)}
+  (u : Delaunay.Exposed p w S) (v : Delaunay.Exposed p w T) :
+  Delaunay.cell p S ∩ Delaunay.cell p T = Delaunay.cell p (S ∩ T)
+UltrametricPotentials.Delaunay.Lower.circle {n : ℕ} {p : Sites n} {w : Fin n → ℝ} {i j k : Fin n}
+  (u : Delaunay.Lower p w i j k) (r : Delaunay.Refines p (Delaunay.paraboloid p) w) :
+  EligibleGraph.OnEmptyCircle p {i, j, k}
+UltrametricPotentials.Delaunay.site_in_cell {n : ℕ} {p : Sites n} {S : Set (Fin n)} (hp : Function.Injective p)
+  (u : EligibleGraph.OnEmptyCircle p S) (i : Fin n) : p i ∈ Delaunay.cell p S ↔ i ∈ S
+UltrametricPotentials.Delaunay.side_incidence {n : ℕ} {p : Sites n} {w : Fin n → ℝ} {i j : Fin n}
+  (gen : Delaunay.Generic p w) (e : Delaunay.Edge (Delaunay.family p w) i j)
+  (pos : ∃ l, 0 < Moments.area (p i) (p j) (p l)) : ∃! k, Delaunay.LeftFace p (Delaunay.family p w) i j k
+UltrametricPotentials.Delaunay.BoundaryGap.endpoints {n : ℕ} {p : Sites n} {i j : Fin n} {X : Plane} {S : Set (Fin n)}
+  (h : Delaunay.BoundaryGap p i j) (hp : Function.Injective p) (circle : EligibleGraph.OnEmptyCircle p S)
+  (m : X ∈ openSegment ℝ (p i) (p j)) (v : X ∈ Delaunay.cell p S) : i ∈ S ∧ j ∈ S
+UltrametricPotentials.Delaunay.family_triangulates {n : ℕ} {p : Sites n} {w : Fin n → ℝ} (hp : Function.Injective p)
+  (span : Delaunay.Spans p) (gen : Delaunay.Generic p w) (r : Delaunay.Refines p (Delaunay.paraboloid p) w) :
+  Delaunay.Triangulates p (Delaunay.family p w)
+UltrametricPotentials.Delaunay.square_test {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  ∃ F,
+    Delaunay.Triangulates EligibleExamples.square F ∧
+      Delaunay.Retains F EligibleExamples.square b ∧
+        Delaunay.Edge F 0 1 ∧
+          Delaunay.Edge F 1 2 ∧
+            Delaunay.Edge F 2 3 ∧
+              Delaunay.Edge F 3 0 ∧
+                (Delaunay.Edge F 0 2 ∨ Delaunay.Edge F 1 3) ∧ ¬(Delaunay.Edge F 0 2 ∧ Delaunay.Edge F 1 3)
+UltrametricPotentials.Delaunay.base_test {b : Table 4} (hb : IsBottleneck Delaunay.splitBase b) :
+  ¬Eligible Delaunay.splitBase b 0 1 ∧
+    ∃ F,
+      Delaunay.Triangulates Delaunay.splitBase F ∧
+        Delaunay.Retains F Delaunay.splitBase b ∧ Delaunay.Edge F 0 1 ∧ Delaunay.Edge F 1 2 ∧ ¬Delaunay.Edge F 0 2
+'UltrametricPotentials.Delaunay.Spans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.flat_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.flat_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Flat.tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Flat.along' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.flat_sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.sheet_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Flat.interpolate_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Spans.off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Test' does not depend on any axioms
+'UltrametricPotentials.Delaunay.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.external' does not depend on any axioms
+'UltrametricPotentials.Delaunay.Refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.bump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.bump_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.gap_bump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.gap_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.small_bump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.refine_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.generic_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Refines.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Generic.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Spans.through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Lower.of_contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.second_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.lower_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.best_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.cell_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.cell_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.in_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.cell_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Flat.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Flat.positive_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.tri_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.cell_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.best_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.lower_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Lower.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Exposed.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.small_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Lower.subface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Exposed.meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.paraboloid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Lower.circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.site_in_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.mem_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Subface' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Delaunay.Edge' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Delaunay.LeftFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Edge.reverse' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Delaunay.subface_exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.left_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Lower.unique_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.side_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.family_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.family_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.BoundaryGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.line_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.line_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.BoundaryGap.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Triangulates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.EmptyCircles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Retains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.EmptyCircles.subface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.family_triangulates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Triangulates.retains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Triangulates.edge_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Triangulates.edge_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.Triangulates.interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.task_E2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.plane_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.square_spans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.square_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.square_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.splitBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.base_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.base_spans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.base_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Delaunay.base_test' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,282 @@
+def UltrametricPotentials.Moments.Perturb.rebuild : Plane → Plane → ℝ → ℝ → ℝ → Plane :=
+fun a b r s e => Perturb.inFrame a b (Perturb.proj a b r s) (Perturb.signedRoot e (Perturb.disc a b r s))
+def UltrametricPotentials.Moments.Perturb.tip : (ℕ → Plane) → ℝ → Plane :=
+fun p t => Perturb.rebuild (p 0) (p 3) (distSq (p 0) (p 2) - t) (distSq (p 3) (p 2)) (area (p 0) (p 3) (p 2))
+def UltrametricPotentials.Moments.Perturb.ear : (ℕ → Plane) → ℝ → Plane :=
+fun p t => Perturb.rebuild (p 0) (Perturb.tip p t) (distSq (p 0) (p 1)) (distSq (p 2) (p 1)) (area (p 0) (p 2) (p 1))
+def UltrametricPotentials.Moments.Perturb.move : (ℕ → Plane) → ℝ → ℕ → Plane :=
+fun p t i => if i = 1 then Perturb.ear p t else if i = 2 then Perturb.tip p t else p i
+def UltrametricPotentials.Moments.Perturb.PositivePolygon : (ℕ → Plane) → ℕ → Prop :=
+fun p n => 2 ≤ n ∧ ∀ a ≤ n, ∀ b ≤ n, a + 1 = b ∨ a = n ∧ b = 0 → ∀ c ≤ n, c ≠ a → c ≠ b → 0 < area (p a) (p b) (p c)
+structure UltrametricPotentials.Moments.Perturb.Motion (p : ℕ → Plane) (n : ℕ) (b cap : Moments.Table) (d t : ℝ) : Prop
+number of parameters: 6
+fields:
+  UltrametricPotentials.Moments.Perturb.Motion.continuous : ContinuousAt (Perturb.move p) t
+  UltrametricPotentials.Moments.Perturb.Motion.orientation : Perturb.Supports (Perturb.move p t) n d
+  UltrametricPotentials.Moments.Perturb.Motion.fixedSides : FixedSides n p (Perturb.move p t)
+  UltrametricPotentials.Moments.Perturb.Motion.fixedSpokes : ∀ (i : ℕ),
+      i ≠ 2 → distSq (Perturb.move p t 0) (Perturb.move p t i) = distSq (p 0) (p i)
+  UltrametricPotentials.Moments.Perturb.Motion.diagonal : distSq (Perturb.move p t 0) (Perturb.move p t 2) =
+      distSq (p 0) (p 2) - t
+  UltrametricPotentials.Moments.Perturb.Motion.admissible : Perturb.Within n b cap (Perturb.lengths (Perturb.move p t))
+  UltrametricPotentials.Moments.Perturb.Motion.strict : Perturb.Slack n b (Perturb.lengths (Perturb.move p t))
+constructor:
+  UltrametricPotentials.Moments.Perturb.Motion.mk {p : ℕ → Plane} {n : ℕ} {b cap : Moments.Table} {d t : ℝ}
+    (continuous : ContinuousAt (Perturb.move p) t) (orientation : Perturb.Supports (Perturb.move p t) n d)
+    (fixedSides : FixedSides n p (Perturb.move p t))
+    (fixedSpokes : ∀ (i : ℕ), i ≠ 2 → distSq (Perturb.move p t 0) (Perturb.move p t i) = distSq (p 0) (p i))
+    (diagonal : distSq (Perturb.move p t 0) (Perturb.move p t 2) = distSq (p 0) (p 2) - t)
+    (admissible : Perturb.Within n b cap (Perturb.lengths (Perturb.move p t)))
+    (strict : Perturb.Slack n b (Perturb.lengths (Perturb.move p t))) : Perturb.Motion p n b cap d t
+def UltrametricPotentials.Moments.Perturb.InFace : ℕ → Perturb.Node → Prop :=
+fun k x => (∀ (j : ℕ), 0 ≤ x j) ∧ x 0 + x k + x (k + 1) = 1 ∧ ∀ (j : ℕ), j ≠ 0 → j ≠ k → j ≠ k + 1 → x j = 0
+def UltrametricPotentials.Moments.Perturb.position : (ℕ → Plane) → ℕ → Perturb.Node → Plane :=
+fun p n x => (∑ i ∈ vertices n, x i * (p i).1, ∑ i ∈ vertices n, x i * (p i).2)
+inductive UltrametricPotentials.Moments.Perturb.Walk : (ℕ → Plane) → ℕ → Perturb.Node → Perturb.Node → ℝ → Prop
+number of parameters: 3
+constructors:
+UltrametricPotentials.Moments.Perturb.Walk.start : ∀ {p : ℕ → Plane} {n : ℕ} {a : Perturb.Node}, Perturb.Walk p n a a 0
+UltrametricPotentials.Moments.Perturb.Walk.step : ∀ {p : ℕ → Plane} {n : ℕ} {a x y : Perturb.Node} {s : ℝ} {k : ℕ},
+  Perturb.Walk p n a x s →
+    0 < k →
+      k < n →
+        Perturb.InFace k x →
+          Perturb.InFace k y →
+            Perturb.Walk p n a y (s + Perturb.length (Perturb.position p n x) (Perturb.position p n y))
+def UltrametricPotentials.Moments.Perturb.fanDist : (ℕ → Plane) → ℕ → ℕ → ℕ → ℝ :=
+fun p n i j => sInf {r | Perturb.Walk p n (Perturb.corner i) (Perturb.corner j) r}
+def UltrametricPotentials.Moments.Perturb.Within : ℕ → Moments.Table → Moments.Table → Moments.Table → Prop :=
+fun n b cap d => ∀ (i j : ℕ), i < j → j ≤ n → b i j ≤ d i j ∧ (Perturb.IsSide n i j → d i j ≤ cap i j)
+def UltrametricPotentials.Moments.Perturb.Slack : ℕ → Moments.Table → Moments.Table → Prop :=
+fun n b d => ∀ (i j : ℕ), i < j → j ≤ n → ¬Perturb.IsSide n i j → b i j < d i j
+structure UltrametricPotentials.Moments.Perturb.FeasibleFan (n : ℕ) (b cap : Moments.Table) (q : ℕ → Plane) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Moments.Perturb.FeasibleFan.positive : Perturb.PositiveFan q n
+  UltrametricPotentials.Moments.Perturb.FeasibleFan.bounds : Perturb.Within n b cap (Perturb.fanDist q n)
+constructor:
+  UltrametricPotentials.Moments.Perturb.FeasibleFan.mk {n : ℕ} {b cap : Moments.Table} {q : ℕ → Plane}
+    (positive : Perturb.PositiveFan q n) (bounds : Perturb.Within n b cap (Perturb.fanDist q n)) :
+    Perturb.FeasibleFan n b cap q
+structure UltrametricPotentials.Moments.Perturb.FanChange (p : ℕ → Plane) (n : ℕ) (b cap d : Moments.Table) (t : ℝ)
+  (q : ℕ → Plane) : Prop
+number of parameters: 7
+fields:
+  UltrametricPotentials.Moments.Perturb.FanChange.fixed : ∀ (i : ℕ), i ≠ 1 → i ≠ 2 → q i = p i
+  UltrametricPotentials.Moments.Perturb.FanChange.convex : Perturb.PositivePolygon q n
+  UltrametricPotentials.Moments.Perturb.FanChange.feasible : Perturb.FeasibleFan n b cap q
+  UltrametricPotentials.Moments.Perturb.FanChange.slack : Perturb.Slack n b (Perturb.fanDist q n)
+  UltrametricPotentials.Moments.Perturb.FanChange.sides : ∀ (i j : ℕ),
+      i < j → j ≤ n → Perturb.IsSide n i j → Perturb.fanDist q n i j = d i j
+  UltrametricPotentials.Moments.Perturb.FanChange.spokes : ∀ i ≤ n, i ≠ 2 → Perturb.fanDist q n 0 i = d 0 i
+  UltrametricPotentials.Moments.Perturb.FanChange.diagonal : Perturb.fanDist q n 0 2 ^ 2 = d 0 2 ^ 2 - t
+constructor:
+  UltrametricPotentials.Moments.Perturb.FanChange.mk {p : ℕ → Plane} {n : ℕ} {b cap d : Moments.Table} {t : ℝ}
+    {q : ℕ → Plane} (fixed : ∀ (i : ℕ), i ≠ 1 → i ≠ 2 → q i = p i) (convex : Perturb.PositivePolygon q n)
+    (feasible : Perturb.FeasibleFan n b cap q) (slack : Perturb.Slack n b (Perturb.fanDist q n))
+    (sides : ∀ (i j : ℕ), i < j → j ≤ n → Perturb.IsSide n i j → Perturb.fanDist q n i j = d i j)
+    (spokes : ∀ i ≤ n, i ≠ 2 → Perturb.fanDist q n 0 i = d 0 i)
+    (diagonal : Perturb.fanDist q n 0 2 ^ 2 = d 0 2 ^ 2 - t) : Perturb.FanChange p n b cap d t q
+def UltrametricPotentials.Moments.Perturb.SameTable : ℕ → Moments.Table → Moments.Table → Prop :=
+fun n d e => ∀ i ≤ n, ∀ j ≤ n, d i j = e i j
+UltrametricPotentials.Moments.Perturb.rebuild_spec {a b : Plane} {r s : ℝ} (e : ℝ) (base : 0 < distSq a b)
+  (good : 0 ≤ Perturb.disc a b r s) :
+  distSq a (Perturb.rebuild a b r s e) = r ∧ distSq b (Perturb.rebuild a b r s e) = s
+UltrametricPotentials.Moments.Perturb.rebuild_original {a b x : Plane} (h : area a b x ≠ 0) :
+  Perturb.rebuild a b (distSq a x) (distSq b x) (area a b x) = x
+UltrametricPotentials.Moments.Perturb.motion_interval {n : ℕ} {p : ℕ → Plane} {b cap : Moments.Table} {d : ℝ}
+  (size : 3 ≤ n) (support : Perturb.Supports p n d) (old : Perturb.Within n b cap (Perturb.lengths p))
+  (slack : Perturb.Slack n b (Perturb.lengths p)) :
+  Perturb.move p 0 = p ∧ ∃ δ > 0, ∀ (t : ℝ), |t| < δ → Perturb.Motion p n b cap d t
+UltrametricPotentials.Moments.Perturb.PositivePolygon.triangulation {p : ℕ → Plane} {n : ℕ}
+  (h : Perturb.PositivePolygon p n) : Triangulation p n
+UltrametricPotentials.Moments.Perturb.PositivePolygon.fan_distance {p : ℕ → Plane} {n i j : ℕ}
+  (h : Perturb.PositivePolygon p n) (hi : i ≤ n) (hj : j ≤ n) : Perturb.fanDist p n i j = Perturb.lengths p i j
+UltrametricPotentials.Moments.Perturb.fan_path {n : ℕ} {p : ℕ → Plane} {b cap d : Moments.Table} (size : 3 ≤ n)
+  (poly : Perturb.PositivePolygon p n) (orig : Perturb.SameTable n d (Perturb.lengths p))
+  (old : Perturb.Within n b cap d) (slack : Perturb.Slack n b d) :
+  Perturb.move p 0 = p ∧
+    ∃ δ > 0,
+      ∀ (t : ℝ),
+        |t| < δ →
+          ContinuousAt (Perturb.move p) t ∧
+            (∀ i ≤ n, ∀ j ≤ n, ContinuousAt (fun u => Perturb.fanDist (Perturb.move p u) n i j) t) ∧
+              Perturb.FanChange p n b cap d t (Perturb.move p t)
+UltrametricPotentials.Moments.Perturb.section_5_4 {n : ℕ} {p : ℕ → Plane} {b cap d : Moments.Table} (size : 3 ≤ n)
+  (poly : Perturb.PositivePolygon p n) (orig : Perturb.SameTable n d (Perturb.lengths p))
+  (old : Perturb.Within n b cap d) (slack : Perturb.Slack n b d) :
+  ∃ δ > 0, ∀ (t : ℝ), 0 < t → t < δ → ∃ q, Perturb.FanChange p n b cap d t q ∧ Perturb.fanDist q n 0 2 ^ 2 < d 0 2 ^ 2
+def UltrametricPotentials.Moments.Perturb.objective : ℕ → Moments.Table → Moments.Table → ℝ :=
+fun n w d => ∑ ij ∈ pairs n, w ij.1 ij.2 * d ij.1 ij.2 ^ 2
+def UltrametricPotentials.Moments.Perturb.Selected : ℕ →
+  Moments.Table → Moments.Table → Moments.Table → Moments.Table → Plane → Prop :=
+fun n b cap w d root =>
+  ∀ (q : ℕ → Plane),
+    q 0 = root →
+      Perturb.FeasibleFan n b cap q →
+        Perturb.objective n w d ≤ Perturb.objective n w (Perturb.fanDist q n) ∧
+          (Perturb.objective n w (Perturb.fanDist q n) = Perturb.objective n w d →
+            d 0 2 ^ 2 ≤ Perturb.fanDist q n 0 2 ^ 2)
+def UltrametricPotentials.Moments.Perturb.Active : ℕ → Moments.Table → Moments.Table → Prop :=
+fun n b d => ∃ i j, i < j ∧ j ≤ n ∧ ¬Perturb.IsSide n i j ∧ d i j = b i j
+UltrametricPotentials.Moments.Perturb.retriangulation.{u_1} {n : ℕ} {σ : Moments.Table} {X : Type u_1} [MetricSpace X]
+  {C : Finset X} {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Triangulation (D ∘ v) n} (M : Indexed D C F v T)
+  (size : 2 ≤ n) (e : Equilibrium (D ∘ v) n σ) (law : DiagonalLaw C v n σ) :
+  Perturb.SameTable n (Perturb.corners v) (Perturb.fanDist (D ∘ v) n)
+UltrametricPotentials.Moments.Perturb.disk_perturbation.{u_1} {n : ℕ} {b cap σ : Moments.Table} {X : Type u_1}
+  [MetricSpace X] {C : Finset X} {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Triangulation (D ∘ v) n}
+  (M : Indexed D C F v T) (size : 3 ≤ n) (e : Equilibrium (D ∘ v) n σ) (stress : VisibleStress D C v n σ)
+  (old : Perturb.Within n b cap (Perturb.corners v)) (slack : Perturb.Slack n b (Perturb.corners v)) :
+  ∃ δ > 0,
+    ∀ (t : ℝ),
+      0 < t →
+        t < δ →
+          ∃ q,
+            Perturb.FanChange (D ∘ v) n b cap (Perturb.corners v) t q ∧
+              Perturb.fanDist q n 0 2 ^ 2 < dist (v 0) (v 2) ^ 2
+UltrametricPotentials.Moments.Perturb.no_slack_minimum {p : ℕ → Plane} {n : ℕ} {b cap d w σ : Moments.Table}
+  (size : 3 ≤ n) (poly : Perturb.PositivePolygon p n) (orig : Perturb.SameTable n d (Perturb.lengths p))
+  (old : Perturb.Within n b cap d) (slack : Perturb.Slack n b d) (minim : Perturb.Selected n b cap w d (p 0))
+  (e : Equilibrium p n σ) (diag : NonnegDiagonals n σ) (agree : AgreesOnDiagonals n σ w) : False
+UltrametricPotentials.Moments.Perturb.no_slack_disk.{u_1} {n : ℕ} {b cap w η : Moments.Table} {X : Type u_1}
+  [MetricSpace X] {C : Finset X} {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Triangulation (D ∘ v) n}
+  (M : Indexed D C F v T) (size : 3 ≤ n) (pos : PositiveWeights n w) (old : Perturb.Within n b cap (Perturb.corners v))
+  (minim : Perturb.Selected n b cap w (Perturb.corners v) (D (v 0))) (slack : Perturb.Slack n b (Perturb.corners v))
+  (h : Stationary (D ∘ v) n (routedStress C v n w η)) : False
+UltrametricPotentials.Moments.Perturb.active_diagonal.{u_1} {n : ℕ} {b cap w : Moments.Table} {X : Type u_1}
+  [MetricSpace X] {C : Finset X} {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Triangulation (D ∘ v) n}
+  (M : Indexed D C F v T) (size : 3 ≤ n) (pos : PositiveWeights n w) (old : Perturb.Within n b cap (Perturb.corners v))
+  (minim : Perturb.Selected n b cap w (Perturb.corners v) (D (v 0)))
+  (firstVariation : Perturb.Slack n b (Perturb.corners v) → ∃ η, Stationary (D ∘ v) n (routedStress C v n w η)) :
+  Perturb.Active n b (Perturb.corners v)
+UltrametricPotentials.Moments.Perturb.Example.exact_competitor :
+  let q := Perturb.move SquareCheck.points (10 / 13);
+  Perturb.FeasibleFan 3 SquareCheck.unitWeights SquareCheck.unitWeights q ∧
+    Perturb.Slack 3 SquareCheck.unitWeights (Perturb.fanDist q 3) ∧
+      Perturb.fanDist q 3 0 2 ^ 2 = 16 / 13 ∧
+        Perturb.fanDist q 3 1 3 ^ 2 = 36 / 13 ∧
+          Perturb.objective 3 SquareCheck.unitWeights (Perturb.fanDist q 3) =
+            weightedEnergy 3 SquareCheck.unitWeights SquareCheck.points
+'UltrametricPotentials.Moments.Perturb.disc_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.positive_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.signed_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.signed_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.frame_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.frame_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.rebuild_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.rebuild_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.cont_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.cont_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.cont_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.cont_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.cont_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.cont_rebuild' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.stays_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.stays_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.eventually_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.small_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.two_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Lengths.spokes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Lengths.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.tip_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.ear_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.tip_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.tip_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.ear_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.cont_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.cont_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.TwoFaces.local_motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.length_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.length_symmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.fixed_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.preserves_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.preserves_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.motion_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Motion.shorter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.triangle_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.segment_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Walk.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Walk.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.face_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Walk.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.position_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.position_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.radial_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.radial_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.corner_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.at_root' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.triple' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.spoke_meet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.crossing_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.corner_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.corner_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.crossing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.walk_to' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.ordered_walk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.fan_distance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.fan_squared' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.SameTable.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.SameTable.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.geometric' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.is_fan' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Motion.polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Motion.fan_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.FanChange.decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.FanChange.fixed_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.fan_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.section_5_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Within.slack_of_inactive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.SameTable.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.PositivePolygon.energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Perturb.no_slack_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.positive_of_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.metric_of_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.retriangulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.disk_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.no_slack_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.active_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.root_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.tip_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.ear_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.moved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.same_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.distances' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Perturb.Example.exact_competitor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

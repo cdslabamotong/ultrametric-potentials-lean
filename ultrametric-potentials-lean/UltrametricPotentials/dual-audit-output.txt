@@ -1,0 +1,182 @@
+@[reducible] def UltrametricPotentials.Dual.Face : {n : ℕ} → Finset (Set (Fin n)) → Type :=
+fun {n} F => { S // S ∈ F }
+def UltrametricPotentials.Dual.OnLeft : {n : ℕ} → Sites n → Set (Fin n) → Fin n → Fin n → Prop :=
+fun {n} p S i j => ∃ k, S = {i, j, k} ∧ 0 < Moments.area (p i) (p j) (p k)
+def UltrametricPotentials.Dual.Crossing : {n : ℕ} →
+  Sites n → (Fin n → Fin n → Prop) → Set (Fin n) → Set (Fin n) → Prop :=
+fun {n} p R S T => ∃ i j, Dual.OnLeft p S i j ∧ Dual.OnLeft p T j i ∧ ¬R i j ∧ ¬R j i
+def UltrametricPotentials.Dual.graph : {n : ℕ} →
+  Sites n → (F : Finset (Set (Fin n))) → (Fin n → Fin n → Prop) → SimpleGraph (Dual.Face F) :=
+fun {n} p F R => { Adj := fun A B => Dual.Crossing p R ↑A ↑B, symm := ⋯, loopless := ⋯ }
+def UltrametricPotentials.Dual.retained : {n : ℕ} →
+  Sites n → Table n → (F : Finset (Set (Fin n))) → SimpleGraph (Dual.Face F) :=
+fun {n} p b F => Dual.graph p F (Eligible p b)
+def SimpleGraph.IsAcyclic.{u} : {V : Type u} → SimpleGraph V → Prop :=
+fun {V} G => ∀ ⦃v : V⦄ (c : G.Walk v v), ¬c.IsCycle
+UltrametricPotentials.Dual.retained_iff {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A B : Dual.Face F} (u : Delaunay.Triangulates p F) (hb : IsBottleneck p b) :
+  (Dual.retained p b F).Adj A B ↔ A ≠ B ∧ ∃ i j, i ≠ j ∧ ↑A ∩ ↑B = {i, j} ∧ ¬Eligible p b i j
+UltrametricPotentials.Dual.shared_side {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A B : Dual.Face F} (u : Delaunay.Triangulates p F) (adj : (Dual.retained p b F).Adj A B) :
+  ∃ i j,
+    Delaunay.Edge F i j ∧
+      ¬Eligible p b i j ∧
+        Dual.OnLeft p (↑A) i j ∧
+          Dual.OnLeft p (↑B) j i ∧ Delaunay.cell p ↑A ∩ Delaunay.cell p ↑B = segment ℝ (p i) (p j)
+UltrametricPotentials.Dual.interior_adjacency {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {i j : Fin n} (u : Delaunay.Triangulates p F) (hb : IsBottleneck p b) (e : Delaunay.Edge F i j)
+  (d : ¬Eligible p b i j) (left : ∃ k, 0 < Moments.area (p i) (p j) (p k))
+  (right : ∃ k, Moments.area (p i) (p j) (p k) < 0) : ∃ A B, (Dual.retained p b F).Adj A B ∧ ↑A ∩ ↑B = {i, j}
+UltrametricPotentials.Dual.task_E3 {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b) :
+  (Dual.retained p b F).IsAcyclic
+UltrametricPotentials.Dual.component_tree {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b)
+  (C : (Dual.retained p b F).ConnectedComponent) : (SimpleGraph.induce C.supp (Dual.retained p b F)).IsTree
+UltrametricPotentials.Dual.unique_path {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A B : Dual.Face F} (hp : Function.Injective p) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F)
+  (keep : Delaunay.Retains F p b) (m : (Dual.retained p b F).Reachable A B) : ∃! q, q.IsPath
+UltrametricPotentials.Dual.plane_forest {n : ℕ} {p : Sites n} (hp : Function.Injective p) (span : Delaunay.Spans p) :
+  ∃ b F,
+    IsBottleneck p b ∧
+      EligibleGraph.PlaneGraph p b ∧
+        Delaunay.Triangulates p F ∧ Delaunay.EmptyCircles p F ∧ Delaunay.Retains F p b ∧ (Dual.retained p b F).IsAcyclic
+UltrametricPotentials.Dual.star_radius {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} (u : Delaunay.Triangulates p F)
+  (i : Fin n) : ∃ r, 0 < r ∧ ∀ ⦃X : Plane⦄, X ∈ Metric.ball (p i) r → ∀ S ∈ F, X ∈ Delaunay.cell p S → i ∈ S
+UltrametricPotentials.Dual.lower_link.{u_1} {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {i j k : Fin n}
+  {h : Plane → ℝ} (u : Delaunay.Triangulates p F) (f : Delaunay.Flat h) {Y : Type u_1} (g : Fin n → Y)
+  (agree : ∀ S ∈ F, i ∈ S → ∀ x ∈ S, h (p x) < h (p i) → ∀ y ∈ S, h (p y) < h (p i) → g x = g y)
+  (e : Delaunay.Edge F i j) (d : h (p j) < h (p i)) (e' : Delaunay.Edge F i k) (d' : h (p k) < h (p i)) : g j = g k
+def UltrametricPotentials.Dual.ClosedOn : {n : ℕ} → Sites n → Finset (Set (Fin n)) → (Fin n → Fin n → ℤ) → Prop :=
+fun {n} p F D => ∀ (x y z : Fin n), Delaunay.LeftFace p F x y z → Dual.curl D x y z = 0
+UltrametricPotentials.Dual.potential {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {D : Fin n → Fin n → ℤ}
+  (hp : Function.Injective p) (u : Delaunay.Triangulates p F) (sk : Dual.Skew D) (cl : Dual.ClosedOn p F D) :
+  ∃ g, ∀ (x y : Fin n), Delaunay.Edge F x y → D x y = g y - g x
+UltrametricPotentials.Dual.zero_on_edges {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {i j : Fin n}
+  {D : Fin n → Fin n → ℤ} (hp : Function.Injective p) (u : Delaunay.Triangulates p F) (sk : Dual.Skew D)
+  (cl : Dual.ClosedOn p F D) {R : Fin n → Fin n → Prop} (conn : ∀ (x y : Fin n), Relation.ReflTransGen R x y)
+  (kept : ∀ ⦃x y : Fin n⦄, R x y → Delaunay.Edge F x y) (zero : ∀ ⦃x y : Fin n⦄, R x y → D x y = 0)
+  (e : Delaunay.Edge F i j) : D i j = 0
+structure UltrametricPotentials.Dual.Current {n : ℕ} (p : Sites n) (R : Fin n → Fin n → Prop) (F : Finset (Set (Fin n)))
+  (S T : Set (Fin n)) (D : Fin n → Fin n → ℤ) : Prop
+number of parameters: 7
+fields:
+  UltrametricPotentials.Dual.Current.skew : Dual.Skew D
+  UltrametricPotentials.Dual.Current.zero : ∀ ⦃x y : Fin n⦄, R x y → D x y = 0
+  UltrametricPotentials.Dual.Current.balance : ∀ (x y z : Fin n),
+      Delaunay.LeftFace p F x y z → Dual.curl D x y z = Dual.delta {x, y, z} S - Dual.delta {x, y, z} T
+constructor:
+  UltrametricPotentials.Dual.Current.mk {n : ℕ} {p : Sites n} {R : Fin n → Fin n → Prop} {F : Finset (Set (Fin n))}
+    {S T : Set (Fin n)} {D : Fin n → Fin n → ℤ} (skew : Dual.Skew D) (zero : ∀ ⦃x y : Fin n⦄, R x y → D x y = 0)
+    (balance :
+      ∀ (x y z : Fin n),
+        Delaunay.LeftFace p F x y z → Dual.curl D x y z = Dual.delta {x, y, z} S - Dual.delta {x, y, z} T) :
+    Dual.Current p R F S T D
+UltrametricPotentials.Dual.Current.unique {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {i j : Fin n}
+  {S T : Set (Fin n)} {R : Fin n → Fin n → Prop} {D E : Fin n → Fin n → ℤ} (v : Dual.Current p R F S T D)
+  (w : Dual.Current p R F S T E) (hp : Function.Injective p) (u : Delaunay.Triangulates p F)
+  (conn : ∀ (x y : Fin n), Relation.ReflTransGen R x y) (kept : ∀ ⦃x y : Fin n⦄, R x y → Delaunay.Edge F x y)
+  (e : Delaunay.Edge F i j) : D i j = E i j
+UltrametricPotentials.Dual.avoiding_current {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {i j : Fin n}
+  {A B : Dual.Face F} {R : Fin n → Fin n → Prop} {X Y : Dual.Face F} (u : Delaunay.Triangulates p F)
+  (v : Dual.OnLeft p (↑A) i j) (w : Dual.OnLeft p (↑B) j i) (path : (Dual.graph p F R).Walk X Y)
+  (avoid : s(A, B) ∉ path.edges) : ∃ D, Dual.Current p R F (↑X) (↑Y) D ∧ D i j = 0
+UltrametricPotentials.Dual.bridge {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {A B : Dual.Face F}
+  {R : Fin n → Fin n → Prop} (hp : Function.Injective p) (u : Delaunay.Triangulates p F)
+  (conn : ∀ (x y : Fin n), Relation.ReflTransGen R x y) (kept : ∀ ⦃x y : Fin n⦄, R x y → Delaunay.Edge F x y)
+  (adj : (Dual.graph p F R).Adj A B) : (Dual.graph p F R).IsBridge s(A, B)
+UltrametricPotentials.Dual.forest {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {R : Fin n → Fin n → Prop}
+  (hp : Function.Injective p) (u : Delaunay.Triangulates p F) (conn : ∀ (x y : Fin n), Relation.ReflTransGen R x y)
+  (kept : ∀ ⦃x y : Fin n⦄, R x y → Delaunay.Edge F x y) : (Dual.graph p F R).IsAcyclic
+UltrametricPotentials.Dual.square_bridge {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  ∃ F,
+    Delaunay.Triangulates EligibleExamples.square F ∧
+      Delaunay.Retains F EligibleExamples.square b ∧
+        (Dual.retained EligibleExamples.square b F).IsAcyclic ∧
+          ∃ A B,
+            (Dual.retained EligibleExamples.square b F).Adj A B ∧
+              (Dual.retained EligibleExamples.square b F).IsBridge s(A, B)
+UltrametricPotentials.Dual.hub_test :
+  ∃ b F,
+    IsBottleneck Dual.hub b ∧
+      Delaunay.Triangulates Dual.hub F ∧
+        Delaunay.Retains F Dual.hub b ∧
+          ¬(Dual.graph Dual.hub F fun x x => False).IsAcyclic ∧ (Dual.retained Dual.hub b F).IsAcyclic
+'UltrametricPotentials.Dual.continuous_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.closed_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.star_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.convex_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.along_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.segment_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.lower_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.lower_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.near_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.mem_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.closed_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.edge_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.lower_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Skew' does not depend on any axioms
+'UltrametricPotentials.Dual.curl' does not depend on any axioms
+'UltrametricPotentials.Dual.ClosedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.height_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.edge_of_members' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Dual.local_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Integrates' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Dual.extend_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.integrate_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.zero_on_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Face' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Dual.OnLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Turn' does not depend on any axioms
+'UltrametricPotentials.Dual.OnLeft.ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.OnLeft.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.OnLeft.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.OnLeft.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.turn_or' depends on axioms: [propext]
+'UltrametricPotentials.Dual.Turn.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.side_or' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.turn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Crossing.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Crossing.ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.crossing_of_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.mark' does not depend on any axioms
+'UltrametricPotentials.Dual.step' does not depend on any axioms
+'UltrametricPotentials.Dual.delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.step_skew' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Dual.step_one' depends on axioms: [propext]
+'UltrametricPotentials.Dual.step_away' depends on axioms: [propext]
+'UltrametricPotentials.Dual.step_zero' depends on axioms: [propext]
+'UltrametricPotentials.Dual.curl_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.curl_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.unit_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.trivial_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Current.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.Current.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.other_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.avoiding_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.common_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.retained_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.shared_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.interior_adjacency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.task_E3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.component_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.unique_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.plane_forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.square_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.hub_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.hub_spans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.spokes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.hub_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.triangle_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Dual.hub_test' depends on axioms: [propext, Classical.choice, Quot.sound]

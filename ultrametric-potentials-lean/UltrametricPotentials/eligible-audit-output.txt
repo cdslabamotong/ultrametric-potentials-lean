@@ -1,0 +1,162 @@
+def UltrametricPotentials.Eligible : {n : ℕ} → Sites n → Table n → Fin n → Fin n → Prop :=
+fun {n} p b i j => i ≠ j ∧ distSq (p i) (p j) = b i j ^ 2
+def UltrametricPotentials.EligibleGraph.AtLevel : {n : ℕ} → Sites n → Table n → ℝ → Fin n → Fin n → Prop :=
+fun {n} p b s => Relation.ReflTransGen fun i j => Eligible p b i j ∧ distSq (p i) (p j) ≤ s
+structure UltrametricPotentials.EligibleGraph.PlaneGraph {n : ℕ} (p : Sites n) (b : Table n) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.EligibleGraph.PlaneGraph.symmetric : Symmetric (Eligible p b)
+  UltrametricPotentials.EligibleGraph.PlaneGraph.connected : ∀ (i j : Fin n), Relation.ReflTransGen (Eligible p b) i j
+  UltrametricPotentials.EligibleGraph.PlaneGraph.level : ∀ (s : ℝ) (i j : Fin n),
+      Reach p s i j ↔ EligibleGraph.AtLevel p b s i j
+  UltrametricPotentials.EligibleGraph.PlaneGraph.diameter : ∀ ⦃i j : Fin n⦄,
+      Eligible p b i j →
+        ∀ (k : Fin n), 4 * distSq (interpolate (p i) (p j) (1 / 2)) (p k) ≤ distSq (p i) (p j) ↔ k = i ∨ k = j
+  UltrametricPotentials.EligibleGraph.PlaneGraph.no_site : ∀ ⦃i j : Fin n⦄,
+      Eligible p b i j → ∀ (k : Fin n), p k ∉ openSegment ℝ (p i) (p j)
+  UltrametricPotentials.EligibleGraph.PlaneGraph.meet : ∀ ⦃i j k l : Fin n⦄,
+      Eligible p b i j →
+        Eligible p b k l → {i, j} ≠ {k, l} → segment ℝ (p i) (p j) ∩ segment ℝ (p k) (p l) = p '' ({i, j} ∩ {k, l})
+constructor:
+  UltrametricPotentials.EligibleGraph.PlaneGraph.mk {n : ℕ} {p : Sites n} {b : Table n}
+    (symmetric : Symmetric (Eligible p b)) (connected : ∀ (i j : Fin n), Relation.ReflTransGen (Eligible p b) i j)
+    (level : ∀ (s : ℝ) (i j : Fin n), Reach p s i j ↔ EligibleGraph.AtLevel p b s i j)
+    (diameter :
+      ∀ ⦃i j : Fin n⦄,
+        Eligible p b i j →
+          ∀ (k : Fin n), 4 * distSq (interpolate (p i) (p j) (1 / 2)) (p k) ≤ distSq (p i) (p j) ↔ k = i ∨ k = j)
+    (no_site : ∀ ⦃i j : Fin n⦄, Eligible p b i j → ∀ (k : Fin n), p k ∉ openSegment ℝ (p i) (p j))
+    (meet :
+      ∀ ⦃i j k l : Fin n⦄,
+        Eligible p b i j →
+          Eligible p b k l → {i, j} ≠ {k, l} → segment ℝ (p i) (p j) ∩ segment ℝ (p k) (p l) = p '' ({i, j} ∩ {k, l})) :
+    EligibleGraph.PlaneGraph p b
+UltrametricPotentials.EligibleGraph.task_E1 {n : ℕ} {p : Sites n} {b : Table n} (hp : Function.Injective p)
+  (hb : IsBottleneck p b) : EligibleGraph.PlaneGraph p b
+UltrametricPotentials.EligibleGraph.unique_plane_graph {n : ℕ} {p : Sites n} (hp : Function.Injective p) :
+  ∃! b, IsBottleneck p b ∧ EligibleGraph.PlaneGraph p b
+UltrametricPotentials.IsBottleneck.eligible_bottleneck {n : ℕ} {p : Sites n} {b : Table n} (hb : IsBottleneck p b)
+  (i j : Fin n) : EligibleGraph.AtLevel p b (b i j ^ 2) i j
+UltrametricPotentials.EligibleGraph.light_iff {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n}
+  (hb : IsBottleneck p b) : (∃ P, EligibleGraph.Light p P i j) ↔ Eligible p b i j
+UltrametricPotentials.EligibleGraph.empty_diameter {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j) : EligibleGraph.EmptyDiameter p i j
+UltrametricPotentials.EligibleGraph.EmptyDiameter.closed_iff {n : ℕ} {p : Sites n} {i j : Fin n}
+  (h : EligibleGraph.EmptyDiameter p i j) (k : Fin n) :
+  4 * distSq (interpolate (p i) (p j) (1 / 2)) (p k) ≤ distSq (p i) (p j) ↔ k = i ∨ k = j
+UltrametricPotentials.EligibleGraph.eligible_disjoint {n : ℕ} {p : Sites n} {b : Table n} {i j k l : Fin n}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j) (f : Eligible p b k l)
+  (apart : Disjoint {i, j} {k, l}) : Disjoint (segment ℝ (p i) (p j)) (segment ℝ (p k) (p l))
+UltrametricPotentials.EligibleGraph.eligible_intersection {n : ℕ} {p : Sites n} {b : Table n} {i j k l : Fin n}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j) (f : Eligible p b k l)
+  (different : {i, j} ≠ {k, l}) : segment ℝ (p i) (p j) ∩ segment ℝ (p k) (p l) = p '' ({i, j} ∩ {k, l})
+UltrametricPotentials.EligibleGraph.disk_segment (A B : Plane) : Moments.Reduce.seg A B = segment ℝ A B
+def UltrametricPotentials.EligibleGraph.DelaunayEdge : {n : ℕ} → Sites n → Fin n → Fin n → Prop :=
+fun {n} p k l => k ≠ l ∧ ∃ O r, distSq O (p k) = r ∧ distSq O (p l) = r ∧ ∀ (a : Fin n), r ≤ distSq O (p a)
+UltrametricPotentials.EligibleGraph.EmptyDiameter.intersection {n : ℕ} {p : Sites n} {i j k l : Fin n}
+  (h : EligibleGraph.EmptyDiameter p i j) (f : EligibleGraph.DelaunayEdge p k l) (different : {i, j} ≠ {k, l}) :
+  segment ℝ (p i) (p j) ∩ segment ℝ (p k) (p l) = p '' ({i, j} ∩ {k, l})
+def UltrametricPotentials.EligibleGraph.OnEmptyCircle : {n : ℕ} → Sites n → Set (Fin n) → Prop :=
+fun {n} p S => ∃ O r, (∀ (a : Fin n), r ≤ distSq O (p a)) ∧ ∀ a ∈ S, distSq O (p a) = r
+UltrametricPotentials.EligibleGraph.forced_endpoints {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n} {X : Plane}
+  {S : Set (Fin n)} (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j)
+  (circle : EligibleGraph.OnEmptyCircle p S) (m : X ∈ openSegment ℝ (p i) (p j))
+  (inCell : X ∈ (convexHull ℝ) (p '' S)) : i ∈ S ∧ j ∈ S
+UltrametricPotentials.EligibleGraph.forced_pair {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j) {cells : Set (Set (Fin n))}
+  (empty : ∀ S ∈ cells, EligibleGraph.OnEmptyCircle p S)
+  (cover : ∀ X ∈ (convexHull ℝ) (Set.range p), ∃ S ∈ cells, X ∈ (convexHull ℝ) (p '' S)) : ∃ S ∈ cells, i ∈ S ∧ j ∈ S
+UltrametricPotentials.EligibleExamples.sides {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  Eligible EligibleExamples.square b 0 1 ∧
+    Eligible EligibleExamples.square b 1 2 ∧
+      Eligible EligibleExamples.square b 2 3 ∧ Eligible EligibleExamples.square b 3 0
+UltrametricPotentials.EligibleExamples.diagonals {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  ¬Eligible EligibleExamples.square b 0 2 ∧ ¬Eligible EligibleExamples.square b 1 3
+UltrametricPotentials.EligibleExamples.adjacent {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  segment ℝ (EligibleExamples.square 0) (EligibleExamples.square 1) ∩
+      segment ℝ (EligibleExamples.square 1) (EligibleExamples.square 2) =
+    {EligibleExamples.square 1}
+UltrametricPotentials.EligibleExamples.opposite {b : Table 4} (hb : IsBottleneck EligibleExamples.square b) :
+  Disjoint (segment ℝ (EligibleExamples.square 0) (EligibleExamples.square 1))
+    (segment ℝ (EligibleExamples.square 2) (EligibleExamples.square 3))
+UltrametricPotentials.EligibleExamples.weak_crossing :
+  EligibleGraph.DelaunayEdge EligibleExamples.square 0 2 ∧
+    EligibleGraph.DelaunayEdge EligibleExamples.square 1 3 ∧
+      (1 / 2, 1 / 2) ∈
+        openSegment ℝ (EligibleExamples.square 0) (EligibleExamples.square 2) ∩
+          openSegment ℝ (EligibleExamples.square 1) (EligibleExamples.square 3)
+UltrametricPotentials.EligibleExamples.gaps {b : Table 3} (hb : IsBottleneck EligibleExamples.line b) :
+  Eligible EligibleExamples.line b 0 1 ∧ Eligible EligibleExamples.line b 1 2 ∧ ¬Eligible EligibleExamples.line b 0 2
+'UltrametricPotentials.Eligible.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.Light' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.exit_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.exists_light' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.Light.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.light_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.AtLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.eligible_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.reach_iff_eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.eligible_bottleneck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.eligible_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.distSq_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.shorter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.empty_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.closed_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.EligibleGraph.mem_segment_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.mem_open_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power_on_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.power_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.site_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.no_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.DelaunayEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.delaunay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.separator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.separator_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.separator_diameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.separator_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.one_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.separator_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.avoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.intersection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.EligibleGraph.OnEmptyCircle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.separator_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.EmptyDiameter.left_in_cell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.EligibleGraph.forced_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.forced_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.disk_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.nearest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.eligible_avoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.eligible_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.eligible_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.PlaneGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.task_E1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleGraph.unique_plane_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.square_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.three' depends on axioms: [propext]
+'UltrametricPotentials.EligibleExamples.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.weak_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.line_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.EligibleExamples.gaps' depends on axioms: [propext, Classical.choice, Quot.sound]

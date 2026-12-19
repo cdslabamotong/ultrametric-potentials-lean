@@ -1,0 +1,239 @@
+def UltrametricPotentials.Moments.Realize.Link : Collapse.Faces → ℕ → ℕ → Prop :=
+fun K i j => i < j ∧ ∃ A ∈ K, i ∈ A ∧ j ∈ A
+structure UltrametricPotentials.Moments.Flip.InnerEdge {n : ℕ} (H : Present.Pattern n) (i j : ℕ) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Moments.Flip.InnerEdge.edge : Realize.Link H.faces i j
+  UltrametricPotentials.Moments.Flip.InnerEdge.gap : i + 1 < j
+  UltrametricPotentials.Moments.Flip.InnerEdge.bound : j ≤ n
+  UltrametricPotentials.Moments.Flip.InnerEdge.off : 0 < i ∨ j < n
+constructor:
+  UltrametricPotentials.Moments.Flip.InnerEdge.mk {n : ℕ} {H : Present.Pattern n} {i j : ℕ}
+    (edge : Realize.Link H.faces i j) (gap : i + 1 < j) (bound : j ≤ n) (off : 0 < i ∨ j < n) : Flip.InnerEdge H i j
+def UltrametricPotentials.Moments.Flip.around : ℕ → ℕ → ℕ → ℕ :=
+fun n a k => if a + k ≤ n then a + k else a + k - (n + 1)
+def UltrametricPotentials.Moments.Flip.visit : (n : ℕ) → ℕ → ℕ → Fin (n + 1) :=
+fun n a k => Reduce.index n (Flip.around n a k)
+structure UltrametricPotentials.Moments.Flip.Piece {m : ℕ} (n : ℕ) (p : Vary.Config) (a b : ℕ) (T : Present.Pattern m)
+  (D : Reduce.Arm (Fin (n + 1))) : Prop
+number of parameters: 7
+fields:
+  UltrametricPotentials.Moments.Flip.Piece.start : a ≤ n
+  UltrametricPotentials.Moments.Flip.Piece.stop : b ≤ n
+  UltrametricPotentials.Moments.Flip.Piece.smaller : m < n
+  UltrametricPotentials.Moments.Flip.Piece.last : Flip.visit n a m = Reduce.index n b
+  UltrametricPotentials.Moments.Flip.Piece.code : Reduce.Code (Flip.visit n a) 0 m T.faces D
+  UltrametricPotentials.Moments.Flip.Piece.positive : Present.StrictFaces T.faces (Reduce.place p ∘ Flip.visit n a)
+constructor:
+  UltrametricPotentials.Moments.Flip.Piece.mk {m n : ℕ} {p : Vary.Config} {a b : ℕ} {T : Present.Pattern m}
+    {D : Reduce.Arm (Fin (n + 1))} (start : a ≤ n) (stop : b ≤ n) (smaller : m < n)
+    (last : Flip.visit n a m = Reduce.index n b) (code : Reduce.Code (Flip.visit n a) 0 m T.faces D)
+    (positive : Present.StrictFaces T.faces (Reduce.place p ∘ Flip.visit n a)) : Flip.Piece n p a b T D
+structure UltrametricPotentials.Moments.Flip.Part {n m : ℕ} (M : Realize.Model n) (a b : ℕ) (T : Present.Pattern m)
+  (A : Reduce.Arm (Fin (n + 1))) : Prop
+number of parameters: 7
+parents:
+  UltrametricPotentials.Moments.Flip.Part.toPiece : Flip.Piece n M.p a b T A
+fields:
+  UltrametricPotentials.Moments.Flip.Piece.start : a ≤ n
+  UltrametricPotentials.Moments.Flip.Piece.stop : b ≤ n
+  UltrametricPotentials.Moments.Flip.Piece.smaller : m < n
+  UltrametricPotentials.Moments.Flip.Piece.last : Flip.visit n a m = Reduce.index n b
+  UltrametricPotentials.Moments.Flip.Piece.code : Reduce.Code (Flip.visit n a) 0 m T.faces A
+  UltrametricPotentials.Moments.Flip.Piece.positive : Present.StrictFaces T.faces (Reduce.place M.p ∘ Flip.visit n a)
+  UltrametricPotentials.Moments.Flip.Part.faces : Flip.onArc n a T.faces ⊆ M.pattern.faces
+constructor:
+  UltrametricPotentials.Moments.Flip.Part.mk {n m : ℕ} {M : Realize.Model n} {a b : ℕ} {T : Present.Pattern m}
+    {A : Reduce.Arm (Fin (n + 1))} (toPiece : Flip.Piece n M.p a b T A)
+    (faces : Flip.onArc n a T.faces ⊆ M.pattern.faces) : Flip.Part M a b T A
+field notation resolution order:
+  UltrametricPotentials.Moments.Flip.Part, UltrametricPotentials.Moments.Flip.Piece
+structure UltrametricPotentials.Moments.Flip.Division {n : ℕ} (M : Realize.Model n) (i j : ℕ) : Type
+number of parameters: 4
+fields:
+  UltrametricPotentials.Moments.Flip.Division.inner : Flip.InnerEdge M.pattern i j
+  UltrametricPotentials.Moments.Flip.Division.first : Present.Pattern (j - i)
+  UltrametricPotentials.Moments.Flip.Division.second : Present.Pattern (n + 1 - (j - i))
+  UltrametricPotentials.Moments.Flip.Division.original : Reduce.Arm (Fin (n + 1))
+  UltrametricPotentials.Moments.Flip.Division.forward : Reduce.Arm (Fin (n + 1))
+  UltrametricPotentials.Moments.Flip.Division.back : Reduce.Arm (Fin (n + 1))
+  UltrametricPotentials.Moments.Flip.Division.code : Reduce.Code (Reduce.index n) 0 n M.pattern.faces self.original
+  UltrametricPotentials.Moments.Flip.Division.cut : Flip.Recut (Reduce.outer (Reduce.index n) n self.original)
+      { a := Reduce.index n i, b := Reduce.index n j, left := self.forward, right := self.back }
+  UltrametricPotentials.Moments.Flip.Division.left : Flip.Part M i j self.first self.forward
+  UltrametricPotentials.Moments.Flip.Division.right : Flip.Part M j i self.second self.back
+constructor:
+  UltrametricPotentials.Moments.Flip.Division.mk {n : ℕ} {M : Realize.Model n} {i j : ℕ}
+    (inner : Flip.InnerEdge M.pattern i j) (first : Present.Pattern (j - i))
+    (second : Present.Pattern (n + 1 - (j - i))) (original forward back : Reduce.Arm (Fin (n + 1)))
+    (code : Reduce.Code (Reduce.index n) 0 n M.pattern.faces original)
+    (cut :
+      Flip.Recut (Reduce.outer (Reduce.index n) n original)
+        { a := Reduce.index n i, b := Reduce.index n j, left := forward, right := back })
+    (left : Flip.Part M i j first forward) (right : Flip.Part M j i second back) : Flip.Division M i j
+UltrametricPotentials.Moments.Flip.task_C1 {n i j : ℕ} {M : Realize.Model n} (gap : i + 1 < j) (jn : j ≤ n)
+  (off : 0 < i ∨ j < n) (edge : Realize.Link M.pattern.faces i j) : Nonempty (Flip.Division M i j)
+UltrametricPotentials.Moments.Flip.Insertion.divide {n i j : ℕ} {M : Realize.Model n} {H : Present.Pattern n}
+  (g : Flip.Insertion M i j H) (gap : i + 1 < j) (jn : j ≤ n) (off : 0 < i ∨ j < n) :
+  Nonempty (Flip.Division g.result i j)
+UltrametricPotentials.Moments.Flip.split_visible {n i j : ℕ} {M : Realize.Model n} (gap : i + 1 < j) (jn : j ≤ n)
+  (off : 0 < i ∨ j < n) (visible : VisibleDiagonal M.dev M.marks M.mark n i j) :
+  ∃ H, ∃ (g : Flip.Insertion M i j H), Nonempty (Flip.Division g.result i j)
+UltrametricPotentials.Moments.Flip.selected_split {n : ℕ} {z : Present.Presentation n} {b cap w : Moments.Table}
+  (winner : Present.Winner b cap w z) (pos : Present.StrictFaces z.1.faces z.2) (size : 3 ≤ n)
+  (weights : PositiveWeights n w) (ultra : Vary.UltraBounds n b) :
+  let M := { pattern := z.1, p := z.2, pos := pos };
+  ∃ i j H,
+    ∃ (g : Flip.Insertion M i j H),
+      Nonempty (Flip.Division g.result i j) ∧
+        Collapse.cornerDist H.faces n z.2 i j = b i j ∧ Perturb.length (z.2 i) (z.2 j) = b i j
+UltrametricPotentials.Moments.Flip.Division.counts {n i j : ℕ} {M : Realize.Model n} (d : Flip.Division M i j) :
+  (3 ≤ j - i + 1 ∧ j - i + 1 < n + 1) ∧
+    (3 ≤ n + 1 - (j - i) + 1 ∧ n + 1 - (j - i) + 1 < n + 1) ∧ j - i + 1 + (n + 1 - (j - i) + 1) = n + 1 + 2
+UltrametricPotentials.Moments.Flip.Piece.numbering {n m a b : ℕ} {p : Vary.Config} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} (s : Flip.Piece n p a b T A) :
+  (∀ k ≤ m, ∀ l ≤ m, Flip.visit n a k = Flip.visit n a l → k = l) ∧
+    Flip.visit n a 0 = Reduce.index n a ∧
+      Flip.visit n a m = Reduce.index n b ∧ ∀ k ≤ m, (Reduce.place p ∘ Flip.visit n a) k = p (Flip.around n a k)
+UltrametricPotentials.Moments.Flip.Piece.endpoints {n m a b : ℕ} {p : Vary.Config} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} (s : Flip.Piece n p a b T A) : s.model.p 0 = p a ∧ s.model.p m = p b
+UltrametricPotentials.Moments.Flip.Division.sides.{u_1} {n i j : ℕ} {M : Realize.Model n} (d : Flip.Division M i j)
+  {α : Type u_1} (f : Fin (n + 1) → α) :
+  let a := Flip.chainSides (f ∘ Flip.visit n i) (j - i);
+  let b := Flip.chainSides (f ∘ Flip.visit n j) (n + 1 - (j - i));
+  Flip.perimeter (f ∘ Reduce.index n) n ~r a ++ b ∧
+    Flip.perimeter (f ∘ Flip.visit n i) (j - i) = a ++ [(f (Reduce.index n j), f (Reduce.index n i))] ∧
+      Flip.perimeter (f ∘ Flip.visit n j) (n + 1 - (j - i)) = b ++ [(f (Reduce.index n i), f (Reduce.index n j))]
+UltrametricPotentials.Moments.Flip.Division.partition {n i j : ℕ} {M : Realize.Model n} (d : Flip.Division M i j) :
+  Flip.onArc n i d.first.faces ∪ Flip.onArc n j d.second.faces = M.pattern.faces ∧
+    Disjoint (Flip.onArc n i d.first.faces) (Flip.onArc n j d.second.faces)
+UltrametricPotentials.Moments.Flip.Decomposition.incident {n i j : ℕ} {H : Present.Pattern n} {p : Vary.Config}
+  {P : Present.Pattern (j - i)} {Q : Present.Pattern (n + 1 - (j - i))} (d : Flip.Decomposition H p i j P Q) :
+  (∃ I ∈ Flip.onArc n i P.faces, {i, j} ⊆ I) ∧ ∃ J ∈ Flip.onArc n j Q.faces, {i, j} ⊆ J
+UltrametricPotentials.Moments.Flip.Part.homeo {n m a b : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} (s : Flip.Part M a b T A) : s.child.Space ≃ₜ ↑(M.region (Flip.onArc n a T.faces))
+UltrametricPotentials.Moments.Flip.Part.homeo_val {n m a b : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} (s : Flip.Part M a b T A) (x : s.child.Space) : ↑(s.homeo x) = s.embed x
+UltrametricPotentials.Moments.Flip.Part.on_tile {n m a b : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  {I : Finset ℕ} {T : Present.Pattern m} (s : Flip.Part M a b T A) (f : I ∈ T.faces) :
+  s.embed '' s.child.tile I = M.tile (Finset.image (Flip.around n a) I)
+UltrametricPotentials.Moments.Flip.Part.develop {n m a b : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} (s : Flip.Part M a b T A) (z : s.child.Space) : M.dev (s.embed z) = s.child.dev z
+UltrametricPotentials.Moments.Flip.Part.mark {n k m a b : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} (s : Flip.Part M a b T A) (hk : k ≤ m) : s.embed (s.child.mark k) = M.mark (Flip.around n a k)
+UltrametricPotentials.Moments.Flip.Division.regions {n i j : ℕ} {M : Realize.Model n} (d : Flip.Division M i j) :
+  IsClosed (Set.range ⋯.embed) ∧
+    IsClosed (Set.range ⋯.embed) ∧
+      Set.range ⋯.embed ∪ Set.range ⋯.embed = Set.univ ∧ Set.range ⋯.embed ∩ Set.range ⋯.embed = M.tile {i, j}
+UltrametricPotentials.Moments.Flip.Part.seam {n m a b : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  {T : Present.Pattern m} {t : ℝ} (s : Flip.Part M a b T A) (ht : t ∈ Set.Icc 0 1) :
+  s.embed (s.child.put (Reduce.edgePoint 0 m t)) = M.put (Reduce.edgePoint a b t)
+UltrametricPotentials.Moments.Flip.Division.seam {n i j : ℕ} {M : Realize.Model n} (d : Flip.Division M i j)
+  (x : ⋯.child.Space) (y : ⋯.child.Space) :
+  ⋯.embed x = ⋯.embed y ↔
+    ∃ t ∈ Set.Icc 0 1,
+      x = ⋯.child.put (Reduce.edgePoint 0 (j - i) t) ∧ y = ⋯.child.put (Reduce.edgePoint 0 (n + 1 - (j - i)) (1 - t))
+UltrametricPotentials.Moments.Flip.SplitCheck.excludes_sides {n : ℕ} (H : Present.Pattern n) (i : ℕ) :
+  ¬Flip.InnerEdge H i (i + 1) ∧ ¬Flip.InnerEdge H 0 n
+UltrametricPotentials.Moments.Flip.SplitCheck.two_triangles :
+  ∃ d, d.first.faces = {{0, 1, 2}} ∧ d.second.faces = {{0, 1, 2}}
+UltrametricPotentials.Moments.Flip.SplitCheck.pentagon_split :
+  ¬Realize.Link Flip.Pentagon.disk.pattern.faces 1 4 ∧
+    ∃ H, ∃ (g : Flip.Insertion Flip.Pentagon.disk 1 4 H), Nonempty (Flip.Division g.result 1 4)
+UltrametricPotentials.Moments.Flip.SplitCheck.pentagon_perimeters :
+  Flip.perimeter (Fin.val ∘ Flip.visit 4 1) 3 = [(1, 2), (2, 3), (3, 4), (4, 1)] ∧
+    Flip.perimeter (Fin.val ∘ Flip.visit 4 4) 2 = [(4, 0), (0, 1), (1, 4)]
+UltrametricPotentials.Moments.Flip.SplitCheck.overlap_split :
+  ∃ d,
+    Collapse.fanFace 1 ∈ Flip.onArc 6 0 d.first.faces ∧
+      Collapse.fanFace 5 ∈ Flip.onArc 6 3 d.second.faces ∧
+        Realize.Overlap.disk.dev '' Realize.Overlap.disk.tile (Collapse.fanFace 1) =
+            Realize.Overlap.disk.dev '' Realize.Overlap.disk.tile (Collapse.fanFace 5) ∧
+          Set.range ⋯.embed ∩ Set.range ⋯.embed = Realize.Overlap.disk.tile {0, 3}
+'UltrametricPotentials.Moments.Flip.around_bound' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visit_val' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visit_zero' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visit_inj' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visit_left' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visit_right' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.word_join' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.word_forward' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.word_return' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.arc_rotation' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.split_at_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.InnerEdge.expose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.word_head' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.cut_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.make_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.split_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.read_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.panels_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.arc_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.arc_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.return_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.incident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visit_step' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.chain_map' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.perimeter_map' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.numbering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.closing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.relabel_sides' depends on axioms: [propext]
+'UltrametricPotentials.Moments.Flip.Decomposition.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.closing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.spread_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.spread_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.inject' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.gather_spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_gather' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.gather_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.gather_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_position' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Piece.spread_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.in_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.read_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.homeo_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.develop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.on_tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.spread_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.reverse_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.regions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.intersection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Decomposition.seam_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.regions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_C1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Insertion.divide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.split_visible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.selected_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SplitCheck.excludes_sides' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.SplitCheck.two_triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SplitCheck.pentagon_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.SplitCheck.pentagon_perimeters' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SplitCheck.overlap_split' depends on axioms: [propext, Classical.choice, Quot.sound]

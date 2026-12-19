@@ -1,0 +1,183 @@
+def UltrametricPotentials.distSq : Plane → Plane → ℝ :=
+fun x y => (x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2
+def UltrametricPotentials.Reach : {n : ℕ} → Sites n → ℝ → Fin n → Fin n → Prop :=
+fun {n} p s => Relation.ReflTransGen fun i j => distSq (p i) (p j) ≤ s
+structure UltrametricPotentials.IsBottleneck {n : ℕ} (p : Sites n) (b : Table n) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.IsBottleneck.nonneg : ∀ (i j : Fin n), 0 ≤ b i j
+  UltrametricPotentials.IsBottleneck.threshold : ∀ (i j : Fin n) (s : ℝ), 0 ≤ s → (b i j ^ 2 ≤ s ↔ Reach p s i j)
+constructor:
+  UltrametricPotentials.IsBottleneck.mk {n : ℕ} {p : Sites n} {b : Table n} (nonneg : ∀ (i j : Fin n), 0 ≤ b i j)
+    (threshold : ∀ (i j : Fin n) (s : ℝ), 0 ≤ s → (b i j ^ 2 ≤ s ↔ Reach p s i j)) : IsBottleneck p b
+def UltrametricPotentials.Eligible : {n : ℕ} → Sites n → Table n → Fin n → Fin n → Prop :=
+fun {n} p b i j => i ≠ j ∧ distSq (p i) (p j) = b i j ^ 2
+structure UltrametricPotentials.Cut (n : ℕ) : Type
+number of parameters: 1
+fields:
+  UltrametricPotentials.Cut.side : Finset (Fin n)
+  UltrametricPotentials.Cut.inside : self.side.Nonempty
+  UltrametricPotentials.Cut.outside : self.sideᶜ.Nonempty
+constructor:
+  UltrametricPotentials.Cut.mk {n : ℕ} (side : Finset (Fin n)) (inside : side.Nonempty) (outside : sideᶜ.Nonempty) :
+    Cut n
+def UltrametricPotentials.signed : {n : ℕ} → Table n → Cut n → Fin n → ℝ :=
+fun {n} b D i => if i ∈ D.side then (Finset.image (b i) D.sideᶜ).min' ⋯ / 2 else -(Finset.image (b i) D.side).min' ⋯ / 2
+def UltrametricPotentials.potential : {n : ℕ} → Table n → Coordinates n → Cut n → Plane → ℝ :=
+fun {n} b φ D x => ∑ i, signed b D i * φ x i
+def UltrametricPotentials.ContinuousCoordinates : {n : ℕ} → Coordinates n → Prop :=
+fun {n} φ =>
+  ∀ (x : Plane) (i : Fin n) (ε : ℝ), 0 < ε → ∃ δ, 0 < δ ∧ ∀ (y : Plane), distSq x y < δ ^ 2 → |φ y i - φ x i| < ε
+structure UltrametricPotentials.IsExtension {n : ℕ} (p : Sites n) (b : Table n) (φ : Coordinates n) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.IsExtension.continuous : ContinuousCoordinates φ
+  UltrametricPotentials.IsExtension.nonneg : ∀ (x : Plane) (i : Fin n), 0 ≤ φ x i
+  UltrametricPotentials.IsExtension.sum_one : ∀ (x : Plane), ∑ i, φ x i = 1
+  UltrametricPotentials.IsExtension.at_site : ∀ (i k : Fin n), φ (p i) k = vertex i k
+  UltrametricPotentials.IsExtension.on_segment : ∀ (i j : Fin n),
+      Eligible p b i j →
+        ∀ (t : ℝ),
+          0 ≤ t → t ≤ 1 → ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k
+  UltrametricPotentials.IsExtension.cut_bound : ∀ (D : Cut n) (x y : Plane),
+      3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y
+constructor:
+  UltrametricPotentials.IsExtension.mk {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n}
+    (continuous : ContinuousCoordinates φ) (nonneg : ∀ (x : Plane) (i : Fin n), 0 ≤ φ x i)
+    (sum_one : ∀ (x : Plane), ∑ i, φ x i = 1) (at_site : ∀ (i k : Fin n), φ (p i) k = vertex i k)
+    (on_segment :
+      ∀ (i j : Fin n),
+        Eligible p b i j →
+          ∀ (t : ℝ),
+            0 ≤ t → t ≤ 1 → ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k)
+    (cut_bound : ∀ (D : Cut n) (x y : Plane), 3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y) :
+    IsExtension p b φ
+def UltrametricPotentials.Theorem11 : Prop :=
+∀ (n : ℕ), 2 ≤ n → ∀ (p : Sites n), Function.Injective p → ∃ b, IsBottleneck p b ∧ ∃ φ, IsExtension p b φ
+theorem UltrametricPotentials.theorem11 : Theorem11 :=
+Hull.theorem11_iff_collinear_hull.mpr Collinear.task_E7
+UltrametricPotentials.theorem11_fixed {n : ℕ} {p : Sites n} {b : Table n} (hn : 2 ≤ n) (hp : Function.Injective p)
+  (hb : IsBottleneck p b) : ∃ φ, IsExtension p b φ
+UltrametricPotentials.theorem11_explicit {n : ℕ} {p : Sites n} (hn : 2 ≤ n) (hp : Function.Injective p) :
+  ∃ b,
+    IsBottleneck p b ∧
+      ∃ φ,
+        Continuous φ ∧
+          (∀ (x : Plane) (i : Fin n), 0 ≤ φ x i) ∧
+            (∀ (x : Plane), ∑ i, φ x i = 1) ∧
+              (∀ (i : Fin n), φ (p i) = vertex i) ∧
+                (∀ (i j : Fin n),
+                    i ≠ j →
+                      euclidean (p i) (p j) = b i j →
+                        ∀ t ∈ Set.Icc 0 1,
+                          ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k) ∧
+                  ∀ (D : Cut n) (x y : Plane), |potential b φ D x - potential b φ D y| ≤ 2 / √3 * euclidean x y
+def UltrametricPotentials.Hull.CollinearHull : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    ∀ (p : Sites n),
+      Function.Injective p → ¬Delaunay.Spans p → ∀ (b : Table n), IsBottleneck p b → ∃ φ, Hull.OnHull p b φ
+UltrametricPotentials.Hull.theorem11_iff_collinear_hull : Theorem11 ↔ Hull.CollinearHull
+UltrametricPotentials.Collinear.task_E7 : Hull.CollinearHull
+def UltrametricPotentials.Collinear.Gap : {n : ℕ} → Sites n → Fin n → Fin n → Prop :=
+fun {n} p i j => i ≠ j ∧ ∀ (k : Fin n), p k ∉ openSegment ℝ (p i) (p j)
+UltrametricPotentials.Collinear.eligible_iff_gap {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n}
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) : Eligible p b i j ↔ Collinear.Gap p i j
+UltrametricPotentials.Collinear.gap_cover {n : ℕ} {p : Sites n} {b : Table n} {x : Plane} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) :
+  x ∈ Hull.region p ↔ ∃ i j, Collinear.Gap p i j ∧ x ∈ segment ℝ (p i) (p j)
+UltrametricPotentials.Collinear.Value.unique {n : ℕ} {p : Sites n} {b : Table n} {x : Plane} {v w : Weights n}
+  (h : Collinear.Value p b x v) (g : Collinear.Value p b x w) (hp : Function.Injective p) (hb : IsBottleneck p b) :
+  v = w
+UltrametricPotentials.Collinear.gap_interpolation {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n} {t : ℝ} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) (g : Collinear.Gap p i j)
+  (ht : t ∈ Set.Icc 0 1) : Collinear.extend p b hn (interpolate (p i) (p j) t) = Moments.Flip.lineWeights i j t
+UltrametricPotentials.Collinear.interval_isometry {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n} {x y : Plane}
+  (hn : 2 ≤ n) (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j)
+  (a : x ∈ segment ℝ (p i) (p j)) (d : y ∈ segment ℝ (p i) (p j)) :
+  cutNorm b (Collinear.affine p b x - Collinear.affine p b y) = euclidean x y
+UltrametricPotentials.Collinear.hull_nonexpanding {n : ℕ} {p : Sites n} {b : Table n} {x y : Plane} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) (hx : x ∈ Hull.region p)
+  (hy : y ∈ Hull.region p) : cutNorm b (Collinear.affine p b x - Collinear.affine p b y) ≤ euclidean x y
+UltrametricPotentials.Collinear.hull_unique {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) (q : Hull.OnHull p b φ) :
+  Set.EqOn φ (Collinear.affine p b) (Hull.region p)
+UltrametricPotentials.Collinear.full_extension {n : ℕ} {p : Sites n} {b : Table n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) :
+  IsExtension p b (Collinear.extend p b hn)
+UltrametricPotentials.Collinear.plane_nonexpanding {n : ℕ} {p : Sites n} {b : Table n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) (x y : Plane) :
+  cutNorm b (Collinear.extend p b hn x - Collinear.extend p b hn y) ≤ euclidean x y
+UltrametricPotentials.Collinear.simultaneous {n : ℕ} {p : Sites n} {b : Table n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) (D : Cut n) (x y : Plane) :
+  |potential b (Collinear.extend p b hn) D x - potential b (Collinear.extend p b hn) D y| ≤ euclidean x y
+UltrametricPotentials.Collinear.gap_saturation {n : ℕ} {p : Sites n} {b : Table n} {i j : Fin n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (h : ¬Delaunay.Spans p) (hb : IsBottleneck p b) (g : Collinear.Gap p i j) :
+  ∃ D,
+    ∀ s ∈ Set.Icc 0 1,
+      ∀ t ∈ Set.Icc 0 1,
+        |potential b (Collinear.extend p b hn) D (interpolate (p i) (p j) s) -
+              potential b (Collinear.extend p b hn) D (interpolate (p i) (p j) t)| =
+          euclidean (interpolate (p i) (p j) s) (interpolate (p i) (p j) t)
+UltrametricPotentials.Collinear.two_sites {p : Sites 2} (hp : Function.Injective p) :
+  ∃ b φ,
+    IsBottleneck p b ∧
+      IsExtension p b φ ∧
+        Eligible p b 0 1 ∧ ∀ t ∈ Set.Icc 0 1, φ (interpolate (p 0) (p 1) t) = Moments.Flip.lineWeights 0 1 t
+UltrametricPotentials.Collinear.vertical_gaps {b : Table 3} (hb : IsBottleneck Collinear.vertical b) :
+  Eligible Collinear.vertical b 2 0 ∧ Eligible Collinear.vertical b 0 1 ∧ ¬Eligible Collinear.vertical b 2 1
+UltrametricPotentials.Collinear.vertical_projection :
+  Hull.projectHull Collinear.vertical ⋯ (7, 5 / 2) = interpolate (Collinear.vertical 0) (Collinear.vertical 1) (1 / 2)
+UltrametricPotentials.Collinear.vertical_extension {b : Table 3} (hb : IsBottleneck Collinear.vertical b) :
+  ∃ φ,
+    IsExtension Collinear.vertical b φ ∧
+      φ (2, 1) = vertex 0 ∧
+        φ (7, 5 / 2) = Moments.Flip.lineWeights 0 1 (1 / 2) ∧
+          ∀ (D : Cut 3) (x y : Plane), |potential b φ D x - potential b φ D y| ≤ euclidean x y
+'UltrametricPotentials.Collinear.Gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.scale_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.parameter_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.Gap.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.eligible_iff_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.gap_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.crosses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.eligible_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.gap_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.Value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.Value.at_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.same_pair' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Collinear.Value.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.Value.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.Value.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.affine_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.affine_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.segment_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.interval_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.hull_nonexpanding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.on_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.hull_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.full_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.gap_interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.plane_nonexpanding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.gap_saturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.task_E7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.theorem11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.theorem11_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsExtension.continuous_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsExtension.ordinary_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.theorem11_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.two_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.vertical_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.vertical_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.vertical_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.vertical_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Collinear.vertical_extension' depends on axioms: [propext, Classical.choice, Quot.sound]

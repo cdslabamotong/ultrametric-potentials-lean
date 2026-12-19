@@ -1,0 +1,3 @@
+'UltrametricPotentials.Diameter.site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Diameter.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Diameter.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]

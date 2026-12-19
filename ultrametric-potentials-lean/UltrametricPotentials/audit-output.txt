@@ -1,0 +1,604 @@
+def UltrametricPotentials.Theorem11 : Prop :=
+∀ (n : ℕ), 2 ≤ n → ∀ (p : Sites n), Function.Injective p → ∃ b, IsBottleneck p b ∧ ∃ φ, IsExtension p b φ
+structure UltrametricPotentials.IsBottleneck {n : ℕ} (p : Sites n) (b : Table n) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.IsBottleneck.nonneg : ∀ (i j : Fin n), 0 ≤ b i j
+  UltrametricPotentials.IsBottleneck.threshold : ∀ (i j : Fin n) (s : ℝ), 0 ≤ s → (b i j ^ 2 ≤ s ↔ Reach p s i j)
+constructor:
+  UltrametricPotentials.IsBottleneck.mk {n : ℕ} {p : Sites n} {b : Table n} (nonneg : ∀ (i j : Fin n), 0 ≤ b i j)
+    (threshold : ∀ (i j : Fin n) (s : ℝ), 0 ≤ s → (b i j ^ 2 ≤ s ↔ Reach p s i j)) : IsBottleneck p b
+structure UltrametricPotentials.IsExtension {n : ℕ} (p : Sites n) (b : Table n) (φ : Coordinates n) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.IsExtension.continuous : ContinuousCoordinates φ
+  UltrametricPotentials.IsExtension.nonneg : ∀ (x : Plane) (i : Fin n), 0 ≤ φ x i
+  UltrametricPotentials.IsExtension.sum_one : ∀ (x : Plane), ∑ i, φ x i = 1
+  UltrametricPotentials.IsExtension.at_site : ∀ (i k : Fin n), φ (p i) k = vertex i k
+  UltrametricPotentials.IsExtension.on_segment : ∀ (i j : Fin n),
+      Eligible p b i j →
+        ∀ (t : ℝ),
+          0 ≤ t → t ≤ 1 → ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k
+  UltrametricPotentials.IsExtension.cut_bound : ∀ (D : Cut n) (x y : Plane),
+      3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y
+constructor:
+  UltrametricPotentials.IsExtension.mk {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n}
+    (continuous : ContinuousCoordinates φ) (nonneg : ∀ (x : Plane) (i : Fin n), 0 ≤ φ x i)
+    (sum_one : ∀ (x : Plane), ∑ i, φ x i = 1) (at_site : ∀ (i k : Fin n), φ (p i) k = vertex i k)
+    (on_segment :
+      ∀ (i j : Fin n),
+        Eligible p b i j →
+          ∀ (t : ℝ),
+            0 ≤ t → t ≤ 1 → ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k)
+    (cut_bound : ∀ (D : Cut n) (x y : Plane), 3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y) :
+    IsExtension p b φ
+'UltrametricPotentials.exists_least_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.bottleneck_iff_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.exists_bottleneck_of_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.symmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.ultrametric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.eligible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsExtension.at_site_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsExtension.segment_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.separate_goals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.nonnegative_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.exists_unique_bottleneck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.eligible_iff_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cut_bound_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.theorem11_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure UltrametricPotentials.PositiveUltra {n : ℕ} (b : Table n) : Prop
+number of parameters: 2
+fields:
+  UltrametricPotentials.PositiveUltra.diag : ∀ (i : Fin n), b i i = 0
+  UltrametricPotentials.PositiveUltra.pos : ∀ ⦃i j : Fin n⦄, i ≠ j → 0 < b i j
+  UltrametricPotentials.PositiveUltra.symm : ∀ (i j : Fin n), b i j = b j i
+  UltrametricPotentials.PositiveUltra.tri : ∀ (i j k : Fin n), b i k ≤ max (b i j) (b j k)
+constructor:
+  UltrametricPotentials.PositiveUltra.mk {n : ℕ} {b : Table n} (diag : ∀ (i : Fin n), b i i = 0)
+    (pos : ∀ ⦃i j : Fin n⦄, i ≠ j → 0 < b i j) (symm : ∀ (i j : Fin n), b i j = b j i)
+    (tri : ∀ (i j k : Fin n), b i k ≤ max (b i j) (b j k)) : PositiveUltra b
+def UltrametricPotentials.ProperPartition : {n : ℕ} → Table n → Blocks n → Prop :=
+fun {n} b P => (∀ C ∈ P, Cluster b C ∧ Cᶜ.Nonempty) ∧ ∀ (i : Fin n), ∃! C, C ∈ P ∧ i ∈ C
+def UltrametricPotentials.height : {n : ℕ} → Table n → Finset (Fin n) → ℝ :=
+fun {n} b C => sSup (distances b C)
+def UltrametricPotentials.parent : {n : ℕ} → Table n → Finset (Fin n) → Finset (Fin n) :=
+fun {n} b C => {i | ∀ (E : Finset (Fin n)), Cluster b E → C ⊂ E → i ∈ E}
+def UltrametricPotentials.cutNorm : {n : ℕ} → Table n → Weights n → ℝ :=
+fun {n} b z => sSup (cutValues b z)
+def UltrametricPotentials.maxScore : {n : ℕ} → Table n → Weights n → ℝ :=
+fun {n} b z => sSup (partitionValues b z)
+def UltrametricPotentials.score : {n : ℕ} → Table n → Weights n → Blocks n → ℝ :=
+fun {n} b z P => ∑ C ∈ P, height b (parent b C) * |mass z C|
+UltrametricPotentials.cluster_partition_identity {n : ℕ} {b : Table n} {z : Weights n} (hn : 2 ≤ n)
+  (u : PositiveUltra b) (hz : ∑ i, z i = 0) : cutNorm b z = 1 / 2 * maxScore b z
+UltrametricPotentials.equation_2_1 {n : ℕ} (hn : 2 ≤ n) (b : Table n) (u : PositiveUltra b) (z : Fin n → ℝ)
+  (hz : ∑ i, z i = 0) :
+  ∃ t,
+    IsGreatest (Set.range fun D => |∑ i, signed b D i * z i|) t ∧
+      IsGreatest
+        {s |
+          ∃ P,
+            ((∀ C ∈ P, (∃ a r, 0 ≤ r ∧ ∀ (i : Fin n), i ∈ C ↔ b a i ≤ r) ∧ Cᶜ.Nonempty) ∧
+                ∀ (i : Fin n), ∃! C, C ∈ P ∧ i ∈ C) ∧
+              ∑ C ∈ P, height b (parent b C) * |∑ i ∈ C, z i| = s}
+        (2 * t)
+UltrametricPotentials.compatible_bound {n : ℕ} {b : Table n} {z g : Weights n} (hn : 2 ≤ n) (u : PositiveUltra b)
+  (hg : Compatible b g) (hz : ∑ i, z i = 0) : |pairing g z| ≤ cutNorm b z
+UltrametricPotentials.simultaneous_iff_partitions {n : ℕ} {b : Table n} (hn : 2 ≤ n) (u : PositiveUltra b)
+  {φ : Coordinates n} (h : ∀ (x : Plane), ∑ i, φ x i = 1) {r : ℝ} (hr : 0 ≤ r) (he : r ^ 2 = 3) :
+  (∀ (D : Cut n) (x y : Plane), 3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y) ↔
+    ∀ (x y : Plane) (P : Blocks n), ProperPartition b P → 1 / 2 * score b (φ x - φ y) P ≤ 2 / r * euclidean x y
+UltrametricPotentials.two_label_check {b : Table 2} (u : PositiveUltra b) :
+  (cutNorm b fun x => 1) = 0 ∧ 0 < 1 / 2 * maxScore b fun x => 1
+'UltrametricPotentials.IsBottleneck.toUltra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.PositiveUltra.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.PositiveUltra.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.PositiveUltra.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.recenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.height_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.nearest_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.nearest_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.parent_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.parent_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.weight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.weight_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ProperPartition.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ProperPartition.sum_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ProperPartition.score_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.singleton_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.singles_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.mem_uniformBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.maximal_uniform_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.uniform_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.MaxUniform.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.pairing_on_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.compatible_partition_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.nearest_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.nearest_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.signed_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.signed_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.signed_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.signed_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.uniform_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Cluster.signed_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ProperPartition.sign_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cut_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ProperPartition.cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.maxScore_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.le_cutNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ProperPartition.le_maxScore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cut_to_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.partition_to_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cluster_partition_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.IsBottleneck.cluster_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.compatible_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.separation_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.separation_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.singleton_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_homogeneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_equidistant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.potential_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.difference_zero_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.simultaneous_iff_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.simultaneous_iff_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.equation_2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.two_label_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+def UltrametricPotentials.Tight.Edge : {n : ℕ} → Table n → Tight.Corner n → Tight.Corner n → Prop :=
+fun {n} b A B => 0 < b A.idx B.idx ∧ distSq A.pt B.pt = b A.idx B.idx ^ 2
+def UltrametricPotentials.Tight.Face : {n : ℕ} → Table n → Tight.Corner n → Tight.Corner n → Tight.Corner n → Prop :=
+fun {n} b A B C => Tight.Edge b A B ∧ Tight.Edge b A C ∧ Tight.Edge b B C
+def UltrametricPotentials.Tight.inTriangle : {n : ℕ} →
+  Tight.Corner n → Tight.Corner n → Tight.Corner n → Plane → Prop :=
+fun {n} A B C x => ∃ s t, 0 ≤ s ∧ 0 ≤ t ∧ s + t ≤ 1 ∧ Tight.place A B C s t = x
+def UltrametricPotentials.Tight.barycentric : {n : ℕ} →
+  Tight.Corner n → Tight.Corner n → Tight.Corner n → Coordinates n :=
+fun {n} A B C x => Tight.mix A B C (Tight.beta A B C x) (Tight.gamma A B C x)
+structure UltrametricPotentials.Tight.IsTriangleMap {n : ℕ} (b : Table n) (A B C : Tight.Corner n) (φ : Coordinates n) :
+  Prop
+number of parameters: 6
+fields:
+  UltrametricPotentials.Tight.IsTriangleMap.continuous : ContinuousCoordinates φ
+  UltrametricPotentials.Tight.IsTriangleMap.nonneg : ∀ (x : Plane), Tight.inTriangle A B C x → ∀ (i : Fin n), 0 ≤ φ x i
+  UltrametricPotentials.Tight.IsTriangleMap.sum_one : ∀ (x : Plane), ∑ i, φ x i = 1
+  UltrametricPotentials.Tight.IsTriangleMap.vertices : φ A.pt = vertex A.idx ∧
+      φ B.pt = vertex B.idx ∧ φ C.pt = vertex C.idx
+  UltrametricPotentials.Tight.IsTriangleMap.sides : Tight.Trace φ A B ∧ Tight.Trace φ A C ∧ Tight.Trace φ B C
+  UltrametricPotentials.Tight.IsTriangleMap.affine : ∀ (x y : Plane) (t : ℝ) (i : Fin n),
+      φ (interpolate x y t) i = (1 - t) * φ x i + t * φ y i
+  UltrametricPotentials.Tight.IsTriangleMap.support : ∀ (x : Plane) (i : Fin n),
+      i ≠ A.idx → i ≠ B.idx → i ≠ C.idx → φ x i = 0
+  UltrametricPotentials.Tight.IsTriangleMap.cuts : ∀ (D : Cut n) (x y : Plane),
+      3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y
+  UltrametricPotentials.Tight.IsTriangleMap.norm : ∀ (r : ℝ),
+      0 ≤ r → r ^ 2 = 3 → ∀ (x y : Plane), cutNorm b (φ x - φ y) ≤ 2 / r * euclidean x y
+constructor:
+  UltrametricPotentials.Tight.IsTriangleMap.mk {n : ℕ} {b : Table n} {A B C : Tight.Corner n} {φ : Coordinates n}
+    (continuous : ContinuousCoordinates φ) (nonneg : ∀ (x : Plane), Tight.inTriangle A B C x → ∀ (i : Fin n), 0 ≤ φ x i)
+    (sum_one : ∀ (x : Plane), ∑ i, φ x i = 1)
+    (vertices : φ A.pt = vertex A.idx ∧ φ B.pt = vertex B.idx ∧ φ C.pt = vertex C.idx)
+    (sides : Tight.Trace φ A B ∧ Tight.Trace φ A C ∧ Tight.Trace φ B C)
+    (affine : ∀ (x y : Plane) (t : ℝ) (i : Fin n), φ (interpolate x y t) i = (1 - t) * φ x i + t * φ y i)
+    (support : ∀ (x : Plane) (i : Fin n), i ≠ A.idx → i ≠ B.idx → i ≠ C.idx → φ x i = 0)
+    (cuts : ∀ (D : Cut n) (x y : Plane), 3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y)
+    (norm : ∀ (r : ℝ), 0 ≤ r → r ^ 2 = 3 → ∀ (x y : Plane), cutNorm b (φ x - φ y) ≤ 2 / r * euclidean x y) :
+    Tight.IsTriangleMap b A B C φ
+def UltrametricPotentials.Tight.Equilateral.constants : ℝ → Set ℝ :=
+fun r =>
+  {K |
+    ∃ φ,
+      φ (Tight.Equilateral.apex r).pt = vertex (Tight.Equilateral.apex r).idx ∧
+        Tight.Trace φ Tight.Equilateral.left Tight.Equilateral.right ∧
+          ∀ (x y : Plane),
+            Tight.inTriangle Tight.Equilateral.left Tight.Equilateral.right (Tight.Equilateral.apex r) x →
+              Tight.inTriangle Tight.Equilateral.left Tight.Equilateral.right (Tight.Equilateral.apex r) y →
+                cutNorm Tight.Equilateral.unit (φ x - φ y) ≤ K * euclidean x y}
+UltrametricPotentials.Tight.scaled_increment {n : ℕ} {b : Table n} {g : Weights n} {i j k : Fin n} (u : PositiveUltra b)
+  (hg : Compatible b g) (hac : b i j ≤ b i k) (eq : b j k = b i k) :
+  2 * b i j * |g k - (g i + g j) / 2| ≤ b i k * (2 * b i j - |g i - g j|)
+UltrametricPotentials.Tight.gradient_bound {n : ℕ} {b : Table n} {g : Weights n} {i j k : Fin n} (u : PositiveUltra b)
+  (hg : Compatible b g) (ha : 0 < b i j) (hac : b i j ≤ b i k) (eq : b j k = b i k) :
+  |g i - g j| ^ 2 / b i j ^ 2 + |g k - (g i + g j) / 2| ^ 2 / (b i k ^ 2 - b i j ^ 2 / 4) ≤ 4 / 3
+UltrametricPotentials.Tight.gradient_formula {n : ℕ} {b : Table n} {A B C : Tight.Corner n} (f : Tight.Face b A B C)
+  (h : Tight.Ordered b A B C) (g : Weights n) :
+  (Tight.gradient A B C g).1 ^ 2 + (Tight.gradient A B C g).2 ^ 2 =
+    |g A.idx - g B.idx| ^ 2 / b A.idx B.idx ^ 2 +
+      |g C.idx - (g A.idx + g B.idx) / 2| ^ 2 / Tight.altSq (b A.idx B.idx) (b A.idx C.idx)
+UltrametricPotentials.Tight.Face.cut_gradient {n : ℕ} {b : Table n} {A B C : Tight.Corner n} (f : Tight.Face b A B C)
+  (u : PositiveUltra b) (D : Cut n) :
+  ∃ v, Tight.IsAffineGradient (potential b (Tight.barycentric A B C) D) v ∧ v.1 ^ 2 + v.2 ^ 2 ≤ 4 / 3
+UltrametricPotentials.Tight.Face.compatible_bound {n : ℕ} {b : Table n} {A B C : Tight.Corner n} {g : Weights n}
+  (f : Tight.Face b A B C) (u : PositiveUltra b) (hg : Compatible b g) (x y : Plane) :
+  3 * (pairing g (Tight.barycentric A B C x) - pairing g (Tight.barycentric A B C y)) ^ 2 ≤ 4 * distSq x y
+UltrametricPotentials.Tight.tight_triangle {n : ℕ} {b : Table n} {A B C : Tight.Corner n} (u : PositiveUltra b)
+  (f : Tight.Face b A B C) : Tight.IsTriangleMap b A B C (Tight.barycentric A B C)
+UltrametricPotentials.Tight.exists_triangle_map {n : ℕ} {b : Table n} {A B C : Tight.Corner n} (u : PositiveUltra b)
+  (f : Tight.Face b A B C) : ∃ φ, Tight.IsTriangleMap b A B C φ
+UltrametricPotentials.Tight.Trace.isometry {n : ℕ} {b : Table n} {A B : Tight.Corner n} {φ : Coordinates n}
+  (ht : Tight.Trace φ A B) (hn : 2 ≤ n) (u : PositiveUltra b) (h : Tight.Edge b A B) {s t : ℝ} (hs : 0 ≤ s)
+  (hs' : s ≤ 1) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+  cutNorm b (φ (interpolate A.pt B.pt s) - φ (interpolate A.pt B.pt t)) =
+    euclidean (interpolate A.pt B.pt s) (interpolate A.pt B.pt t)
+UltrametricPotentials.Tight.Equilateral.sharp_example :
+  ∃ r,
+    0 ≤ r ∧
+      r ^ 2 = 3 ∧
+        Tight.Face Tight.Equilateral.unit Tight.Equilateral.left Tight.Equilateral.right (Tight.Equilateral.apex r) ∧
+          IsLeast (Tight.Equilateral.constants r) (2 / r)
+'UltrametricPotentials.Compatible.caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Compatible.diff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.signed_segment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.altitude_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.altitude_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.base_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.nonconstant_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.scaled_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.gradient_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.compatible_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.gradient_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.displacement_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.edge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Edge.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.ordered_of_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.cyclic_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.orient_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.place_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.mix_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.orient_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.ordered_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.nondegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.place_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.ordered_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.pair_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.pair_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.pair_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.ordered_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.ParametricBound.unrotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.parametric_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.coeff_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.place_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.sum_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.vertex_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.barycentric_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.compatible_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.continuous_of_norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.tight_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.exists_triangle_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.bottleneck_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.gradient_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.affine_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.slope_squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.gradient_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.ordered_gradient_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.gradient_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Face.cut_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.separating_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.pair_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.cutNorm_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Trace.isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.ultra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.tight_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.apex_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.mid_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.altitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.first_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.cut_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.cut_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.sharp_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Tight.Equilateral.sharp_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure UltrametricPotentials.Intrinsic.CAT.{u_1} (X : Type u_1) [MetricSpace X] : Type u_1
+number of parameters: 2
+fields:
+  UltrametricPotentials.Intrinsic.CAT.seg : X → X → ℝ → X
+  UltrametricPotentials.Intrinsic.CAT.start : ∀ (a b : X), self.seg a b 0 = a
+  UltrametricPotentials.Intrinsic.CAT.stop : ∀ (a b : X), self.seg a b 1 = b
+  UltrametricPotentials.Intrinsic.CAT.speed : ∀ (a b : X) (s t : ℝ),
+      s ∈ Set.Icc 0 1 → t ∈ Set.Icc 0 1 → dist (self.seg a b s) (self.seg a b t) = |s - t| * dist a b
+  UltrametricPotentials.Intrinsic.CAT.cn : ∀ (a b z : X),
+      ∀ t ∈ Set.Icc 0 1,
+        dist z (self.seg a b t) ^ 2 ≤ (1 - t) * dist z a ^ 2 + t * dist z b ^ 2 - t * (1 - t) * dist a b ^ 2
+constructor:
+  UltrametricPotentials.Intrinsic.CAT.mk.{u_1} {X : Type u_1} [MetricSpace X] (seg : X → X → ℝ → X)
+    (start : ∀ (a b : X), seg a b 0 = a) (stop : ∀ (a b : X), seg a b 1 = b)
+    (speed :
+      ∀ (a b : X) (s t : ℝ), s ∈ Set.Icc 0 1 → t ∈ Set.Icc 0 1 → dist (seg a b s) (seg a b t) = |s - t| * dist a b)
+    (cn :
+      ∀ (a b z : X),
+        ∀ t ∈ Set.Icc 0 1,
+          dist z (seg a b t) ^ 2 ≤ (1 - t) * dist z a ^ 2 + t * dist z b ^ 2 - t * (1 - t) * dist a b ^ 2) :
+    Intrinsic.CAT X
+structure UltrametricPotentials.Intrinsic.Development.{u_1} {X : Type u_1} [MetricSpace X] (v : X → Plane)
+  (C : Finset X) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Intrinsic.Development.short : ∀ (a b : X), distSq (v a) (v b) ≤ dist a b ^ 2
+  UltrametricPotentials.Intrinsic.Development.bend : ∀ (a b : X),
+      ¬Intrinsic.Straight v a b → ∃ c ∈ C, Intrinsic.Between a c b
+constructor:
+  UltrametricPotentials.Intrinsic.Development.mk.{u_1} {X : Type u_1} [MetricSpace X] {v : X → Plane} {C : Finset X}
+    (short : ∀ (a b : X), distSq (v a) (v b) ≤ dist a b ^ 2)
+    (bend : ∀ (a b : X), ¬Intrinsic.Straight v a b → ∃ c ∈ C, Intrinsic.Between a c b) : Intrinsic.Development v C
+structure UltrametricPotentials.Intrinsic.FlatCharts.{u_1} {X : Type u_1} [MetricSpace X] (v : X → Plane)
+  (C : Finset X) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Intrinsic.FlatCharts.continuous : Continuous v
+  UltrametricPotentials.Intrinsic.FlatCharts.chart : ∀ z ∉ C,
+      ∃ r, 0 < r ∧ ∀ (p q : X), dist p z < r → dist q z < r → Intrinsic.Straight v p q
+constructor:
+  UltrametricPotentials.Intrinsic.FlatCharts.mk.{u_1} {X : Type u_1} [MetricSpace X] {v : X → Plane} {C : Finset X}
+    (continuous : Continuous v)
+    (chart : ∀ z ∉ C, ∃ r, 0 < r ∧ ∀ (p q : X), dist p z < r → dist q z < r → Intrinsic.Straight v p q) :
+    Intrinsic.FlatCharts v C
+def UltrametricPotentials.Intrinsic.Cell.{u_1} : {X : Type u_1} → [inst : MetricSpace X] → (X → Plane) → Set X → Prop :=
+fun {X} [MetricSpace X] v U =>
+  (∀ a ∈ U, ∀ b ∈ U, Intrinsic.Straight v a b) ∧
+    ∀ a ∈ U, ∀ b ∈ U, ∀ t ∈ Set.Icc 0 1, ∃ p ∈ U, v p = Intrinsic.lin (1 - t) t (v a) (v b)
+structure UltrametricPotentials.Intrinsic.Seam.{u_1} {X : Type u_1} [MetricSpace X] (U V : Set X) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Intrinsic.Seam.cross : ∀ a ∈ U, ∀ b ∈ V, ∃ p ∈ U ∩ V, dist a b = dist a p + dist p b
+  UltrametricPotentials.Intrinsic.Seam.convex : ∀ a ∈ U ∩ V,
+      ∀ b ∈ U ∩ V, ∀ t ∈ Set.Icc 0 1, ∃ p ∈ U ∩ V, Intrinsic.At a b t p
+constructor:
+  UltrametricPotentials.Intrinsic.Seam.mk.{u_1} {X : Type u_1} [MetricSpace X] {U V : Set X}
+    (cross : ∀ a ∈ U, ∀ b ∈ V, ∃ p ∈ U ∩ V, dist a b = dist a p + dist p b)
+    (convex : ∀ a ∈ U ∩ V, ∀ b ∈ U ∩ V, ∀ t ∈ Set.Icc 0 1, ∃ p ∈ U ∩ V, Intrinsic.At a b t p) : Intrinsic.Seam U V
+inductive UltrametricPotentials.Intrinsic.Assembly.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset (Set X) → Set X → Prop
+number of parameters: 3
+constructors:
+UltrametricPotentials.Intrinsic.Assembly.face : ∀ {X : Type u_1} [inst : MetricSpace X] {F : Finset (Set X)}
+  {U : Set X}, U ∈ F → Intrinsic.Assembly F U
+UltrametricPotentials.Intrinsic.Assembly.glue : ∀ {X : Type u_1} [inst : MetricSpace X] {F : Finset (Set X)}
+  {U V : Set X}, Intrinsic.Assembly F U → Intrinsic.Assembly F V → Intrinsic.Seam U V → Intrinsic.Assembly F (U ∪ V)
+def UltrametricPotentials.Intrinsic.Opposite.{u_1} : {X : Type u_1} → (X → Plane) → Set X → Set X → X → Prop :=
+fun {X} v U V z =>
+  ∃ n,
+    0 < Intrinsic.sq n ∧
+      (∀ a ∈ U, Intrinsic.dot n (Intrinsic.rel (v z) (v a)) ≤ 0) ∧
+        (∀ b ∈ V, 0 ≤ Intrinsic.dot n (Intrinsic.rel (v z) (v b))) ∧
+          ∃ r,
+            0 < r ∧
+              ∀ (q : Plane), Intrinsic.dot n (Intrinsic.rel (v z) q) = 0 → distSq (v z) q < r ^ 2 → ∃ w ∈ U ∩ V, v w = q
+structure UltrametricPotentials.Intrinsic.Mesh.{u_1} {X : Type u_1} [MetricSpace X] (v : X → Plane) (C : Finset X)
+  (F : Finset (Set X)) : Prop
+number of parameters: 5
+fields:
+  UltrametricPotentials.Intrinsic.Mesh.closed : ∀ U ∈ F, IsClosed U
+  UltrametricPotentials.Intrinsic.Mesh.cell : ∀ U ∈ F, Intrinsic.Cell v U
+  UltrametricPotentials.Intrinsic.Mesh.tree : Intrinsic.Assembly F Set.univ
+  UltrametricPotentials.Intrinsic.Mesh.sides : ∀ U ∈ F, ∀ V ∈ F, U ≠ V → ∀ z ∈ U ∩ V, z ∉ C → Intrinsic.Opposite v U V z
+constructor:
+  UltrametricPotentials.Intrinsic.Mesh.mk.{u_1} {X : Type u_1} [MetricSpace X] {v : X → Plane} {C : Finset X}
+    {F : Finset (Set X)} (closed : ∀ U ∈ F, IsClosed U) (cell : ∀ U ∈ F, Intrinsic.Cell v U)
+    (tree : Intrinsic.Assembly F Set.univ)
+    (sides : ∀ U ∈ F, ∀ V ∈ F, U ≠ V → ∀ z ∈ U ∩ V, z ∉ C → Intrinsic.Opposite v U V z) : Intrinsic.Mesh v C F
+inductive UltrametricPotentials.Intrinsic.BrokenLine.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset (Set X) → X → X → ℝ → Prop
+number of parameters: 4
+constructors:
+UltrametricPotentials.Intrinsic.BrokenLine.start : ∀ {X : Type u_1} [inst : MetricSpace X] {F : Finset (Set X)} {a : X},
+  Intrinsic.BrokenLine F a a 0
+UltrametricPotentials.Intrinsic.BrokenLine.step : ∀ {X : Type u_1} [inst : MetricSpace X] {F : Finset (Set X)}
+  {a p q : X} {l : ℝ} {W : Set X},
+  Intrinsic.BrokenLine F a p l → W ∈ F → p ∈ W → q ∈ W → Intrinsic.BrokenLine F a q (l + dist p q)
+def UltrametricPotentials.Intrinsic.LengthMetric.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset (Set X) → Prop :=
+fun {X} [MetricSpace X] F => ∀ (a b : X) (ε : ℝ), 0 < ε → ∃ s, Intrinsic.BrokenLine F a b s ∧ s < dist a b + ε
+def UltrametricPotentials.Intrinsic.Separates.{u_1} : {X : Type u_1} → Finset (Set X) → Set X → Set X → Prop :=
+fun {X} F U V => ∃ L R, U ⊆ L ∧ V ⊆ R ∧ L ∩ R = U ∩ V ∧ ∀ W ∈ F, W ⊆ L ∨ W ⊆ R
+inductive UltrametricPotentials.Intrinsic.FaceTree.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → (X → Plane) → Finset (Set X) → Set X → Prop
+number of parameters: 4
+constructors:
+UltrametricPotentials.Intrinsic.FaceTree.face : ∀ {X : Type u_1} [inst : MetricSpace X] {v : X → Plane}
+  {F : Finset (Set X)} {U : Set X}, U ∈ F → Intrinsic.FaceTree v F U
+UltrametricPotentials.Intrinsic.FaceTree.glue : ∀ {X : Type u_1} [inst : MetricSpace X] {v : X → Plane}
+  {F : Finset (Set X)} {U V : Set X},
+  Intrinsic.FaceTree v F U →
+    Intrinsic.FaceTree v F V →
+      IsCompact (U ∩ V) → Intrinsic.Cell v (U ∩ V) → Intrinsic.Separates F U V → Intrinsic.FaceTree v F (U ∪ V)
+structure UltrametricPotentials.Intrinsic.Polygon.{u_1} {X : Type u_1} [MetricSpace X] (v : X → Plane) (C : Finset X)
+  (F : Finset (Set X)) : Prop
+number of parameters: 5
+fields:
+  UltrametricPotentials.Intrinsic.Polygon.closed : ∀ U ∈ F, IsClosed U
+  UltrametricPotentials.Intrinsic.Polygon.cell : ∀ U ∈ F, Intrinsic.Cell v U
+  UltrametricPotentials.Intrinsic.Polygon.sides : ∀ U ∈ F,
+      ∀ V ∈ F, U ≠ V → ∀ z ∈ U ∩ V, z ∉ C → Intrinsic.Opposite v U V z
+  UltrametricPotentials.Intrinsic.Polygon.tree : Intrinsic.FaceTree v F Set.univ
+  UltrametricPotentials.Intrinsic.Polygon.intrinsic : Intrinsic.LengthMetric F
+constructor:
+  UltrametricPotentials.Intrinsic.Polygon.mk.{u_1} {X : Type u_1} [MetricSpace X] {v : X → Plane} {C : Finset X}
+    {F : Finset (Set X)} (closed : ∀ U ∈ F, IsClosed U) (cell : ∀ U ∈ F, Intrinsic.Cell v U)
+    (sides : ∀ U ∈ F, ∀ V ∈ F, U ≠ V → ∀ z ∈ U ∩ V, z ∉ C → Intrinsic.Opposite v U V z)
+    (tree : Intrinsic.FaceTree v F Set.univ) (intrinsic : Intrinsic.LengthMetric F) : Intrinsic.Polygon v C F
+UltrametricPotentials.Intrinsic.polygon_extension.{u_1, u_2} {X : Type u_1} [MetricSpace X] {F : Finset (Set X)}
+  {C : Finset X} {v : X → Plane} {Y : Type u_2} [MetricSpace Y] [CompactSpace Y] [Nonempty Y] {A : Finset X}
+  (h : Intrinsic.Polygon v C F) (G : Intrinsic.CAT Y) (sub : C ⊆ A) (g : { x // x ∈ A } → Y)
+  (lip : ∀ (i j : { x // x ∈ A }), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ A }), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Intrinsic.Piece.glue.{u_1} {X : Type u_1} [MetricSpace X] {U V : Set X} (u : Intrinsic.Piece U)
+  (v : Intrinsic.Piece V) (seam : Intrinsic.Seam U V) : Intrinsic.Piece (U ∪ V)
+UltrametricPotentials.Intrinsic.Mesh.charts.{u_1} {X : Type u_1} [MetricSpace X] {F : Finset (Set X)} {C : Finset X}
+  {v : X → Plane} (m : Intrinsic.Mesh v C F) : Intrinsic.FlatCharts v C
+UltrametricPotentials.Intrinsic.radial_source.{u_1} {X : Type u_1} [MetricSpace X] {A C : Finset X} {x : X}
+  {v : X → Plane} (G : Intrinsic.CAT X) (d : Intrinsic.Development v C) (sub : C ⊆ A) (h0 : v x = (0, 0)) (hx : x ∉ A) :
+  Intrinsic.Radial A v (Intrinsic.Ray x A) (Intrinsic.Straight v)
+UltrametricPotentials.Intrinsic.active_comparison.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace Y]
+  {A : Finset X} {y : Y} {g : X → Y} {v : X → Plane} {ray : X → Prop} {link : X → X → Prop} {a b : X}
+  (G : Intrinsic.CAT Y) (rad : Intrinsic.Radial A v ray link)
+  (radii : ∀ (i : X), ray i → dist y (g i) ^ 2 ≤ Intrinsic.sq (v i))
+  (short : ∀ (i j : X), ray i → ray j → i ≠ j → link i j → dist (g i) (g j) ^ 2 < distSq (v i) (v j)) (ha : ray a)
+  (hb : ray b) (hne : a ≠ b) (ea : dist y (g a) ^ 2 = Intrinsic.sq (v a)) (eb : dist y (g b) ^ 2 = Intrinsic.sq (v b)) :
+  ∃ d,
+    0 < d ∧ d ≤ 1 ∧ ∀ (r : ℝ), 0 < r → r ≤ d → dist (G.seg y (g a) r) (G.seg y (g b) r) ^ 2 < r ^ 2 * distSq (v a) (v b)
+UltrametricPotentials.Intrinsic.strict_descent.{u_1, u_2} {I : Type u_1} {Y : Type u_2} [MetricSpace Y] {v : I → Plane}
+  {g : I → Y} {B : Finset I} {y : Y} (G : Intrinsic.CAT Y) (hne : B.Nonempty) (h : Intrinsic.StrictRays G v g y B)
+  (eq : ∀ i ∈ B, dist y (g i) ^ 2 = Intrinsic.sq (v i)) (pos : ∀ i ∈ B, 0 < Intrinsic.sq (v i)) :
+  ∃ z, ∀ i ∈ B, dist z (g i) ^ 2 < Intrinsic.sq (v i)
+UltrametricPotentials.Intrinsic.one_point.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X] [MetricSpace Y]
+  {x : X} {A C : Finset X} {v : X → Plane} {g : X → Y} [CompactSpace Y] [Nonempty Y] (F : Intrinsic.CAT X)
+  (G : Intrinsic.CAT Y) (d : Intrinsic.Development v C) (sub : C ⊆ A) (hx : x ∉ A) (lip : Intrinsic.ShortOn (↑A) g) :
+  ∃ p, ∀ i ∈ A, dist p (g i) ≤ dist x i
+UltrametricPotentials.Intrinsic.intrinsic_extension.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X]
+  [MetricSpace Y] {A C : Finset X} {v : X → Plane} [CompactSpace Y] [Nonempty Y] (F : Intrinsic.CAT X)
+  (G : Intrinsic.CAT Y) (d : Intrinsic.Development v C) (sub : C ⊆ A) (g : { x // x ∈ A } → Y)
+  (lip : ∀ (i j : { x // x ∈ A }), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ A }), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Intrinsic.flat_extension.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X] [MetricSpace Y]
+  {C A : Finset X} {v : X → Plane} [CompactSpace Y] [Nonempty Y] (F : Intrinsic.CAT X) (G : Intrinsic.CAT Y)
+  (charts : Intrinsic.FlatCharts v C) (sub : C ⊆ A) (g : { x // x ∈ A } → Y)
+  (lip : ∀ (i j : { x // x ∈ A }), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ A }), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Intrinsic.disk_extension.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X] [MetricSpace Y]
+  [CompactSpace Y] [Nonempty Y] {C A : Finset X} {v : X → Plane} {F : Finset (Set X)} (m : Intrinsic.Mesh v C F)
+  (G : Intrinsic.CAT Y) (sub : C ⊆ A) (g : { x // x ∈ A } → Y)
+  (lip : ∀ (i j : { x // x ∈ A }), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ A }), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Intrinsic.disk_extension_set.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X]
+  [MetricSpace Y] [CompactSpace Y] [Nonempty Y] {C : Finset X} {v : X → Plane} {F : Finset (Set X)}
+  (m : Intrinsic.Mesh v C F) (G : Intrinsic.CAT Y) (S : Set X) (sub : ↑C ⊆ S) (g : ↑S → Y)
+  (lip : ∀ (i j : ↑S), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : ↑S), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+'UltrametricPotentials.Intrinsic.sq_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.dot_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.dot_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.sq_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.sq_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.dist_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.dist_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.dist_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.det_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.det_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.det_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.det_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.lin_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.lin_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.lin_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.dist_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.chord_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.zero_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Inside.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Support.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.First.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.first_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Support.child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.area_child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.radial_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.on_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.cn_to_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.via_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.budget_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Better.shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Better.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.better_supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.supports_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.active_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Straight.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Development.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Ray.straight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Straight.radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Between.param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.developed_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.radial_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.visible_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.first_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CAT.continuous_seg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.continuous_dist_to' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.closed_zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Ray.open_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.same_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.split_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.radial_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Radial.scale_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.tiny_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.small_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.common_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.trial_ineq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.trial_moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.mean_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.average_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.strict_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.restore_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.active_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.improve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.continuous_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.one_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.ShortGraph.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.maximal_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.ShortGraph.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.maximal_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.extend_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.intrinsic_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.interior_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.max_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.FlatCharts.bend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.plane_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.development_of_bends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.FlatCharts.development' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.flat_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.flat_extension_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Seam.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.At.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.rev_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.CN.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Across.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.At.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.At.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Piece.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Cell.piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Piece.toCAT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Piece.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Seam.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Seam.at_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Seam.partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Seam.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Seam.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Piece.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Assembly.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Assembly.piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Assembly.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Mesh.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Mesh.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.line_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Mesh.lift_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Mesh.across_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Mesh.charts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.disk_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.disk_extension_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.BrokenLine.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.BrokenLine.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Separates.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.FaceTree.assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.Polygon.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.polygon_extension' depends on axioms: [propext, Classical.choice, Quot.sound]

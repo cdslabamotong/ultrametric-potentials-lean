@@ -1,0 +1,40 @@
+UltrametricPotentials.Wolenski.conjecture_1_2 {R Y : Region} {C D : Finset UltrametricPotentials.Plane}
+  (src : Polygon R C) (dst : Polygon Y D) (ι : { x // x ∈ C } → { x // x ∈ D })
+  (short : ∀ (i j : { x // x ∈ C }), pathDist Y ↑(ι i) ↑(ι j) ≤ pathDist R ↑i ↑j) (x : Fin 3 → { x // x ∈ C })
+  (x' : Fin 3 → UltrametricPotentials.Plane) (assigned : ∀ (i : Fin 3), ↑(ι (x i)) = x' i)
+  (p : UltrametricPotentials.Plane) : p ∈ R → ∃ q ∈ Y, ∀ (i : Fin 3), pathDist Y q (x' i) ≤ pathDist R p ↑(x i)
+UltrametricPotentials.Wolenski.conjecture_3_31.{u_1} {R Y : Region} {C : Finset UltrametricPotentials.Plane}
+  {J : Type u_1} (src : Polygon R C) (dst : Target Y) (site : J → UltrametricPotentials.Plane)
+  (inside : ∀ (j : J), site j ∈ Y) (ι : { x // x ∈ C } → J)
+  (short : ∀ (i j : { x // x ∈ C }), SmoothPair R C ↑i ↑j → pathDist Y (site (ι i)) (site (ι j)) ≤ pathDist R ↑i ↑j)
+  (x : Fin 3 → { x // x ∈ C }) (x' : Fin 3 → UltrametricPotentials.Plane)
+  (assigned : ∀ (i : Fin 3), site (ι (x i)) = x' i) (p : UltrametricPotentials.Plane) :
+  p ∈ R → ∃ q ∈ Y, ∀ (i : Fin 3), pathDist Y q (x' i) ≤ pathDist R p ↑(x i)
+UltrametricPotentials.Wolenski.comparison_map {R Y : Region} {C : Finset UltrametricPotentials.Plane}
+  (src : Polygon R C) (dst : Target Y) (g : { x // x ∈ C } → UltrametricPotentials.Plane)
+  (inside : ∀ (i : { x // x ∈ C }), g i ∈ Y)
+  (short : ∀ (i j : { x // x ∈ C }), SmoothPair R C ↑i ↑j → pathDist Y (g i) (g j) ≤ pathDist R ↑i ↑j) :
+  ∃ F,
+    Set.MapsTo F R Y ∧
+      (∀ (i : { x // x ∈ C }), F ↑i = g i) ∧
+        (∀ a ∈ R, ∀ b ∈ R, pathDist Y (F a) (F b) ≤ pathDist R a b) ∧
+          ∀ a ∈ R, ∀ (i : { x // x ∈ C }), pathDist Y (F a) (g i) ≤ pathDist R a ↑i
+UltrametricPotentials.Wolenski.visible_extension.{u_1} {R : Region} {C : Finset UltrametricPotentials.Plane}
+  {Z : Type u_1} [MetricSpace Z] [Nonempty Z] [CompactSpace Z] (src : Polygon R C)
+  (G : UltrametricPotentials.Intrinsic.CAT Z) (g : { x // x ∈ C } → Z)
+  (short :
+    ∀ (i j : { x // x ∈ C }),
+      segment ℝ ↑i ↑j ⊆ R → dist (g i) (g j) ≤ UltrametricPotentials.Moments.Perturb.length ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ C }), f ↑i = g i) ∧ ∀ a ∈ R, ∀ b ∈ R, dist (f a) (f b) ≤ pathDist R a b
+'UltrametricPotentials.Wolenski.conjecture_1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.conjecture_3_31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.comparison_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.visible_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.corollary_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.pathDist_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.cat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.Filled.built' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.Polygon.corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.Disk.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.Examples.unit_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Wolenski.Examples.tripod' depends on axioms: [propext, Classical.choice, Quot.sound]

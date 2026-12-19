@@ -1,0 +1,250 @@
+def UltrametricPotentials.Moments.StrictPolygon : (ℕ → Plane) → ℕ → Prop :=
+fun p n =>
+  2 ≤ n ∧
+    ∃ d, ∀ a ≤ n, ∀ b ≤ n, a + 1 = b ∨ a = n ∧ b = 0 → ∀ c ≤ n, c ≠ a → c ≠ b → 0 < d * Moments.area (p a) (p b) (p c)
+structure UltrametricPotentials.Moments.Equilibrium (p : ℕ → Plane) (n : ℕ) (σ : Moments.Table) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Moments.Equilibrium.symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i
+  UltrametricPotentials.Moments.Equilibrium.x : ∀ i ≤ n, ∑ j ∈ Moments.vertices n, σ i j * ((p j).1 - (p i).1) = 0
+  UltrametricPotentials.Moments.Equilibrium.y : ∀ i ≤ n, ∑ j ∈ Moments.vertices n, σ i j * ((p j).2 - (p i).2) = 0
+constructor:
+  UltrametricPotentials.Moments.Equilibrium.mk {p : ℕ → Plane} {n : ℕ} {σ : Moments.Table}
+    (symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i) (x : ∀ i ≤ n, ∑ j ∈ Moments.vertices n, σ i j * ((p j).1 - (p i).1) = 0)
+    (y : ∀ i ≤ n, ∑ j ∈ Moments.vertices n, σ i j * ((p j).2 - (p i).2) = 0) : Moments.Equilibrium p n σ
+def UltrametricPotentials.Moments.NonnegDiagonals : ℕ → Moments.Table → Prop :=
+fun n σ => ∀ (i j : ℕ), i + 1 < j → j ≤ n → 0 < i ∨ j < n → 0 ≤ σ i j
+def UltrametricPotentials.Moments.pairs : ℕ → Finset (ℕ × ℕ) :=
+fun n => {uv ∈ Moments.vertices n ×ˢ Moments.vertices n | uv.1 < uv.2}
+def UltrametricPotentials.Moments.stressForm : ℕ → Moments.Table → Moments.FieldValues → ℝ :=
+fun n σ z => ∑ ij ∈ Moments.pairs n, σ ij.1 ij.2 * (z ij.1 - z ij.2) ^ 2
+def UltrametricPotentials.Moments.AffineOnVertices : (ℕ → Plane) → ℕ → Moments.FieldValues → Prop :=
+fun p n z => ∃ A B C, ∀ i ≤ n, z i = A * (p i).1 + B * (p i).2 + C
+UltrametricPotentials.Moments.lemma_5_2 {p : ℕ → Plane} {n : ℕ} {σ : Moments.Table}
+  (polygon : Moments.StrictPolygon p n) (e : Moments.Equilibrium p n σ) (diag : Moments.NonnegDiagonals n σ)
+  (z : ℕ → ℝ) : ∑ ij ∈ Moments.pairs n, σ ij.1 ij.2 * (z ij.1 - z ij.2) ^ 2 ≤ 0
+UltrametricPotentials.Moments.stress_zero_iff_affine {p : ℕ → Plane} {n : ℕ} {σ : Moments.Table}
+  (polygon : Moments.StrictPolygon p n) (e : Moments.Equilibrium p n σ) (diag : Moments.NonnegDiagonals n σ)
+  (across : n = 2 ∨ 0 < σ 1 n) (z : Moments.FieldValues) : Moments.stressForm n σ z = 0 ↔ Moments.AffineOnVertices p n z
+UltrametricPotentials.Moments.stress_negative {p : ℕ → Plane} {n : ℕ} {σ : Moments.Table} {z : Moments.FieldValues}
+  (polygon : Moments.StrictPolygon p n) (e : Moments.Equilibrium p n σ) (diag : Moments.NonnegDiagonals n σ)
+  (across : n = 2 ∨ 0 < σ 1 n) (nonaffine : ¬Moments.AffineOnVertices p n z) : Moments.stressForm n σ z < 0
+structure UltrametricPotentials.Moments.SupportingFan (p : ℕ → Plane) (n : ℕ) (d : ℝ) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Moments.SupportingFan.size : 2 ≤ n
+  UltrametricPotentials.Moments.SupportingFan.first : ∀ (i : ℕ), 1 < i → i ≤ n → 0 < d * Moments.area (p 0) (p 1) (p i)
+  UltrametricPotentials.Moments.SupportingFan.last : ∀ (i : ℕ), 0 < i → i < n → 0 < d * Moments.area (p n) (p 0) (p i)
+  UltrametricPotentials.Moments.SupportingFan.face : ∀ (i : ℕ),
+      0 < i → i < n → 0 < d * Moments.area (p 0) (p i) (p (i + 1))
+constructor:
+  UltrametricPotentials.Moments.SupportingFan.mk {p : ℕ → Plane} {n : ℕ} {d : ℝ} (size : 2 ≤ n)
+    (first : ∀ (i : ℕ), 1 < i → i ≤ n → 0 < d * Moments.area (p 0) (p 1) (p i))
+    (last : ∀ (i : ℕ), 0 < i → i < n → 0 < d * Moments.area (p n) (p 0) (p i))
+    (face : ∀ (i : ℕ), 0 < i → i < n → 0 < d * Moments.area (p 0) (p i) (p (i + 1))) : Moments.SupportingFan p n d
+def UltrametricPotentials.Moments.fanScale : (ℕ → Plane) → ℕ → ℝ → ℕ → ℝ :=
+fun p n d i => Moments.edgeHeight p d 0 1 i + Moments.edgeHeight p d n 0 i
+def UltrametricPotentials.Moments.fanSlope : (ℕ → Plane) → ℕ → ℝ → ℕ → ℝ :=
+fun p n d i => Moments.edgeHeight p d 0 1 i / Moments.fanScale p n d i
+structure UltrametricPotentials.Moments.StressFrame (n : ℕ) (σ : Moments.Table) (s t : Moments.FieldValues) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Moments.StressFrame.origin : s 0 = 0
+  UltrametricPotentials.Moments.StressFrame.positive : ∀ (i : ℕ), 0 < i → i ≤ n → 0 < s i
+  UltrametricPotentials.Moments.StressFrame.increasing : Moments.IncreasingFromOne n t
+  UltrametricPotentials.Moments.StressFrame.horizontal : Moments.Balanced n σ s
+  UltrametricPotentials.Moments.StressFrame.vertical : Moments.Balanced n σ fun i => s i * t i
+constructor:
+  UltrametricPotentials.Moments.StressFrame.mk {n : ℕ} {σ : Moments.Table} {s t : Moments.FieldValues}
+    (origin : s 0 = 0) (positive : ∀ (i : ℕ), 0 < i → i ≤ n → 0 < s i) (increasing : Moments.IncreasingFromOne n t)
+    (horizontal : Moments.Balanced n σ s) (vertical : Moments.Balanced n σ fun i => s i * t i) :
+    Moments.StressFrame n σ s t
+def UltrametricPotentials.Moments.pathEnergy : Moments.FieldValues → Moments.FieldValues → ℕ → ℝ :=
+fun t u i => ∑ k ∈ Finset.range i, (u (k + 1) - u k) ^ 2 / (t (k + 1) - t k)
+def UltrametricPotentials.Moments.defect : Moments.FieldValues → Moments.FieldValues → ℕ → ℕ → ℝ :=
+fun t u i j => (t j - t i) * (Moments.pathEnergy t u j - Moments.pathEnergy t u i) - (u j - u i) ^ 2
+def UltrametricPotentials.Moments.loss : Moments.Table →
+  Moments.FieldValues → Moments.FieldValues → Moments.FieldValues → ℕ × ℕ → ℝ :=
+fun σ s t u ij => Moments.scaledWeight σ s ij.1 ij.2 * Moments.defect t u ij.1 ij.2
+UltrametricPotentials.Moments.SupportingFan.frame {p : ℕ → Plane} {n : ℕ} {σ : Moments.Table} {d : ℝ}
+  (h : Moments.SupportingFan p n d) (e : Moments.Equilibrium p n σ) :
+  Moments.StressFrame n σ (Moments.fanScale p n d) (Moments.fanSlope p n d)
+UltrametricPotentials.Moments.StressFrame.normalization {n : ℕ} {σ : Moments.Table} {s t : Moments.FieldValues}
+  (h : Moments.StressFrame n σ s t) (symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i) (z : Moments.FieldValues) :
+  Moments.stressForm n σ z =
+    ∑ ij ∈ Moments.pairs n,
+      Moments.scaledWeight σ s ij.1 ij.2 * (Moments.normalized s z ij.2 - Moments.normalized s z ij.1) ^ 2
+UltrametricPotentials.Moments.StressFrame.cut_sum {n : ℕ} {σ : Moments.Table} {s t : Moments.FieldValues}
+  (h : Moments.StressFrame n σ s t) (symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i) (k : ℕ) :
+  ∑ ij ∈ {ij ∈ Moments.pairs n | 0 < ij.1 ∧ ij.1 ≤ k ∧ k < ij.2},
+      Moments.scaledWeight σ s ij.1 ij.2 * (t ij.2 - t ij.1) =
+    0
+UltrametricPotentials.Moments.IncreasingFromOne.cauchy {t : Moments.FieldValues} {n i j : ℕ}
+  (h : Moments.IncreasingFromOne n t) (u : Moments.FieldValues) (hi : 0 < i) (ij : i < j) (jn : j ≤ n) :
+  (u j - u i) ^ 2 ≤ (t j - t i) * (Moments.pathEnergy t u j - Moments.pathEnergy t u i)
+UltrametricPotentials.Moments.defect_next {t : Moments.FieldValues} {i : ℕ} (h : t i < t (i + 1))
+  (u : Moments.FieldValues) : Moments.defect t u i (i + 1) = 0
+UltrametricPotentials.Moments.StressFrame.deficit_identity {n : ℕ} {σ : Moments.Table} {s t : Moments.FieldValues}
+  (h : Moments.StressFrame n σ s t) (symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i) (z : Moments.FieldValues) :
+  -Moments.stressForm n σ z = ∑ ij ∈ Moments.pairs n, Moments.loss σ s t (Moments.normalized s z) ij
+UltrametricPotentials.Moments.StressFrame.nonpositive {n : ℕ} {σ : Moments.Table} {s t : Moments.FieldValues}
+  (h : Moments.StressFrame n σ s t) (symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i) (diag : Moments.NonnegDiagonals n σ)
+  (z : Moments.FieldValues) : Moments.stressForm n σ z ≤ 0
+UltrametricPotentials.Moments.Indexed.strict_polygon.{u_1} {n : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X}
+  {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {S : Moments.Triangulation (D ∘ v) n} {σ : Moments.Table}
+  (M : Moments.Indexed D C F v S) (size : 2 ≤ n) (e : Moments.Equilibrium (D ∘ v) n σ)
+  (law : Moments.DiagonalLaw C v n σ) : Moments.StrictPolygon (D ∘ v) n
+UltrametricPotentials.Moments.disk_stress_nonpos.{u_1} {n : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X} {v : ℕ → X}
+  {F : Finset (Set X)} {D : X → Plane} {S : Moments.Triangulation (D ∘ v) n} {σ : Moments.Table}
+  (M : Moments.Indexed D C F v S) (size : 2 ≤ n) (e : Moments.Equilibrium (D ∘ v) n σ)
+  (stress : Moments.VisibleStress D C v n σ) (z : Moments.FieldValues) : Moments.stressForm n σ z ≤ 0
+UltrametricPotentials.Moments.Indexed.corners_straight.{u_1} {n i j : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X}
+  {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Moments.Triangulation (D ∘ v) n} {σ : Moments.Table}
+  (M : Moments.Indexed D C F v T) (size : 2 ≤ n) (e : Moments.Equilibrium (D ∘ v) n σ)
+  (law : Moments.DiagonalLaw C v n σ) (hi : i ≤ n) (hj : j ≤ n) (ne : i ≠ j) : Intrinsic.Straight D (v i) (v j)
+UltrametricPotentials.Moments.Indexed.corners_clear.{u_1} {n i j : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X}
+  {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Moments.Triangulation (D ∘ v) n} {σ : Moments.Table}
+  (M : Moments.Indexed D C F v T) (size : 2 ≤ n) (e : Moments.Equilibrium (D ∘ v) n σ)
+  (law : Moments.DiagonalLaw C v n σ) (hi : i ≤ n) (hj : j ≤ n) (ne : i ≠ j) : Moments.Clear C (v i) (v j)
+UltrametricPotentials.Moments.Indexed.tau_single.{u_1} {n i j : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X}
+  {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Moments.Triangulation (D ∘ v) n} {σ w : Moments.Table}
+  (M : Moments.Indexed D C F v T) (size : 2 ≤ n) (e : Moments.Equilibrium (D ∘ v) n σ)
+  (law : Moments.DiagonalLaw C v n σ) (ij : i < j) (jn : j ≤ n) : Moments.tau C v n w i j = w i j
+UltrametricPotentials.Moments.Indexed.routed_agrees.{u_1} {n : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X}
+  {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Moments.Triangulation (D ∘ v) n} {w η : Moments.Table}
+  (M : Moments.Indexed D C F v T) (size : 2 ≤ n) (e : Moments.Equilibrium (D ∘ v) n (Moments.routedStress C v n w η))
+  (pos : Moments.PositiveWeights n w) : Moments.AgreesOnDiagonals n (Moments.routedStress C v n w η) w
+def UltrametricPotentials.Moments.FixedSides : ℕ → (ℕ → Plane) → (ℕ → Plane) → Prop :=
+fun n p q => ∀ (i j : ℕ), i < j → j ≤ n → i + 1 = j ∨ i = 0 ∧ j = n → distSq (q i) (q j) = distSq (p i) (p j)
+def UltrametricPotentials.Moments.AgreesOnDiagonals : ℕ → Moments.Table → Moments.Table → Prop :=
+fun n σ w => ∀ (i j : ℕ), i + 1 < j → j ≤ n → 0 < i ∨ j < n → σ i j = w i j
+def UltrametricPotentials.Moments.weightedEnergy : ℕ → Moments.Table → (ℕ → Plane) → ℝ :=
+fun n w p => ∑ ij ∈ Moments.pairs n, w ij.1 ij.2 * distSq (p ij.1) (p ij.2)
+UltrametricPotentials.Moments.variation_identity {p q : ℕ → Plane} {n : ℕ} {σ w : Moments.Table}
+  (e : Moments.Equilibrium p n σ) (fix : Moments.FixedSides n p q) (agree : Moments.AgreesOnDiagonals n σ w) :
+  Moments.weightedEnergy n w q - Moments.weightedEnergy n w p =
+    Moments.stressForm n σ (Moments.dx p q) + Moments.stressForm n σ (Moments.dy p q)
+UltrametricPotentials.Moments.energy_le {p q : ℕ → Plane} {n : ℕ} {σ w : Moments.Table}
+  (polygon : Moments.StrictPolygon p n) (e : Moments.Equilibrium p n σ) (diag : Moments.NonnegDiagonals n σ)
+  (fix : Moments.FixedSides n p q) (agree : Moments.AgreesOnDiagonals n σ w) :
+  Moments.weightedEnergy n w q ≤ Moments.weightedEnergy n w p
+UltrametricPotentials.Moments.routed_energy_le.{u_1} {n : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X} {v : ℕ → X}
+  {F : Finset (Set X)} {D : X → Plane} {T : Moments.Triangulation (D ∘ v) n} {w η : Moments.Table} {q : ℕ → Plane}
+  (M : Moments.Indexed D C F v T) (size : 2 ≤ n) (pos : Moments.PositiveWeights n w)
+  (h : Moments.Stationary (D ∘ v) n (Moments.routedStress C v n w η)) (fix : Moments.FixedSides n (D ∘ v) q) :
+  Moments.weightedEnergy n w q ≤ ∑ ij ∈ Moments.pairs n, w ij.1 ij.2 * dist (v ij.1) (v ij.2) ^ 2
+UltrametricPotentials.Moments.routed_energy_eq_iff.{u_1} {n : ℕ} {X : Type u_1} [MetricSpace X] {C : Finset X}
+  {v : ℕ → X} {F : Finset (Set X)} {D : X → Plane} {T : Moments.Triangulation (D ∘ v) n} {w η : Moments.Table}
+  {q : ℕ → Plane} (M : Moments.Indexed D C F v T) (size : 2 ≤ n) (pos : Moments.PositiveWeights n w)
+  (h : Moments.Stationary (D ∘ v) n (Moments.routedStress C v n w η)) (fix : Moments.FixedSides n (D ∘ v) q) :
+  Moments.weightedEnergy n w q = Moments.weightedEnergy n w (D ∘ v) ↔
+    Moments.AffineOnVertices (D ∘ v) n (Moments.dx (D ∘ v) q) ∧
+      Moments.AffineOnVertices (D ∘ v) n (Moments.dy (D ∘ v) q)
+UltrametricPotentials.Moments.no_shorter_diagonal {p q : ℕ → Plane} {n : ℕ} {σ w : Moments.Table}
+  (polygon : Moments.StrictPolygon p n) (e : Moments.Equilibrium p n σ) (diag : Moments.NonnegDiagonals n σ)
+  (fix : Moments.FixedSides n p q) (agree : Moments.AgreesOnDiagonals n σ w)
+  (minimum : Moments.weightedEnergy n w p ≤ Moments.weightedEnergy n w q)
+  (tie : Moments.weightedEnergy n w q = Moments.weightedEnergy n w p → distSq (p 0) (p 2) ≤ distSq (q 0) (q 2))
+  (shorter : distSq (q 0) (q 2) < distSq (p 0) (p 2)) : False
+UltrametricPotentials.Moments.SquareCheck.exact_form (z : Moments.FieldValues) :
+  Moments.stressForm 3 Moments.SquareCheck.weights z = -(z 0 - z 1 + z 2 - z 3) ^ 2
+UltrametricPotentials.Moments.SquareCheck.shorter_at_equal_energy :
+  Moments.StrictPolygon Moments.SquareCheck.rhombus 3 ∧
+    Moments.FixedSides 3 Moments.SquareCheck.points Moments.SquareCheck.rhombus ∧
+      Moments.PositiveWeights 3 Moments.SquareCheck.unitWeights ∧
+        Moments.weightedEnergy 3 Moments.SquareCheck.unitWeights Moments.SquareCheck.rhombus =
+            Moments.weightedEnergy 3 Moments.SquareCheck.unitWeights Moments.SquareCheck.points ∧
+          distSq (Moments.SquareCheck.rhombus 0) (Moments.SquareCheck.rhombus 2) <
+              distSq (Moments.SquareCheck.points 0) (Moments.SquareCheck.points 2) ∧
+            1 < distSq (Moments.SquareCheck.rhombus 0) (Moments.SquareCheck.rhombus 2) ∧
+              1 < distSq (Moments.SquareCheck.rhombus 1) (Moments.SquareCheck.rhombus 3)
+'UltrametricPotentials.Moments.Equilibrium.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Equilibrium.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Balanced.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.fold_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Balanced.pairing_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Balanced.form_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StrictPolygon.fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.edge_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Equilibrium.edge_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Equilibrium.scale_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.scale_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SupportingFan.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.area_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.slope_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.IncreasingFromOne.lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SupportingFan.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SupportingFan.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SupportingFan.frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.energy_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.defect_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.complete_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.IncreasingFromOne.potential_mono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.secant_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.IncreasingFromOne.defect_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.IncreasingFromOne.cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.IncreasingFromOne.affine_of_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.cut_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.deficit_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.loss_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.nonpositive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.StressFrame.zero_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SupportingFan.stress_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.lemma_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.AffineOnVertices.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SupportingFan.affine_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.stress_zero_iff_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.stress_negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.four_rays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.sector_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.sector_test_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.spoke_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.ordered_stars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.cycle_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.OrderedStars.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.strict_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.DiagonalLaw.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.disk_stress_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.change_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Equilibrium.variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.variation_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.energy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.energy_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.no_shorter_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.quad_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.leg_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.diagonal_straight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.interval_straight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.corners_straight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.corners_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Clear.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.tau_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.routed_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Indexed.intrinsic_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.routed_energy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.routed_energy_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.indices' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.check_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.exact_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.rhombus_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.preserves_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.same_diagonal_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.equal_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.diagonal_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.SquareCheck.shorter_at_equal_energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

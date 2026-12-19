@@ -1,0 +1,266 @@
+def UltrametricPotentials.Moments.VisibleDiagonal.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → (X → Plane) → Finset X → (ℕ → X) → ℕ → ℕ → ℕ → Prop :=
+fun {X} [MetricSpace X] D C v n i j =>
+  Intrinsic.Straight D (v i) (v j) ∧ ∀ (z : X), Intrinsic.Between (v i) z (v j) → ¬Boundary C v n z
+def UltrametricPotentials.Moments.Realize.Link : Collapse.Faces → ℕ → ℕ → Prop :=
+fun K i j => i < j ∧ ∃ A ∈ K, i ∈ A ∧ j ∈ A
+structure UltrametricPotentials.Moments.Flip.Missing {n : ℕ} (M : Realize.Model n) (i j : ℕ) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Moments.Flip.Missing.ij : i < j
+  UltrametricPotentials.Moments.Flip.Missing.jn : j ≤ n
+  UltrametricPotentials.Moments.Flip.Missing.visible : VisibleDiagonal M.dev M.marks M.mark n i j
+  UltrametricPotentials.Moments.Flip.Missing.absent : ¬Realize.Link M.pattern.faces i j
+constructor:
+  UltrametricPotentials.Moments.Flip.Missing.mk {n : ℕ} {M : Realize.Model n} {i j : ℕ} (ij : i < j) (jn : j ≤ n)
+    (visible : VisibleDiagonal M.dev M.marks M.mark n i j) (absent : ¬Realize.Link M.pattern.faces i j) :
+    Flip.Missing M i j
+def UltrametricPotentials.Moments.Flip.traceAt : {n : ℕ} → (M : Realize.Model n) → ℕ → ℕ → ℝ → M.Space :=
+fun {n} M i j t => M.cat.seg (M.mark i) (M.mark j) t
+def UltrametricPotentials.Moments.Flip.CrossAt : {n : ℕ} → Realize.Model n → ℕ → ℕ → ℝ → Prop :=
+fun {n} M i j t => t ∈ Set.Ioo 0 1 ∧ ∃ U ∈ M.faces, ∃ V ∈ M.faces, U ≠ V ∧ Flip.traceAt M i j t ∈ U ∩ V
+def UltrametricPotentials.Moments.Flip.Gap : {n : ℕ} → Realize.Model n → ℕ → ℕ → ℝ → ℝ → Prop :=
+fun {n} M i j s t => 0 ≤ s ∧ s < t ∧ t ≤ 1 ∧ ∀ r ∈ Set.Ioo s t, ¬Flip.CrossAt M i j r
+def UltrametricPotentials.Moments.Flip.profile : {n : ℕ} → Realize.Model n → ℕ → ℕ → ℝ → ℝ :=
+fun {n} M i j t => Flip.liftWeight M (Flip.height (M.p i) (M.p j)) (Flip.traceAt M i j t)
+structure UltrametricPotentials.Moments.Flip.BendAt {n : ℕ} (M : Realize.Model n) (i j a b c d : ℕ) (s t u : ℝ) : Prop
+number of parameters: 11
+fields:
+  UltrametricPotentials.Moments.Flip.BendAt.first : {a, b, c} ∈ M.pattern.faces
+  UltrametricPotentials.Moments.Flip.BendAt.second : {a, d, b} ∈ M.pattern.faces
+  UltrametricPotentials.Moments.Flip.BendAt.pos : Flip.PairPos (M.p a) (M.p b) (M.p c) (M.p d)
+  UltrametricPotentials.Moments.Flip.BendAt.left : Flip.Gap M i j s t
+  UltrametricPotentials.Moments.Flip.BendAt.right : Flip.Gap M i j t u
+  UltrametricPotentials.Moments.Flip.BendAt.incoming : ∀ r ∈ Set.Icc s t, Flip.traceAt M i j r ∈ M.tile {a, b, c}
+  UltrametricPotentials.Moments.Flip.BendAt.outgoing : ∀ r ∈ Set.Icc t u, Flip.traceAt M i j r ∈ M.tile {a, d, b}
+  UltrametricPotentials.Moments.Flip.BendAt.crossing : ∃ r ∈ Set.Ioo 0 1,
+      M.dev (Flip.traceAt M i j t) = point (M.p a) (M.p b) r
+  UltrametricPotentials.Moments.Flip.BendAt.down : Flip.Downward (M.p i) (M.p j) (M.p a) (M.p b) (M.p c) (M.p d) s t u
+constructor:
+  UltrametricPotentials.Moments.Flip.BendAt.mk {n : ℕ} {M : Realize.Model n} {i j a b c d : ℕ} {s t u : ℝ}
+    (first : {a, b, c} ∈ M.pattern.faces) (second : {a, d, b} ∈ M.pattern.faces)
+    (pos : Flip.PairPos (M.p a) (M.p b) (M.p c) (M.p d)) (left : Flip.Gap M i j s t) (right : Flip.Gap M i j t u)
+    (incoming : ∀ r ∈ Set.Icc s t, Flip.traceAt M i j r ∈ M.tile {a, b, c})
+    (outgoing : ∀ r ∈ Set.Icc t u, Flip.traceAt M i j r ∈ M.tile {a, d, b})
+    (crossing : ∃ r ∈ Set.Ioo 0 1, M.dev (Flip.traceAt M i j t) = point (M.p a) (M.p b) r)
+    (down : Flip.Downward (M.p i) (M.p j) (M.p a) (M.p b) (M.p c) (M.p d) s t u) : Flip.BendAt M i j a b c d s t u
+UltrametricPotentials.Moments.Flip.Missing.transverse {n i j a b : ℕ} {M : Realize.Model n} {t : ℝ}
+  (h : Flip.Missing M i j) (edge : Realize.Link M.pattern.faces a b) (ht : t ∈ Set.Ioo 0 1)
+  (x : Flip.traceAt M i j t ∈ M.tile {a, b}) : ¬(area (M.p a) (M.p b) (M.p i) = 0 ∧ area (M.p a) (M.p b) (M.p j) = 0)
+UltrametricPotentials.Moments.Flip.Missing.ordered {n i j : ℕ} {M : Realize.Model n} (h : Flip.Missing M i j) :
+  ∃ L,
+    List.Sorted (fun x1 x2 => x1 < x2) L ∧
+      (∀ (r : ℝ), r ∈ L ↔ r = 0 ∨ r = 1 ∨ Flip.CrossAt M i j r) ∧
+        ∀ s ∈ L,
+          ∀ t ∈ L, s < t → (∀ r ∈ Set.Ioo s t, r ∉ L) → ∃ U ∈ M.faces, ∀ r ∈ Set.Icc s t, Flip.traceAt M i j r ∈ U
+UltrametricPotentials.Moments.Flip.Missing.at_ends {n i j : ℕ} {M : Realize.Model n} (h : Flip.Missing M i j) :
+  Flip.profile M i j 0 = 0 ∧ Flip.profile M i j 1 = 0
+UltrametricPotentials.Moments.Flip.Missing.positive_crossing {n i j : ℕ} {M : Realize.Model n} {t : ℝ}
+  (h : Flip.Missing M i j) (ht : Flip.CrossAt M i j t) : 0 < Flip.profile M i j t
+UltrametricPotentials.Moments.Flip.Missing.peak {n i j : ℕ} {M : Realize.Model n} (h : Flip.Missing M i j) :
+  ∃ a b c d s t u,
+    Flip.BendAt M i j a b c d s t u ∧
+      Flip.CrossAt M i j t ∧
+        (∀ v ∈ h.knots, Flip.profile M i j v ≤ Flip.profile M i j t) ∧
+          ∀ v ∈ h.knots, v < t → Flip.profile M i j v < Flip.profile M i j t
+UltrametricPotentials.Moments.Flip.task_B_realized {n i j : ℕ} {M : Realize.Model n} (ij : i < j) (jn : j ≤ n)
+  (visible : VisibleDiagonal M.dev M.marks M.mark n i j) (absent : ¬Realize.Link M.pattern.faces i j) :
+  ∃ a b c d s t u,
+    Flip.BendAt M i j a b c d s t u ∧
+      Flip.ConvexQuad (M.p a) (M.p b) (M.p c) (M.p d) ∧
+        Flip.pairCost (Flip.height (M.p i) (M.p j)) (M.p d) (M.p c) (M.p a) (M.p b) <
+            Flip.pairCost (Flip.height (M.p i) (M.p j)) (M.p a) (M.p b) (M.p c) (M.p d) ∧
+          ∀ (x y : M.Space), Vary.travel (Flip.newCells M a b c d) M.dev x y = dist x y
+inductive UltrametricPotentials.Moments.Flip.Recut : {α : Type} → Reduce.Disk α → Reduce.Disk α → Prop
+number of parameters: 1
+constructors:
+UltrametricPotentials.Moments.Flip.Recut.stay : ∀ {α : Type} (S : Reduce.Disk α), Flip.Recut S S
+UltrametricPotentials.Moments.Flip.Recut.swap : ∀ {α : Type} (S : Reduce.Disk α), Flip.Recut S S.swap
+UltrametricPotentials.Moments.Flip.Recut.turn : ∀ {α : Type} (a b c : α) (A B C : Reduce.Arm α),
+  Flip.Recut (Reduce.focus a b c A B C) (Reduce.focus b c a B C A)
+UltrametricPotentials.Moments.Flip.Recut.trans : ∀ {α : Type} {S T U : Reduce.Disk α},
+  Flip.Recut S T → Flip.Recut T U → Flip.Recut S U
+UltrametricPotentials.Moments.Flip.expose_pair {α : Type} {a b c d : α} {S : Reduce.Disk α} {p : α → Plane}
+  [DecidableEq α] (nd : S.rim.Nodup) (good : Reduce.Positive p S) (m : {a, b, c} ∈ Flip.triangles S)
+  (k : {a, d, b} ∈ Flip.triangles S) (pos : Flip.PairPos (p a) (p b) (p c) (p d)) :
+  ∃ L R B C, Flip.Recut S (Reduce.focus a b c (L.fork d R) B C)
+UltrametricPotentials.Moments.Flip.task_B {n i j : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))} (ij : i < j)
+  (jn : j ≤ n) (visible : VisibleDiagonal M.dev M.marks M.mark n i j) (absent : ¬Realize.Link M.pattern.faces i j)
+  (code : Reduce.Code (Reduce.index n) 0 n M.pattern.faces A) :
+  ∃ a b c d s t u,
+    Flip.BendAt M i j a b c d s t u ∧
+      ∃ L R B C,
+        let f := Reduce.index n;
+        let old := Reduce.outer f n A;
+        let exposed := Reduce.focus (f a) (f b) (f c) (L.fork (f d) R) B C;
+        let new := Reduce.focus (f d) (f c) (f a) (R.fork (f b) B) C L;
+        let p := Reduce.place M.p;
+        let w := Flip.height (M.p i) (M.p j);
+        Flip.Recut old exposed ∧
+          Flip.phi w p exposed = Flip.phi w p old ∧
+            Flip.Steps (M.p i) (M.p j) p old new ∧ Flip.phi w p new < Flip.phi w p old
+UltrametricPotentials.Moments.Flip.task_B_disk.{u_1} {n i j : ℕ} {M : Realize.Model n} {A : Reduce.Arm (Fin (n + 1))}
+  (h : Flip.Missing M i j) (code : Reduce.Code (Reduce.index n) 0 n M.pattern.faces A) :
+  let old := Reduce.outer (Reduce.index n) n A;
+  let p := Reduce.place M.p;
+  let w := Flip.height (M.p i) (M.p j);
+  ∃ T,
+    Flip.Steps (M.p i) (M.p j) p old T ∧
+      Flip.phi w p T < Flip.phi w p old ∧
+        Reduce.Positive p T ∧
+          T.size = old.size ∧
+            old.rim ~r T.rim ∧
+              ∀ (Y : Type u_1) [inst : MetricSpace Y] (k : ℝ) (Q : Reduce.Rule (Fin (n + 1)) Y),
+                Reduce.Solves p k Q old ↔ Reduce.Solves p k Q T
+UltrametricPotentials.Moments.Flip.restore_code {α : Type} {A : Reduce.Arm α} {T : Reduce.Disk α} {p : α → Plane}
+  {i j : Plane} {n : ℕ} {K : Present.Pattern n} {ι : ℕ → α} (code : Reduce.Code ι 0 n K.faces A)
+  (inj : ∀ x ≤ n, ∀ y ≤ n, ι x = ι y → x = y) (r : Flip.Steps i j p (Reduce.outer ι n A) T) :
+  ∃ H D, Reduce.Code ι 0 n H.faces D ∧ Flip.Recut T (Reduce.outer ι n D)
+UltrametricPotentials.Moments.Flip.Steps.table {n : ℕ} {A B : Reduce.Arm (Fin (n + 1))} {K H : Present.Pattern n}
+  {q : Vary.Config} {X Y : Plane}
+  (r : Flip.Steps X Y (Reduce.place q) (Reduce.outer (Reduce.index n) n A) (Reduce.outer (Reduce.index n) n B))
+  (old : Reduce.Code (Reduce.index n) 0 n K.faces A) (new : Reduce.Code (Reduce.index n) 0 n H.faces B) :
+  Perturb.SameTable n (Collapse.cornerDist K.faces n q) (Collapse.cornerDist H.faces n q)
+UltrametricPotentials.Moments.Flip.visible_transfer {n i j : ℕ} {M N : Realize.Model n} (gap : i + 1 < j) (jn : j ≤ n)
+  (off : 0 < i ∨ j < n)
+  (same : Perturb.SameTable n (Collapse.cornerDist M.pattern.faces n M.p) (Collapse.cornerDist N.pattern.faces n N.p))
+  (visible : VisibleDiagonal M.dev M.marks M.mark n i j) : VisibleDiagonal N.dev N.marks N.mark n i j
+structure UltrametricPotentials.Moments.Flip.Insertion {n : ℕ} (M : Realize.Model n) (i j : ℕ) (H : Present.Pattern n) :
+  Prop
+number of parameters: 5
+fields:
+  UltrametricPotentials.Moments.Flip.Insertion.positive : Present.StrictFaces H.faces M.p
+  UltrametricPotentials.Moments.Flip.Insertion.edge : Realize.Link H.faces i j
+  UltrametricPotentials.Moments.Flip.Insertion.same : Perturb.SameTable n (Collapse.cornerDist M.pattern.faces n M.p)
+      (Collapse.cornerDist H.faces n M.p)
+  UltrametricPotentials.Moments.Flip.Insertion.route : ∃ A B,
+      Reduce.Code (Reduce.index n) 0 n M.pattern.faces A ∧
+        Reduce.Code (Reduce.index n) 0 n H.faces B ∧
+          Flip.Steps (M.p i) (M.p j) (Reduce.place M.p) (Reduce.outer (Reduce.index n) n A)
+            (Reduce.outer (Reduce.index n) n B)
+constructor:
+  UltrametricPotentials.Moments.Flip.Insertion.mk {n : ℕ} {M : Realize.Model n} {i j : ℕ} {H : Present.Pattern n}
+    (positive : Present.StrictFaces H.faces M.p) (edge : Realize.Link H.faces i j)
+    (same : Perturb.SameTable n (Collapse.cornerDist M.pattern.faces n M.p) (Collapse.cornerDist H.faces n M.p))
+    (route :
+      ∃ A B,
+        Reduce.Code (Reduce.index n) 0 n M.pattern.faces A ∧
+          Reduce.Code (Reduce.index n) 0 n H.faces B ∧
+            Flip.Steps (M.p i) (M.p j) (Reduce.place M.p) (Reduce.outer (Reduce.index n) n A)
+              (Reduce.outer (Reduce.index n) n B)) :
+    Flip.Insertion M i j H
+UltrametricPotentials.Moments.Flip.insert_clear {n i j : ℕ} {M : Realize.Model n} (ij : i < j) (jn : j ≤ n)
+  (clear : Clear M.marks (M.mark i) (M.mark j)) : ∃ H, Flip.Insertion M i j H
+UltrametricPotentials.Moments.Flip.insert_visible {n i j : ℕ} {M : Realize.Model n} (ij : i < j) (jn : j ≤ n)
+  (visible : VisibleDiagonal M.dev M.marks M.mark n i j) : ∃ H, Flip.Insertion M i j H
+UltrametricPotentials.Moments.Flip.Insertion.traces.{u_1} {n i j : ℕ} {M : Realize.Model n} {H : Present.Pattern n}
+  {Y : Type u_1} [MetricSpace Y] (g : Flip.Insertion M i j H) (k : ℝ) (Q : Reduce.Rule (Fin (n + 1)) Y) :
+  (∃ F, Reduce.ChartMap (Reduce.index n) (Reduce.place M.p ∘ Reduce.index n) n k Q M.pattern.faces F) ↔
+    ∃ F, Reduce.ChartMap (Reduce.index n) (Reduce.place M.p ∘ Reduce.index n) n k Q H.faces F
+UltrametricPotentials.Moments.Flip.selected_insertion {n : ℕ} {z : Present.Presentation n} {b cap w : Moments.Table}
+  (winner : Present.Winner b cap w z) (pos : Present.StrictFaces z.1.faces z.2) (size : 3 ≤ n)
+  (weights : PositiveWeights n w) (ultra : Vary.UltraBounds n b) :
+  let M := { pattern := z.1, p := z.2, pos := pos };
+  ∃ i j H,
+    i + 1 < j ∧
+      j ≤ n ∧
+        (0 < i ∨ j < n) ∧
+          Flip.Insertion M i j H ∧
+            Collapse.cornerDist H.faces n z.2 i j = b i j ∧ Perturb.length (z.2 i) (z.2 j) = b i j
+def UltrametricPotentials.Moments.Flip.Pentagon.p : Vary.Config :=
+fun x =>
+  match x with
+  | 0 => (0, -1)
+  | 1 => (2, 0)
+  | 2 => (1, 1)
+  | 3 => (-1, 1)
+  | x => (-2, 0)
+UltrametricPotentials.Moments.Flip.Pentagon.missing : Flip.Missing Flip.Pentagon.disk 1 4
+UltrametricPotentials.Moments.Flip.Pentagon.crossings (t : ℝ) :
+  Flip.CrossAt Flip.Pentagon.disk 1 4 t ↔ t = 3 / 8 ∨ t = 5 / 8
+UltrametricPotentials.Moments.Flip.Pentagon.plateau {t : ℝ} (ht : t ∈ Set.Icc (3 / 8) (5 / 8)) :
+  Flip.profile Flip.Pentagon.disk 1 4 t = 4
+UltrametricPotentials.Moments.Flip.Pentagon.first_bend :
+  ∃ a b c d, Flip.BendAt Flip.Pentagon.disk 1 4 a b c d 0 (3 / 8) (5 / 8)
+UltrametricPotentials.Moments.Flip.Pentagon.inserted : ∃ H, Flip.Insertion Flip.Pentagon.disk 1 4 H
+'UltrametricPotentials.Moments.Flip.Missing.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.unmarked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.develop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.color_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.endpoints_of_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.on_material_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.transverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Gap.one_tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.two_zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.crossing_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.unique_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.finite_crossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.mem_knots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.first_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.lift_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.lift_tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.facing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.at_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.affine_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.positive_crossing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.affine_rises' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.bend_at_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Missing.peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_B_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Recut.steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Recut.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Recut.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Recut.simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Center.turn' does not depend on any axioms
+'UltrametricPotentials.Moments.Flip.Center.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.triangles_focus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Recut.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.panel_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.center_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.panel_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.panel_at_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.expose_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.code_panels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.code_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.code_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.code_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.code_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.index_inj' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.strict_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.outer_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.BendAt.indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.BendAt.expose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_B_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.end_of_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.restore_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.same_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.restore_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Steps.strict_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.clear_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.visible_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.missing_of_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.insert_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.insert_visible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Insertion.traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.selected_insertion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.straight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.where_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.only_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.crossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.first_bend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Pentagon.inserted' depends on axioms: [propext, Classical.choice, Quot.sound]

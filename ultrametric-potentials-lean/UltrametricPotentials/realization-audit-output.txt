@@ -1,0 +1,342 @@
+inductive UltrametricPotentials.Moments.Present.Splits : ℕ → ℕ → Collapse.Faces → Prop
+number of parameters: 0
+constructors:
+UltrametricPotentials.Moments.Present.Splits.side : ∀ (i : ℕ), Present.Splits i (i + 1) ∅
+UltrametricPotentials.Moments.Present.Splits.cut : ∀ {l k r : ℕ} {A B : Collapse.Faces},
+  l < k → k < r → Present.Splits l k A → Present.Splits k r B → Present.Splits l r (insert {l, k, r} (A ∪ B))
+structure UltrametricPotentials.Moments.Present.Pattern (n : ℕ) : Type
+number of parameters: 1
+fields:
+  UltrametricPotentials.Moments.Present.Pattern.faces : Collapse.Faces
+  UltrametricPotentials.Moments.Present.Pattern.size : 2 ≤ n
+  UltrametricPotentials.Moments.Present.Pattern.split : Present.Splits 0 n self.faces
+constructor:
+  UltrametricPotentials.Moments.Present.Pattern.mk {n : ℕ} (faces : Collapse.Faces) (size : 2 ≤ n)
+    (split : Present.Splits 0 n faces) : Present.Pattern n
+def UltrametricPotentials.Moments.Present.StrictFaces : Collapse.Faces → Vary.Config → Prop :=
+fun K p => ∀ (i j k : ℕ), i < j → j < k → {i, j, k} ∈ K → 0 < area (p i) (p j) (p k)
+structure UltrametricPotentials.Moments.Indexed.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} (D : X → Plane)
+  (C : Finset X) (F : Finset (Set X)) (v : ℕ → X) (T : Triangulation (D ∘ v) n) : Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Moments.Indexed.disk : Intrinsic.Polygon D C F
+  UltrametricPotentials.Moments.Indexed.marks : ∀ (x : X), x ∈ C ↔ ∃ a ≤ n, v a = x
+  UltrametricPotentials.Moments.Indexed.distinct : ∀ i ≤ n, ∀ j ≤ n, v i = v j → i = j
+  UltrametricPotentials.Moments.Indexed.bound : ∀ {l r : ℕ}, T.edge l r → r ≤ n
+  UltrametricPotentials.Moments.Indexed.edge : ∀ {l r : ℕ}, T.edge l r → l < r → ∃ W ∈ F, v l ∈ W ∧ v r ∈ W
+  UltrametricPotentials.Moments.Indexed.order : ∀ {l r : ℕ},
+      T.edge l r → ∀ W ∈ F, InsideArc l r v W → ∀ b ≤ n, v b ∈ W → l ≤ b ∧ b ≤ r
+  UltrametricPotentials.Moments.Indexed.extreme : ∀ W ∈ F,
+      ∀ a ∈ C, ∀ b ∈ C, ∀ c ∈ C, a ∈ W → b ∈ W → c ∈ W → a ≠ b → c ≠ a → c ≠ b → area (D a) (D b) (D c) ≠ 0
+  UltrametricPotentials.Moments.Indexed.common : ∀ U ∈ F,
+      ∀ W ∈ F, U ≠ W → ∀ z ∈ U ∩ W, ∃ a ∈ C, ∃ b ∈ C, a ∈ U ∩ W ∧ b ∈ U ∩ W ∧ dist a b = dist a z + dist z b
+constructor:
+  UltrametricPotentials.Moments.Indexed.mk.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane} {C : Finset X}
+    {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} (disk : Intrinsic.Polygon D C F)
+    (marks : ∀ (x : X), x ∈ C ↔ ∃ a ≤ n, v a = x) (distinct : ∀ i ≤ n, ∀ j ≤ n, v i = v j → i = j)
+    (bound : ∀ {l r : ℕ}, T.edge l r → r ≤ n) (edge : ∀ {l r : ℕ}, T.edge l r → l < r → ∃ W ∈ F, v l ∈ W ∧ v r ∈ W)
+    (order : ∀ {l r : ℕ}, T.edge l r → ∀ W ∈ F, InsideArc l r v W → ∀ b ≤ n, v b ∈ W → l ≤ b ∧ b ≤ r)
+    (extreme :
+      ∀ W ∈ F, ∀ a ∈ C, ∀ b ∈ C, ∀ c ∈ C, a ∈ W → b ∈ W → c ∈ W → a ≠ b → c ≠ a → c ≠ b → area (D a) (D b) (D c) ≠ 0)
+    (common :
+      ∀ U ∈ F, ∀ W ∈ F, U ≠ W → ∀ z ∈ U ∩ W, ∃ a ∈ C, ∃ b ∈ C, a ∈ U ∩ W ∧ b ∈ U ∩ W ∧ dist a b = dist a z + dist z b) :
+    Indexed D C F v T
+structure UltrametricPotentials.Moments.Present.Matches.{u_1} {n : ℕ} {X : Type u_1} (D : X → Plane) (v : ℕ → X)
+  (F : Finset (Set X)) (T : Present.Pattern n) : Prop
+number of parameters: 6
+fields:
+  UltrametricPotentials.Moments.Present.Matches.onFace : ∀ W ∈ F,
+      ∃ i j k, i < j ∧ j < k ∧ {i, j, k} ∈ T.faces ∧ Vary.Triangle D v n W i j k
+  UltrametricPotentials.Moments.Present.Matches.every : ∀ A ∈ T.faces, ∃ W ∈ F, ∀ i ≤ n, v i ∈ W ↔ i ∈ A
+constructor:
+  UltrametricPotentials.Moments.Present.Matches.mk.{u_1} {n : ℕ} {X : Type u_1} {D : X → Plane} {v : ℕ → X}
+    {F : Finset (Set X)} {T : Present.Pattern n}
+    (onFace : ∀ W ∈ F, ∃ i j k, i < j ∧ j < k ∧ {i, j, k} ∈ T.faces ∧ Vary.Triangle D v n W i j k)
+    (every : ∀ A ∈ T.faces, ∃ W ∈ F, ∀ i ≤ n, v i ∈ W ↔ i ∈ A) : Present.Matches D v F T
+structure UltrametricPotentials.Intrinsic.Polygon.{u_1} {X : Type u_1} [MetricSpace X] (v : X → Plane) (C : Finset X)
+  (F : Finset (Set X)) : Prop
+number of parameters: 5
+fields:
+  UltrametricPotentials.Intrinsic.Polygon.closed : ∀ U ∈ F, IsClosed U
+  UltrametricPotentials.Intrinsic.Polygon.cell : ∀ U ∈ F, Intrinsic.Cell v U
+  UltrametricPotentials.Intrinsic.Polygon.sides : ∀ U ∈ F,
+      ∀ V ∈ F, U ≠ V → ∀ z ∈ U ∩ V, z ∉ C → Intrinsic.Opposite v U V z
+  UltrametricPotentials.Intrinsic.Polygon.tree : Intrinsic.FaceTree v F Set.univ
+  UltrametricPotentials.Intrinsic.Polygon.intrinsic : Intrinsic.LengthMetric F
+constructor:
+  UltrametricPotentials.Intrinsic.Polygon.mk.{u_1} {X : Type u_1} [MetricSpace X] {v : X → Plane} {C : Finset X}
+    {F : Finset (Set X)} (closed : ∀ U ∈ F, IsClosed U) (cell : ∀ U ∈ F, Intrinsic.Cell v U)
+    (sides : ∀ U ∈ F, ∀ V ∈ F, U ≠ V → ∀ z ∈ U ∩ V, z ∉ C → Intrinsic.Opposite v U V z)
+    (tree : Intrinsic.FaceTree v F Set.univ) (intrinsic : Intrinsic.LengthMetric F) : Intrinsic.Polygon v C F
+def UltrametricPotentials.Intrinsic.Opposite.{u_1} : {X : Type u_1} → (X → Plane) → Set X → Set X → X → Prop :=
+fun {X} v U V z =>
+  ∃ n,
+    0 < Intrinsic.sq n ∧
+      (∀ a ∈ U, Intrinsic.dot n (Intrinsic.rel (v z) (v a)) ≤ 0) ∧
+        (∀ b ∈ V, 0 ≤ Intrinsic.dot n (Intrinsic.rel (v z) (v b))) ∧
+          ∃ r,
+            0 < r ∧
+              ∀ (q : Plane), Intrinsic.dot n (Intrinsic.rel (v z) q) = 0 → distSq (v z) q < r ^ 2 → ∃ w ∈ U ∩ V, v w = q
+structure UltrametricPotentials.Moments.Realize.Model (n : ℕ) : Type
+number of parameters: 1
+fields:
+  UltrametricPotentials.Moments.Realize.Model.pattern : Present.Pattern n
+  UltrametricPotentials.Moments.Realize.Model.p : Vary.Config
+  UltrametricPotentials.Moments.Realize.Model.pos : Present.StrictFaces self.pattern.faces self.p
+constructor:
+  UltrametricPotentials.Moments.Realize.Model.mk {n : ℕ} (pattern : Present.Pattern n) (p : Vary.Config)
+    (pos : Present.StrictFaces pattern.faces p) : Realize.Model n
+UltrametricPotentials.Moments.Realize.positive_realization {n : ℕ} (T : Present.Pattern n) (p : Vary.Config)
+  (pos : Present.StrictFaces T.faces p) :
+  ∃ D C F v R,
+    Indexed D C F v R ∧
+      Present.Matches D v F T ∧
+        (∀ i ≤ n, D (v i) = p i) ∧
+          Perturb.SameTable n (Perturb.corners v) (Collapse.cornerDist T.faces n p) ∧
+            IsCompact Set.univ ∧ Nonempty (Intrinsic.CAT (⋯.Space p))
+UltrametricPotentials.Moments.Realize.material_bijection {n : ℕ} {p : Vary.Config} {T : Present.Pattern n}
+  (pos : Present.StrictFaces T.faces p) : Function.Bijective (⋯.project p)
+UltrametricPotentials.Moments.Realize.Model.materialHomeomorph {n : ℕ} (M : Realize.Model n) :
+  Collapse.Point M.pattern.faces ≃ₜ M.Space
+UltrametricPotentials.Moments.Realize.Model.homeomorph_project {n : ℕ} (M : Realize.Model n)
+  (x : Collapse.Point M.pattern.faces) : M.materialHomeomorph x = ⋯.project M.p x
+UltrametricPotentials.Moments.Realize.Model.face_count {n : ℕ} (M : Realize.Model n) :
+  M.faces.card = Finset.card M.pattern.faces
+UltrametricPotentials.Moments.Realize.Model.triangle_exact {n i j k : ℕ} (M : Realize.Model n) (ij : i < j) (jk : j < k)
+  (m : {i, j, k} ∈ M.pattern.faces) : M.dev '' M.tile {i, j, k} = Reduce.tri (M.p i) (M.p j) (M.p k)
+UltrametricPotentials.Moments.Realize.Model.indexed {n : ℕ} (M : Realize.Model n) :
+  Indexed M.dev M.marks M.faces M.mark M.triangulation
+UltrametricPotentials.Moments.Realize.Model.matching {n : ℕ} (M : Realize.Model n) :
+  Present.Matches M.dev M.mark M.faces M.pattern
+UltrametricPotentials.Moments.Realize.Model.metric_table {n : ℕ} (M : Realize.Model n) :
+  Perturb.SameTable n (Perturb.corners M.mark) (Collapse.cornerDist M.pattern.faces n M.p)
+UltrametricPotentials.Moments.Realize.Model.affine_table {n : ℕ} (M : Realize.Model n) {q : Vary.Config}
+  {E : M.Space → Plane} (placed : Vary.Placement M.dev M.mark n M.faces q E) :
+  Perturb.SameTable n (Vary.distances M.faces M.mark E) (Collapse.cornerDist M.pattern.faces n q)
+UltrametricPotentials.Moments.Realize.Model.charts {n : ℕ} (M : Realize.Model n) : Intrinsic.FlatCharts M.dev M.marks
+UltrametricPotentials.Moments.Realize.Model.cat {n : ℕ} (M : Realize.Model n) : Intrinsic.CAT M.Space
+UltrametricPotentials.Moments.Realize.Model.extension.{u_1} {n : ℕ} (M : Realize.Model n) {Y : Type u_1} [MetricSpace Y]
+  [CompactSpace Y] [Nonempty Y] (G : Intrinsic.CAT Y) {P : Finset M.Space} (sub : M.marks ⊆ P) (g : { x // x ∈ P } → Y)
+  (lip : ∀ (i j : { x // x ∈ P }), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ P }), f ↑i = g i) ∧ ∀ (a b : M.Space), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Moments.Realize.coordinate_short {n : ℕ} {p : Vary.Config} {T : Present.Pattern n}
+  (pos : Present.StrictFaces T.faces p) (l : ℕ) : ∃ C, 0 ≤ C ∧ Reduce.Local p n C T.faces fun x => x l
+UltrametricPotentials.Moments.Realize.positive_separation {n : ℕ} {p : Vary.Config} {T : Present.Pattern n}
+  (pos : Present.StrictFaces T.faces p) (x y : Collapse.Point T.faces) (z : Collapse.diskDist T.faces n p x y = 0) :
+  x = y
+UltrametricPotentials.Moments.Realize.Model.tile_inter {n : ℕ} (M : Realize.Model n) (A B : Finset ℕ) :
+  M.tile A ∩ M.tile B = M.tile (A ∩ B)
+UltrametricPotentials.Moments.Realize.Model.tile_dist {n : ℕ} {A : Finset ℕ} (M : Realize.Model n) {u v : M.Space}
+  (ha : A ∈ M.pattern.faces) (hu : u ∈ M.tile A) (hv : v ∈ M.tile A) : dist u v = Perturb.length (M.dev u) (M.dev v)
+UltrametricPotentials.Moments.Realize.Model.compact_tile {n : ℕ} {A I : Finset ℕ} (M : Realize.Model n)
+  (ha : A ∈ M.pattern.faces) (sub : I ⊆ A) : IsCompact (M.tile I)
+UltrametricPotentials.Moments.Realize.Model.compact {n : ℕ} (M : Realize.Model n) : IsCompact Set.univ
+UltrametricPotentials.Moments.Realize.third_sides {i j l r a b : ℕ} {K : Collapse.Faces} (s : Present.Splits l r K)
+  (ha : {i, j, a} ∈ K) (hb : {i, j, b} ∈ K) (ij : i < j) (ai : a ≠ i) (aj : a ≠ j) (bi : b ≠ i) (bj : b ≠ j)
+  (ne : a ≠ b) : i < a ∧ a < j ↔ ¬(i < b ∧ b < j)
+UltrametricPotentials.Moments.Realize.Model.cut_cover {n l r : ℕ} (M : Realize.Model n) {U : Set M.Space}
+  (link : Realize.Link M.pattern.faces l r) (h : U ∈ M.faces) : U ⊆ M.tile (M.outside l r) ∨ U ⊆ M.tile (Finset.Icc l r)
+UltrametricPotentials.Moments.Realize.Model.cut_inter {n l r : ℕ} (M : Realize.Model n) (lr : l < r) (rn : r ≤ n) :
+  M.tile (M.outside l r) ∩ M.tile (Finset.Icc l r) = M.tile {l, r}
+UltrametricPotentials.Moments.Realize.Model.face_tree {n : ℕ} (M : Realize.Model n) :
+  Intrinsic.FaceTree M.dev M.faces Set.univ
+UltrametricPotentials.Moments.Realize.Model.dist_raw {n : ℕ} (M : Realize.Model n) (x y : M.Space) :
+  dist x y = Vary.travel (Collapse.cells M.pattern.faces) (Perturb.position M.p n) (M.raw x) (M.raw y)
+UltrametricPotentials.Moments.Realize.Model.intrinsic {n : ℕ} (M : Realize.Model n) : Intrinsic.LengthMetric M.faces
+UltrametricPotentials.Moments.Realize.Model.shared_indices {n : ℕ} (M : Realize.Model n) {z : M.Space}
+  {U V : Set M.Space} (m : U ∈ M.faces) (g : V ∈ M.faces) (ne : U ≠ V) (hz : z ∈ U ∩ V) (out : z ∉ M.marks) :
+  ∃ i j a b,
+    i < j ∧
+      j ≤ n ∧
+        a ≠ i ∧
+          a ≠ j ∧
+            b ≠ i ∧
+              b ≠ j ∧
+                a ≠ b ∧
+                  {i, j, a} ∈ M.pattern.faces ∧
+                    {i, j, b} ∈ M.pattern.faces ∧ U = M.tile {i, j, a} ∧ V = M.tile {i, j, b} ∧ U ∩ V = M.tile {i, j}
+UltrametricPotentials.Moments.Realize.Model.edge_image_exact {n i j : ℕ} (M : Realize.Model n)
+  (h : Realize.Link M.pattern.faces i j) : M.dev '' M.tile {i, j} = Reduce.seg (M.p i) (M.p j)
+UltrametricPotentials.Moments.Realize.Model.common {n : ℕ} (M : Realize.Model n) {z : M.Space} {U V : Set M.Space}
+  (m : U ∈ M.faces) (g : V ∈ M.faces) (ne : U ≠ V) (hz : z ∈ U ∩ V) :
+  ∃ a ∈ M.marks, ∃ b ∈ M.marks, a ∈ U ∩ V ∧ b ∈ U ∩ V ∧ dist a b = dist a z + dist z b
+UltrametricPotentials.Moments.Realize.Model.sides {n : ℕ} (M : Realize.Model n) {z : M.Space} {U V : Set M.Space}
+  (m : U ∈ M.faces) (g : V ∈ M.faces) (ne : U ≠ V) (hz : z ∈ U ∩ V) (out : z ∉ M.marks) : Intrinsic.Opposite M.dev U V z
+UltrametricPotentials.Moments.Realize.Model.polygon {n : ℕ} (M : Realize.Model n) :
+  Intrinsic.Polygon M.dev M.marks M.faces
+def UltrametricPotentials.Moments.Present.Winner : {n : ℕ} →
+  Moments.Table → Moments.Table → Moments.Table → Present.Presentation n → Prop :=
+fun {n} b cap w z => z ∈ Present.family n b cap ∧ Present.Global n b cap w (Present.table z)
+def UltrametricPotentials.Moments.Present.Global : ℕ →
+  Moments.Table → Moments.Table → Moments.Table → Moments.Table → Prop :=
+fun n b cap w d =>
+  ∀ (U : Present.Pattern n) (q : Vary.Config),
+    Present.Admissible U b cap q → Present.Preferred n w d (Collapse.cornerDist U.faces n q)
+def UltrametricPotentials.Moments.Perturb.Active : ℕ → Moments.Table → Moments.Table → Prop :=
+fun n b d => ∃ i j, i < j ∧ j ≤ n ∧ ¬Perturb.IsSide n i j ∧ d i j = b i j
+def UltrametricPotentials.Moments.Realize.VisibleOn : {n : ℕ} → Present.Presentation n → ℕ → ℕ → Prop :=
+fun {n} z i j =>
+  Perturb.length (z.2 i) (z.2 j) = Present.table z i j ∧
+    ∀ (x : ⋯.Space z.2),
+      Intrinsic.Between (Realize.vertex z i) x (Realize.vertex z j) →
+        ¬Boundary (Realize.marked z) (Realize.vertex z) n x
+UltrametricPotentials.Moments.Realize.positive_comparisons {n : ℕ} {z : Present.Presentation n}
+  {b cap w : Moments.Table} (h : Present.Winner b cap w z) (pos : Present.StrictFaces z.1.faces z.2) :
+  let M := { pattern := z.1, p := z.2, pos := pos };
+  Perturb.Within n b cap (Perturb.corners M.mark) ∧
+    Vary.LocalMinimum M.dev M.faces M.mark n b cap w ∧
+      Perturb.Selected n b cap w (Perturb.corners M.mark) (M.dev (M.mark 0))
+UltrametricPotentials.Moments.Realize.positive_active {n : ℕ} {z : Present.Presentation n} {b cap w : Moments.Table}
+  (h : Present.Winner b cap w z) (positive : Present.StrictFaces z.1.faces z.2) (size : 3 ≤ n)
+  (pos : PositiveWeights n w) : Perturb.Active n b (Present.table z)
+UltrametricPotentials.Moments.Realize.positive_visible {n : ℕ} {z : Present.Presentation n} {b cap w : Moments.Table}
+  (h : Present.Winner b cap w z) (positive : Present.StrictFaces z.1.faces z.2) (size : 3 ≤ n)
+  (pos : PositiveWeights n w) (ultra : Vary.UltraBounds n b) :
+  ∃ i j, i + 1 < j ∧ j ≤ n ∧ (0 < i ∨ j < n) ∧ Present.table z i j = b i j ∧ Realize.VisibleOn z i j
+UltrametricPotentials.Moments.Realize.selected_alternative {n : ℕ} {b cap w : Moments.Table}
+  (nonempty : (Present.family n b cap).Nonempty) (size : 3 ≤ n) (pos : PositiveWeights n w)
+  (ultra : Vary.UltraBounds n b) :
+  ∃ z,
+    Present.Winner b cap w z ∧
+      ((∃ i j k, i < j ∧ j < k ∧ {i, j, k} ∈ z.1.faces ∧ area (z.2 i) (z.2 j) (z.2 k) = 0) ∨
+        ∃ i j, i + 1 < j ∧ j ≤ n ∧ (0 < i ∨ j < n) ∧ Present.table z i j = b i j ∧ Realize.VisibleOn z i j)
+def UltrametricPotentials.Moments.Realize.Overlap.points : Vary.Config :=
+fun i =>
+  if i = 1 ∨ i = 5 then (1, 0)
+  else if i = 2 ∨ i = 6 then (0, 1) else if i = 3 then (-1, 0) else if i = 4 then (0, -1) else (0, 0)
+UltrametricPotentials.Moments.Realize.Overlap.positive : Perturb.PositiveFan Realize.Overlap.points 6
+UltrametricPotentials.Moments.Realize.Overlap.same_image :
+  Realize.Overlap.disk.tile (Collapse.fanFace 1) ∈ Realize.Overlap.disk.faces ∧
+    Realize.Overlap.disk.tile (Collapse.fanFace 5) ∈ Realize.Overlap.disk.faces ∧
+      Realize.Overlap.disk.tile (Collapse.fanFace 1) ≠ Realize.Overlap.disk.tile (Collapse.fanFace 5) ∧
+        Realize.Overlap.disk.dev '' Realize.Overlap.disk.tile (Collapse.fanFace 1) =
+          Realize.Overlap.disk.dev '' Realize.Overlap.disk.tile (Collapse.fanFace 5)
+UltrametricPotentials.Moments.Realize.Overlap.coincident_marks :
+  Realize.Overlap.disk.dev (Realize.Overlap.disk.mark 1) = Realize.Overlap.disk.dev (Realize.Overlap.disk.mark 5) ∧
+    0 < dist (Realize.Overlap.disk.mark 1) (Realize.Overlap.disk.mark 5)
+UltrametricPotentials.Moments.Realize.Overlap.overlapping_interiors :
+  Realize.Overlap.disk.dev (Realize.Overlap.disk.put (Realize.Overlap.interior 1)) =
+      Realize.Overlap.disk.dev (Realize.Overlap.disk.put (Realize.Overlap.interior 5)) ∧
+    0 <
+      dist (Realize.Overlap.disk.put (Realize.Overlap.interior 1))
+        (Realize.Overlap.disk.put (Realize.Overlap.interior 5))
+'UltrametricPotentials.Moments.Realize.constant_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.fst_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.snd_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Slope.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Slope.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Slope.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.chart_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.chart_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.coordinate_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.positive_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.projection_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.raw_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.put_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.raw_put' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.raw_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.raw_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.dev_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.mem_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.mark_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.mark_tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.mem_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.tile_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.tile_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.tile_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.region_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.region_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.dist_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.tile_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.put_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.put_tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.dev_put' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.simplex_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.coordinate_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.simplex_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.continuous_put' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.compact_tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.tile_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.no_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.confines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.base_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.link_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.face_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.third_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.third_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.outside_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.cut_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.cut_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.join_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.region_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.attach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.region_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.region_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.face_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.broken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.dist_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.face_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.link_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.single_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.pair_subset' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Realize.order_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.area_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.extreme' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.supported_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.shared_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.normal_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.open_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.inner_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.edge_image_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.edge_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.face_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.reverse_opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.oriented_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.charts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.metric_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.affine_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.positive_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.material_bijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.positive_comparisons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.positive_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.positive_visible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.selected_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.coordinate_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.raw_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.homeomorph_project' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.project_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.face_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.face_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Model.triangle_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.interior_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.developed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.overlapping_interiors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.coincident_marks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.fan_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.Overlap.same_image' depends on axioms: [propext, Classical.choice, Quot.sound]

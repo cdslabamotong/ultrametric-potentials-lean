@@ -1,0 +1,425 @@
+UltrametricPotentials.Moments.Realize.QuotientDisk.compact {n : ℕ} (T : Present.Pattern n) (p : Vary.Config) :
+  IsCompact Set.univ
+UltrametricPotentials.Moments.Realize.QuotientDisk.crossing {n l r : ℕ} {T : Present.Pattern n} {p : Vary.Config}
+  {x y : Perturb.Node} (link : Realize.Link T.faces l r) (dx : x ∈ Collapse.domain T.faces)
+  (dy : y ∈ Collapse.domain T.faces) (hx : x ∈ Collapse.simplex (Realize.QuotientDisk.exterior n l r))
+  (hy : y ∈ Collapse.simplex (Finset.Icc l r)) :
+  ∃ z ∈ Realize.QuotientDisk.tile T p {l, r},
+    dist (Reduce.projection ⋯ p x) (Reduce.projection ⋯ p y) =
+      dist (Reduce.projection ⋯ p x) z + dist z (Reduce.projection ⋯ p y)
+UltrametricPotentials.Moments.Realize.QuotientDisk.seam {n l r : ℕ} {T : Present.Pattern n} {p : Vary.Config}
+  (link : Realize.Link T.faces l r) {U V : Set Perturb.Node} (du : U ⊆ Collapse.domain T.faces)
+  (dv : V ⊆ Collapse.domain T.faces) (hu : U ⊆ Collapse.simplex (Realize.QuotientDisk.exterior n l r))
+  (hv : V ⊆ Collapse.simplex (Finset.Icc l r)) (su : Collapse.simplex {l, r} ⊆ U) (sv : Collapse.simplex {l, r} ⊆ V) :
+  Intrinsic.Seam (Reduce.projection ⋯ p '' U) (Reduce.projection ⋯ p '' V)
+UltrametricPotentials.Moments.Realize.QuotientDisk.comparison {n : ℕ} (T : Present.Pattern n) (p : Vary.Config) :
+  Intrinsic.Piece Set.univ
+def UltrametricPotentials.Moments.Realize.QuotientDisk.cat : {n : ℕ} →
+  (T : Present.Pattern n) → (p : Vary.Config) → Intrinsic.CAT (⋯.Space p) :=
+fun {n} T p => ⋯.toCAT
+structure UltrametricPotentials.Intrinsic.CAT.{u_1} (X : Type u_1) [MetricSpace X] : Type u_1
+number of parameters: 2
+fields:
+  UltrametricPotentials.Intrinsic.CAT.seg : X → X → ℝ → X
+  UltrametricPotentials.Intrinsic.CAT.start : ∀ (a b : X), self.seg a b 0 = a
+  UltrametricPotentials.Intrinsic.CAT.stop : ∀ (a b : X), self.seg a b 1 = b
+  UltrametricPotentials.Intrinsic.CAT.speed : ∀ (a b : X) (s t : ℝ),
+      s ∈ Set.Icc 0 1 → t ∈ Set.Icc 0 1 → dist (self.seg a b s) (self.seg a b t) = |s - t| * dist a b
+  UltrametricPotentials.Intrinsic.CAT.cn : ∀ (a b z : X),
+      ∀ t ∈ Set.Icc 0 1,
+        dist z (self.seg a b t) ^ 2 ≤ (1 - t) * dist z a ^ 2 + t * dist z b ^ 2 - t * (1 - t) * dist a b ^ 2
+constructor:
+  UltrametricPotentials.Intrinsic.CAT.mk.{u_1} {X : Type u_1} [MetricSpace X] (seg : X → X → ℝ → X)
+    (start : ∀ (a b : X), seg a b 0 = a) (stop : ∀ (a b : X), seg a b 1 = b)
+    (speed :
+      ∀ (a b : X) (s t : ℝ), s ∈ Set.Icc 0 1 → t ∈ Set.Icc 0 1 → dist (seg a b s) (seg a b t) = |s - t| * dist a b)
+    (cn :
+      ∀ (a b z : X),
+        ∀ t ∈ Set.Icc 0 1,
+          dist z (seg a b t) ^ 2 ≤ (1 - t) * dist z a ^ 2 + t * dist z b ^ 2 - t * (1 - t) * dist a b ^ 2) :
+    Intrinsic.CAT X
+structure UltrametricPotentials.Intrinsic.WeightedProduct.{u_1, u_3} {ι : Type u_1} (F : ι → Type u_3) (w : ι → ℝ)
+  (_hw : ∀ (i : ι), 0 < w i) : Type (max u_1 u_3)
+number of parameters: 4
+fields:
+  UltrametricPotentials.Intrinsic.WeightedProduct.val : (i : ι) → F i
+constructor:
+  UltrametricPotentials.Intrinsic.WeightedProduct.mk.{u_1, u_3} {ι : Type u_1} {F : ι → Type u_3} {w : ι → ℝ}
+    {_hw : ∀ (i : ι), 0 < w i} (val : (i : ι) → F i) : Intrinsic.WeightedProduct F w _hw
+def UltrametricPotentials.Intrinsic.WeightedProduct.d.{u_1, u_2} : {ι : Type u_1} →
+  {F : ι → Type u_2} →
+    {w : ι → ℝ} →
+      {hw : ∀ (i : ι), 0 < w i} →
+        [inst : Fintype ι] →
+          [inst : (i : ι) → MetricSpace (F i)] →
+            Intrinsic.WeightedProduct F w hw → Intrinsic.WeightedProduct F w hw → ℝ :=
+fun {ι} {F} {w} {hw} [Fintype ι] [(i : ι) → MetricSpace (F i)] x y => √(∑ i, w i * dist (x.val i) (y.val i) ^ 2)
+UltrametricPotentials.Intrinsic.WeightedProduct.dist_sq.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2} {w : ι → ℝ}
+  {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)] (x y : Intrinsic.WeightedProduct F w hw) :
+  dist x y ^ 2 = ∑ i, w i * dist (x.val i) (y.val i) ^ 2
+UltrametricPotentials.Intrinsic.WeightedProduct.projection_bound.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2}
+  {w : ι → ℝ} {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)]
+  (x y : Intrinsic.WeightedProduct F w hw) (i : ι) : √(w i) * dist (x.val i) (y.val i) ≤ dist x y
+UltrametricPotentials.Intrinsic.WeightedProduct.mean_bound.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2} {w : ι → ℝ}
+  {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)] (x y : Intrinsic.WeightedProduct F w hw)
+  (one : ∑ i, w i = 1) : ∑ i, w i * dist (x.val i) (y.val i) ≤ dist x y
+UltrametricPotentials.Intrinsic.WeightedProduct.compact.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2} {w : ι → ℝ}
+  {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)] [∀ (i : ι), CompactSpace (F i)] :
+  CompactSpace (Intrinsic.WeightedProduct F w hw)
+UltrametricPotentials.Intrinsic.WeightedProduct.speed.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2} {w : ι → ℝ}
+  {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)] (G : (i : ι) → Intrinsic.CAT (F i))
+  (x y : Intrinsic.WeightedProduct F w hw) (s t : ℝ) (hs : s ∈ Set.Icc 0 1) (ht : t ∈ Set.Icc 0 1) :
+  dist (Intrinsic.WeightedProduct.segment G x y s) (Intrinsic.WeightedProduct.segment G x y t) = |s - t| * dist x y
+UltrametricPotentials.Intrinsic.WeightedProduct.comparison.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2} {w : ι → ℝ}
+  {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)] (G : (i : ι) → Intrinsic.CAT (F i))
+  (x y z : Intrinsic.WeightedProduct F w hw) (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+  dist z (Intrinsic.WeightedProduct.segment G x y t) ^ 2 ≤
+    (1 - t) * dist z x ^ 2 + t * dist z y ^ 2 - t * (1 - t) * dist x y ^ 2
+def UltrametricPotentials.Intrinsic.WeightedProduct.cat.{u_1, u_2} : {ι : Type u_1} →
+  {F : ι → Type u_2} →
+    {w : ι → ℝ} →
+      {hw : ∀ (i : ι), 0 < w i} →
+        [inst : Fintype ι] →
+          [inst_1 : (i : ι) → MetricSpace (F i)] →
+            ((i : ι) → Intrinsic.CAT (F i)) → Intrinsic.CAT (Intrinsic.WeightedProduct F w hw) :=
+fun {ι} {F} {w} {hw} [Fintype ι] [(i : ι) → MetricSpace (F i)] G =>
+  { seg := Intrinsic.WeightedProduct.segment G, start := ⋯, stop := ⋯, speed := ⋯, cn := ⋯ }
+UltrametricPotentials.Intrinsic.WeightedProduct.at_apply.{u_1, u_2} {ι : Type u_1} {F : ι → Type u_2} {w : ι → ℝ}
+  {hw : ∀ (i : ι), 0 < w i} [Fintype ι] [(i : ι) → MetricSpace (F i)] (G : (i : ι) → Intrinsic.CAT (F i))
+  {x y z : Intrinsic.WeightedProduct F w hw} {t : ℝ} (ht : t ∈ Set.Icc 0 1) (ha : dist x z = t * dist x y)
+  (hb : dist z y = (1 - t) * dist x y) (i : ι) : z.val i = (G i).seg (x.val i) (y.val i) t
+UltrametricPotentials.Moments.Flip.task_C_with_maps {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) : Nonempty (Flip.DiskAverage X D lab)
+@[reducible] def UltrametricPotentials.Moments.Flip.DiskAverage.Product : {n q : ℕ} →
+  {D : Flip.LabelMetric q} → {lab : Fin (n + 1) → Fin q} → {X : Realize.Model n} → Flip.DiskAverage X D lab → Type :=
+fun {n q} {D} {lab} {X} A => Intrinsic.WeightedProduct A.Factor A.weight ⋯
+UltrametricPotentials.Moments.Flip.DiskAverage.product_geometry {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab) :
+  CompactSpace A.Product ∧
+    Nonempty A.Product ∧
+      (∀ (x y : A.Product), dist x y ^ 2 = ∑ k, A.weight k * dist (x.val k) (y.val k) ^ 2) ∧
+        (∃ G,
+            ∀ (x y : A.Product) (t : ℝ) (k : Fin A.count),
+              (G.seg x y t).val k = (A.factorCAT k).seg (x.val k) (y.val k) t) ∧
+          (∀ i ≤ n, ∀ j ≤ n, dist (A.cornerTuple i) (A.cornerTuple j) ≤ dist (X.mark i) (X.mark j)) ∧
+            ∀ (i j : ℕ),
+              (i, j) ∈ Flip.inputSides X D lab → dist (A.cornerTuple i) (A.cornerTuple j) = dist (X.mark i) (X.mark j)
+UltrametricPotentials.Moments.Flip.DiskAverage.extend {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n} (A : Flip.DiskAverage X D lab) :
+  ∃ G, (∀ i ≤ n, G (X.mark i) = A.cornerTuple i) ∧ ∀ (x y : X.Space), dist (G x) (G y) ≤ dist x y
+structure UltrametricPotentials.Moments.Flip.DiskAverage.Extension {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab) (G : X.Space → A.Product) : Prop
+number of parameters: 7
+fields:
+  UltrametricPotentials.Moments.Flip.DiskAverage.Extension.mark : ∀ i ≤ n, G (X.mark i) = A.cornerTuple i
+  UltrametricPotentials.Moments.Flip.DiskAverage.Extension.short : ∀ (x y : X.Space), dist (G x) (G y) ≤ dist x y
+  UltrametricPotentials.Moments.Flip.DiskAverage.Extension.side : ∀ (i j : ℕ),
+      (i, j) ∈ Flip.inputSides X D lab →
+        ∀ t ∈ Set.Icc 0 1,
+          ∀ (k : Fin A.count),
+            (G (X.put (Reduce.edgePoint i j t))).val k = Reduce.projection ⋯ (A.disk k).2 (Reduce.edgePoint i j t)
+constructor:
+  UltrametricPotentials.Moments.Flip.DiskAverage.Extension.mk {n q : ℕ} {D : Flip.LabelMetric q}
+    {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} {A : Flip.DiskAverage X D lab} {G : X.Space → A.Product}
+    (mark : ∀ i ≤ n, G (X.mark i) = A.cornerTuple i) (short : ∀ (x y : X.Space), dist (G x) (G y) ≤ dist x y)
+    (side :
+      ∀ (i j : ℕ),
+        (i, j) ∈ Flip.inputSides X D lab →
+          ∀ t ∈ Set.Icc 0 1,
+            ∀ (k : Fin A.count),
+              (G (X.put (Reduce.edgePoint i j t))).val k = Reduce.projection ⋯ (A.disk k).2 (Reduce.edgePoint i j t)) :
+    A.Extension G
+UltrametricPotentials.Moments.Flip.DiskAverage.preserve_side {n q i j : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} {t : ℝ} (A : Flip.DiskAverage X D lab) {G : X.Space → A.Product}
+  (mark : ∀ i ≤ n, G (X.mark i) = A.cornerTuple i) (lip : ∀ (x y : X.Space), dist (G x) (G y) ≤ dist x y)
+  (s : (i, j) ∈ Flip.inputSides X D lab) (ht : t ∈ Set.Icc 0 1) (k : Fin A.count) :
+  (G (X.put (Reduce.edgePoint i j t))).val k = Reduce.projection ⋯ (A.disk k).2 (Reduce.edgePoint i j t)
+theorem UltrametricPotentials.Moments.Flip.task_D : ∀ {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n},
+  (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y) →
+    Flip.SmallerCoordinates n D →
+      ∃ A,
+        CompactSpace A.Product ∧
+          Nonempty A.Product ∧
+            (∃ C,
+                ∀ (x y : A.Product) (t : ℝ) (k : Fin A.count),
+                  (C.seg x y t).val k = (A.factorCAT k).seg (x.val k) (y.val k) t) ∧
+              (∀ (x y : A.Product), dist x y ^ 2 = ∑ k, A.weight k * dist (x.val k) (y.val k) ^ 2) ∧
+                ∃ G, A.Extension G :=
+fun {n q} {D} {lab} {X} lower ih =>
+  Nonempty.casesOn (Flip.task_C_with_maps lower ih) fun A =>
+    Exists.intro A
+      ⟨Flip.DiskAverage.productCompact A,
+        ⟨Flip.DiskAverage.inhabitedProduct A,
+          ⟨Exists.intro A.productCAT (Flip.DiskAverage.product_segment A),
+            ⟨Flip.DiskAverage.product_sq A, Flip.DiskAverage.extension_exists A⟩⟩⟩⟩
+def UltrametricPotentials.Moments.Flip.DiskAverage.blendMap : {n q : ℕ} →
+  {D : Flip.LabelMetric q} →
+    {lab : Fin (n + 1) → Fin q} → {X : Realize.Model n} → (A : Flip.DiskAverage X D lab) → A.Product → Weights q :=
+fun {n q} {D} {lab} {X} A x j => ∑ k, A.weight k * A.coordinates k (x.val k) j
+UltrametricPotentials.Moments.Flip.DiskAverage.blend_bound {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab) (x y : A.Product) :
+  cutNorm D.table (A.blendMap x - A.blendMap y) ≤ Flip.diskK * dist x y
+UltrametricPotentials.Moments.Flip.DiskAverage.pullback {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n} (A : Flip.DiskAverage X D lab) {G : X.Space → A.Product} (e : A.Extension G) :
+  Flip.CoordinateMap X D lab (A.blendMap ∘ G)
+UltrametricPotentials.Moments.Flip.product_step {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) : ∃ A G, A.Extension G ∧ Flip.CoordinateMap X D lab (A.blendMap ∘ G)
+def UltrametricPotentials.Moments.Flip.SmallerCoordinates : {q : ℕ} → ℕ → Flip.LabelMetric q → Prop :=
+fun {q} n D =>
+  ∀ m < n,
+    ∀ (M : Realize.Model m) (lab : Fin (m + 1) → Fin q),
+      (∀ (x y : Fin (m + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist M.pattern.faces m M.p ↑x ↑y) →
+        ∃ φ, Flip.CoordinateMap M D lab φ
+theorem UltrametricPotentials.Moments.Flip.positive_disk_coordinates : ∀ {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n},
+  (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y) →
+    ∃ φ, Flip.CoordinateMap X D lab φ :=
+fun {n q} {D} {lab} {X} lower =>
+  Nat.strong_induction_on n
+    (fun n ih {lab} {X} lower =>
+      let_fun smaller := fun m lt M labels ok => ih m lt ok;
+      Exists.casesOn (Flip.product_step lower smaller) fun A h =>
+        Exists.casesOn h fun G h => And.casesOn h fun left h => Exists.intro (A.blendMap ∘ G) h)
+    lower
+theorem UltrametricPotentials.Moments.Flip.disk_solution : ∀ {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config},
+  Present.Oriented T.faces p →
+    (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist T.faces n p ↑x ↑y) →
+      Reduce.Solution T p (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D) :=
+fun {n q} {D} {T} {lab} {p} ok lower =>
+  Reduce.section_5_1_disk (Flip.MassVector.affine D) ok (LT.lt.le Flip.diskK_pos) lower
+    (fun x x_1 => D.ultra.symm (lab x) (lab x_1)) (fun a b c => D.ultra.tri (lab a) (lab c) (lab b))
+    (Flip.cost_span D lab) fun m a U ι good h =>
+    let M := { pattern := U, p := Reduce.place p ∘ ι, pos := good };
+    let labels := fun a => lab (ι ↑a);
+    Exists.casesOn
+      (Flip.positive_disk_coordinates fun a b => h (↑a) (Nat.le_of_lt_succ a.isLt) (↑b) (Nat.le_of_lt_succ b.isLt))
+      fun w e => Flip.solution_iff.mpr (Exists.intro e.lift (Flip.CoordinateMap.realizes e))
+def UltrametricPotentials.Moments.Flip.tightRim : {n q : ℕ} →
+  Present.Pattern n → Vary.Config → Flip.LabelMetric q → (Fin (n + 1) → Fin q) → Set (ℕ × ℕ) :=
+fun {n q} T p D lab =>
+  {r | Reduce.RimSide n r.1 r.2 ∧ Collapse.cornerDist T.faces n p r.1 r.2 = Flip.occurrenceCosts D lab r.1 r.2}
+structure UltrametricPotentials.Moments.Flip.QuotientWeights {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (J : Set (ℕ × ℕ)) (p : Vary.Config) (ψ : ⋯.Space p → Weights q) : Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Moments.Flip.QuotientWeights.nonneg : ∀ (x : ⋯.Space p) (k : Fin q), 0 ≤ ψ x k
+  UltrametricPotentials.Moments.Flip.QuotientWeights.total : ∀ (x : ⋯.Space p), ∑ k, ψ x k = 1
+  UltrametricPotentials.Moments.Flip.QuotientWeights.mark : ∀ i ≤ n,
+      ψ (Reduce.projection ⋯ p (Perturb.corner i)) = vertex (lab (Reduce.index n i))
+  UltrametricPotentials.Moments.Flip.QuotientWeights.trace : ∀ (i j : ℕ),
+      Reduce.RimSide n i j →
+        (i, j) ∈ J →
+          ∀ t ∈ Set.Icc 0 1,
+            ψ (Reduce.projection ⋯ p (Reduce.edgePoint i j t)) =
+              Flip.lineWeights (lab (Reduce.index n i)) (lab (Reduce.index n j)) t
+  UltrametricPotentials.Moments.Flip.QuotientWeights.cuts : ∀ (c : Cut q) (x y : ⋯.Space p),
+      |Flip.cutValue D c (ψ x) - Flip.cutValue D c (ψ y)| ≤ Flip.diskK * dist x y
+constructor:
+  UltrametricPotentials.Moments.Flip.QuotientWeights.mk {n q : ℕ} {T : Present.Pattern n} {D : Flip.LabelMetric q}
+    {lab : Fin (n + 1) → Fin q} {J : Set (ℕ × ℕ)} {p : Vary.Config} {ψ : ⋯.Space p → Weights q}
+    (nonneg : ∀ (x : ⋯.Space p) (k : Fin q), 0 ≤ ψ x k) (total : ∀ (x : ⋯.Space p), ∑ k, ψ x k = 1)
+    (mark : ∀ i ≤ n, ψ (Reduce.projection ⋯ p (Perturb.corner i)) = vertex (lab (Reduce.index n i)))
+    (trace :
+      ∀ (i j : ℕ),
+        Reduce.RimSide n i j →
+          (i, j) ∈ J →
+            ∀ t ∈ Set.Icc 0 1,
+              ψ (Reduce.projection ⋯ p (Reduce.edgePoint i j t)) =
+                Flip.lineWeights (lab (Reduce.index n i)) (lab (Reduce.index n j)) t)
+    (cuts :
+      ∀ (c : Cut q) (x y : ⋯.Space p), |Flip.cutValue D c (ψ x) - Flip.cutValue D c (ψ y)| ≤ Flip.diskK * dist x y) :
+    Flip.QuotientWeights T D lab J p ψ
+theorem UltrametricPotentials.Moments.Flip.disk_coordinates : ∀ {n q : ℕ} {D : Flip.LabelMetric q}
+  {T : Present.Pattern n} {lab : Fin (n + 1) → Fin q} {p : Vary.Config},
+  Present.Oriented T.faces p →
+    (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist T.faces n p ↑x ↑y) →
+      ∃ φ,
+        Flip.QuotientWeights T D lab (Flip.tightRim T p D lab) p φ ∧
+          Continuous φ ∧ ∀ (x y : ⋯.Space p), cutNorm D.table (φ x - φ y) ≤ 2 / √3 * dist x y :=
+fun {n q} {D} {T} {lab} {p} ok lower =>
+  Exists.casesOn (Flip.disk_solution ok lower) fun f h =>
+    And.casesOn h fun lip right =>
+      And.casesOn right fun mark side =>
+        let_fun h := { lip := lip, mark := mark, trace := fun i j s m => side i j s m.right };
+        Exists.intro (fun x => (f x).weights)
+          ⟨Flip.QuotientCoordinates.toWeights h,
+            ⟨Flip.QuotientWeights.continuous (Flip.QuotientCoordinates.toWeights h),
+              Flip.QuotientWeights.bound (Flip.QuotientCoordinates.toWeights h)⟩⟩
+UltrametricPotentials.Moments.Flip.ProductCheck.collapsed_product :
+  CompactSpace Flip.ProductCheck.Pair ∧ Nonempty (Intrinsic.CAT Flip.ProductCheck.Pair)
+UltrametricPotentials.Moments.Flip.ProductCheck.unequal : dist (Flip.ProductCheck.v 0) (Flip.ProductCheck.v 1) = 1 / 2
+UltrametricPotentials.Moments.Flip.ProductCheck.strict_mean :
+  ∑ k, Flip.ProductCheck.w k * dist ((Flip.ProductCheck.v 0).val k) ((Flip.ProductCheck.v 1).val k) <
+    dist (Flip.ProductCheck.v 0) (Flip.ProductCheck.v 1)
+UltrametricPotentials.Moments.Flip.ProductCheck.expanding_projection :
+  dist (Flip.ProductCheck.v 0) (Flip.ProductCheck.v 1) <
+    dist ((Flip.ProductCheck.v 0).val 0) ((Flip.ProductCheck.v 1).val 0)
+UltrametricPotentials.Moments.Flip.ProductCheck.identification : Flip.ProductCheck.v 0 = Flip.ProductCheck.v 2
+UltrametricPotentials.Moments.Flip.ProductCheck.folded_closing :
+  ∃ φ,
+    Flip.QuotientWeights Flip.TraceTest.pattern Flip.TwoLabel.unitLabels Flip.TraceTest.colors
+        (Flip.tightRim Flip.TraceTest.pattern Flip.MinimumCheck.foldPoint Flip.TwoLabel.unitLabels
+          Flip.TraceTest.colors)
+        Flip.MinimumCheck.foldPoint φ ∧
+      ∀ t ∈ Set.Icc 0 1, φ (Reduce.projection ⋯ Flip.MinimumCheck.foldPoint (Reduce.edgePoint 2 0 t)) = vertex 1
+UltrametricPotentials.Moments.Flip.ProductCheck.equilateral_extension :
+  ∃ A G,
+    A.Extension G ∧
+      ∀ t ∈ Set.Icc 0 1,
+        ∀ (k : Fin A.count),
+          A.coordinates k ((G (Flip.MinimumCheck.equilateralDisk.put (Reduce.edgePoint 2 0 t))).val k) =
+            Flip.lineWeights 2 0 t
+'UltrametricPotentials.Moments.Realize.QuotientDisk.tile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.face_dist' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.compact_tile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.tile_piece' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.exterior_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.walk_cross' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.domain_sub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.region_sub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.attach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.subtree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.comparison' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Realize.QuotientDisk.cat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.d_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.dist_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.projection_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.mean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.continuous_pack' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.continuous_eval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.cat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.seg_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.WeightedProduct.at_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.Factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.Product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.cornerTuple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.inhabitedProduct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.factor_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.productCompact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.factorCAT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.productCAT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.product_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.product_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.product_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.product_segment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.tuple_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.tuple_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.product_geometry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.projected_rim_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.short_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.factor_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.preserve_side' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.Extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.extension_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.extension_mean' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.extension_trace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blendMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.blend_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.product_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.positive_disk_coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.all_smaller' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.disk_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.tightRim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.disk_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.w' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.Pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.collapsed_product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.factor_length' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.unequal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.strict_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.expanding_projection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.identification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.folded_closing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.ProductCheck.equilateral_extension' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

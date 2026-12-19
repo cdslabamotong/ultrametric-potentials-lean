@@ -1,0 +1,146 @@
+def UltrametricPotentials.distSq : Plane → Plane → ℝ :=
+fun x y => (x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2
+structure UltrametricPotentials.Hull.Nearest (S : Set Plane) (x a : Plane) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Hull.Nearest.mem : a ∈ S
+  UltrametricPotentials.Hull.Nearest.best : ∀ z ∈ S, distSq x a ≤ distSq x z
+constructor:
+  UltrametricPotentials.Hull.Nearest.mk {S : Set Plane} {x a : Plane} (mem : a ∈ S)
+    (best : ∀ z ∈ S, distSq x a ≤ distSq x z) : Hull.Nearest S x a
+def UltrametricPotentials.Hull.Projects : Set Plane → (Plane → Plane) → Prop :=
+fun S R => ∀ (x : Plane), Hull.Nearest S x (R x)
+structure UltrametricPotentials.Hull.Retraction {n : ℕ} (p : Sites n) (R : Plane → Plane) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Hull.Retraction.into : ∀ (x : Plane), R x ∈ Hull.region p
+  UltrametricPotentials.Hull.Retraction.fixes : ∀ x ∈ Hull.region p, R x = x
+  UltrametricPotentials.Hull.Retraction.short : ∀ (x y : Plane), distSq (R x) (R y) ≤ distSq x y
+constructor:
+  UltrametricPotentials.Hull.Retraction.mk {n : ℕ} {p : Sites n} {R : Plane → Plane}
+    (into : ∀ (x : Plane), R x ∈ Hull.region p) (fixes : ∀ x ∈ Hull.region p, R x = x)
+    (short : ∀ (x y : Plane), distSq (R x) (R y) ≤ distSq x y) : Hull.Retraction p R
+def UltrametricPotentials.Hull.projectHull : {n : ℕ} → Sites n → 0 < n → Plane → Plane :=
+fun {n} p hn x => ⋯.choose
+UltrametricPotentials.Hull.nearest_unique {S : Set Plane} (compact : IsCompact S) (ne : S.Nonempty) (cv : Convex ℝ S)
+  (x : Plane) : ∃! a, Hull.Nearest S x a
+UltrametricPotentials.Hull.Nearest.normal {S : Set Plane} {x z a : Plane} (h : Hull.Nearest S x a) (cv : Convex ℝ S)
+  (m : z ∈ S) : Intrinsic.dot (Intrinsic.rel a x) (Intrinsic.rel a z) ≤ 0
+UltrametricPotentials.Hull.Nearest.pythagorean {S : Set Plane} {x z a : Plane} (h : Hull.Nearest S x a)
+  (cv : Convex ℝ S) (m : z ∈ S) : distSq x a + distSq a z ≤ distSq x z
+UltrametricPotentials.Hull.Nearest.firm {S : Set Plane} {x y a c : Plane} (h : Hull.Nearest S x a)
+  (g : Hull.Nearest S y c) (cv : Convex ℝ S) : distSq a c + distSq (x - a) (y - c) ≤ distSq x y
+UltrametricPotentials.Hull.Projects.nonexpanding {S : Set Plane} {R : Plane → Plane} (h : Hull.Projects S R)
+  (cv : Convex ℝ S) (x y : Plane) : euclidean (R x) (R y) ≤ euclidean x y
+UltrametricPotentials.Hull.project_eq_iff {n : ℕ} (p : Sites n) (hn : 0 < n) (x a : Plane) :
+  Hull.projectHull p hn x = a ↔
+    a ∈ Hull.region p ∧ ∀ (i : Fin n), Intrinsic.dot (Intrinsic.rel a x) (Intrinsic.rel a (p i)) ≤ 0
+UltrametricPotentials.Hull.project_distance {n : ℕ} (p : Sites n) (hn : 0 < n) (x y : Plane) :
+  euclidean (Hull.projectHull p hn x) (Hull.projectHull p hn y) ≤ euclidean x y
+UltrametricPotentials.Hull.project_segment {n : ℕ} (p : Sites n) (hn : 0 < n) (i j : Fin n) {t : ℝ}
+  (ht : t ∈ Set.Icc 0 1) : Hull.projectHull p hn (interpolate (p i) (p j) t) = interpolate (p i) (p j) t
+UltrametricPotentials.Hull.project_continuous {n : ℕ} (p : Sites n) (hn : 0 < n) : Continuous (Hull.projectHull p hn)
+UltrametricPotentials.Hull.task_E6 {n : ℕ} (p : Sites n) (hn : 0 < n) :
+  ∃! R, Hull.Projects (Hull.region p) R ∧ Hull.Retraction p R
+structure UltrametricPotentials.IsExtension {n : ℕ} (p : Sites n) (b : Table n) (φ : Coordinates n) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.IsExtension.continuous : ContinuousCoordinates φ
+  UltrametricPotentials.IsExtension.nonneg : ∀ (x : Plane) (i : Fin n), 0 ≤ φ x i
+  UltrametricPotentials.IsExtension.sum_one : ∀ (x : Plane), ∑ i, φ x i = 1
+  UltrametricPotentials.IsExtension.at_site : ∀ (i k : Fin n), φ (p i) k = vertex i k
+  UltrametricPotentials.IsExtension.on_segment : ∀ (i j : Fin n),
+      Eligible p b i j →
+        ∀ (t : ℝ),
+          0 ≤ t → t ≤ 1 → ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k
+  UltrametricPotentials.IsExtension.cut_bound : ∀ (D : Cut n) (x y : Plane),
+      3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y
+constructor:
+  UltrametricPotentials.IsExtension.mk {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n}
+    (continuous : ContinuousCoordinates φ) (nonneg : ∀ (x : Plane) (i : Fin n), 0 ≤ φ x i)
+    (sum_one : ∀ (x : Plane), ∑ i, φ x i = 1) (at_site : ∀ (i k : Fin n), φ (p i) k = vertex i k)
+    (on_segment :
+      ∀ (i j : Fin n),
+        Eligible p b i j →
+          ∀ (t : ℝ),
+            0 ≤ t → t ≤ 1 → ∀ (k : Fin n), φ (interpolate (p i) (p j) t) k = (1 - t) * vertex i k + t * vertex j k)
+    (cut_bound : ∀ (D : Cut n) (x y : Plane), 3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y) :
+    IsExtension p b φ
+def UltrametricPotentials.Theorem11 : Prop :=
+∀ (n : ℕ), 2 ≤ n → ∀ (p : Sites n), Function.Injective p → ∃ b, IsBottleneck p b ∧ ∃ φ, IsExtension p b φ
+UltrametricPotentials.Hull.OnHull.via_projection {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n}
+  (h : Hull.OnHull p b φ) (hn : 2 ≤ n) (hp : Function.Injective p) (hb : IsBottleneck p b) :
+  IsExtension p b (φ ∘ Hull.projectHull p ⋯) ∧ Set.EqOn (φ ∘ Hull.projectHull p ⋯) φ (Hull.region p)
+UltrametricPotentials.Hull.plane_iff_hull {n : ℕ} {p : Sites n} {b : Table n} (hn : 2 ≤ n) (hp : Function.Injective p)
+  (hb : IsBottleneck p b) : (∃ φ, IsExtension p b φ) ↔ ∃ φ, Hull.OnHull p b φ
+UltrametricPotentials.Hull.noncollinear_plane {n : ℕ} {p : Sites n} (hp : Function.Injective p)
+  (sp : Delaunay.Spans p) : ∃ b, IsBottleneck p b ∧ ∃ φ, IsExtension p b φ
+UltrametricPotentials.Hull.noncollinear_with_table {n : ℕ} {p : Sites n} {b : Table n} (hp : Function.Injective p)
+  (sp : Delaunay.Spans p) (hb : IsBottleneck p b) : ∃ φ, IsExtension p b φ
+def UltrametricPotentials.Hull.CollinearHull : Prop :=
+∀ (n : ℕ),
+  2 ≤ n →
+    ∀ (p : Sites n),
+      Function.Injective p → ¬Delaunay.Spans p → ∀ (b : Table n), IsBottleneck p b → ∃ φ, Hull.OnHull p b φ
+UltrametricPotentials.Hull.theorem11_iff_collinear_hull : Theorem11 ↔ Hull.CollinearHull
+UltrametricPotentials.Hull.constant_projection (n : ℕ) (hn : 0 < n) (x a : Plane) :
+  Hull.projectHull (fun x => a) hn x = a
+UltrametricPotentials.Hull.square_edge_projection : Hull.projectHull EligibleExamples.square ⋯ (1 / 2, -2) = (1 / 2, 0)
+UltrametricPotentials.Hull.square_vertex_projection : Hull.projectHull EligibleExamples.square ⋯ (2, 3) = (1, 1)
+UltrametricPotentials.Hull.sloped_projection : Hull.projectHull Hull.sloped ⋯ (1, 1) = (6 / 5, 3 / 5)
+UltrametricPotentials.Hull.product_counterexample :
+  let R := Hull.projectHull Hull.sloped ⋯;
+  distSq (R (1, 1)) (R (0, 0)) < distSq (1, 1) (0, 0) ∧ dist (R (1, 1)) (R (0, 0)) > dist (1, 1) (0, 0)
+UltrametricPotentials.Hull.square_plane :
+  ∃ b φ,
+    IsBottleneck EligibleExamples.square b ∧
+      IsExtension EligibleExamples.square b φ ∧ φ (1 / 2, -2) = Moments.Flip.lineWeights 0 1 (1 / 2)
+'UltrametricPotentials.Hull.Nearest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.euclidean_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.minimizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.nearest_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.distance_along' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.inner_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.pythagorean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.nearest_iff_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.nearest_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.firm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Nearest.fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.idempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.nonexpanding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.product_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.region_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.region_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.region_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.projectHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.projects_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Projects.retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.hull_retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.project_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.project_firm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.project_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.project_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.project_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.task_E6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.via_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.restrict_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.plane_iff_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.noncollinear_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.noncollinear_with_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.CollinearHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.theorem11_iff_collinear_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.constant_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.square_edge_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.square_vertex_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.sloped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.sloped_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.product_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.square_plane' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,278 @@
+def UltrametricPotentials.Moments.Flip.SmallerCoordinates : {q : ℕ} → ℕ → Flip.LabelMetric q → Prop :=
+fun {q} n D =>
+  ∀ m < n,
+    ∀ (M : Realize.Model m) (lab : Fin (m + 1) → Fin q),
+      (∀ (x y : Fin (m + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist M.pattern.faces m M.p ↑x ↑y) →
+        ∃ φ, Flip.CoordinateMap M D lab φ
+def UltrametricPotentials.Moments.Flip.goodSquares : {n q : ℕ} →
+  Realize.Model n → Flip.LabelMetric q → (Fin (n + 1) → Fin q) → Set ({ x // x ∈ pairs n } → ℝ) :=
+fun {n q} X D lab => Present.squares '' Flip.goodFamily D lab (Flip.inputCaps X) (Flip.inputSides X D lab)
+UltrametricPotentials.Moments.Flip.task_A4 {n q : ℕ} (X : Realize.Model n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) : IsCompact (Flip.goodSquares X D lab)
+UltrametricPotentials.Moments.Flip.good_support_nonneg {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) (a : Flip.PairVector n) (ha : ∀ (e : { x // x ∈ pairs n }), 0 ≤ a e) :
+  ∃ b ∈ Flip.goodSquares X D lab,
+    IsMinOn (dotProduct a) (Flip.goodSquares X D lab) b ∧ a ⬝ᵥ b ≤ a ⬝ᵥ Present.squares (X.pattern, X.p)
+def UltrametricPotentials.Moments.Flip.Averaging.upper : {ι : Type} → Set (ι → ℝ) → Set (ι → ℝ) :=
+fun {ι} s => s + Set.Ici 0
+UltrametricPotentials.Moments.Flip.Averaging.nearest_upper {ι : Type} [Fintype ι] {s : Set (ι → ℝ)} (hs : IsCompact s)
+  (ne : s.Nonempty) (x : ι → ℝ) :
+  ∃ y ∈ Flip.Averaging.upper s, x ≤ y ∧ IsMinOn (Flip.Averaging.gapSq x) (Flip.Averaging.upper s) y
+UltrametricPotentials.Moments.Flip.Averaging.nearest_halfspace {ι : Type} [Fintype ι] {s : Set (ι → ℝ)} {x y : ι → ℝ}
+  (best : IsMinOn (Flip.Averaging.gapSq x) s y) {b : ι → ℝ} (segment : ∀ t ∈ Set.Ioo 0 1, (1 - t) • y + t • b ∈ s) :
+  (y - x) ⬝ᵥ y ≤ (y - x) ⬝ᵥ b
+UltrametricPotentials.Moments.Flip.Averaging.positive_representation {ι : Type} [Fintype ι] {s : Set (ι → ℝ)}
+  {x : ι → ℝ} (h : x ∈ (convexHull ℝ) s) :
+  ∃ m,
+    0 < m ∧
+      m ≤ Fintype.card ι + 1 ∧
+        ∃ u w, (∀ (k : Fin m), u k ∈ s) ∧ (∀ (k : Fin m), 0 < w k) ∧ ∑ k, w k = 1 ∧ ∑ k, w k • u k = x
+UltrametricPotentials.Moments.Flip.Averaging.hull_compact {ι : Type} [Fintype ι] {s : Set (ι → ℝ)} (hs : IsCompact s) :
+  IsCompact ((convexHull ℝ) s)
+UltrametricPotentials.Moments.Flip.Averaging.strict_separator {ι : Type} [Fintype ι] {s : Set (ι → ℝ)} {x : ι → ℝ}
+  (hs : IsCompact s) (ne : s.Nonempty) (outside : x ∉ Flip.Averaging.upper ((convexHull ℝ) s)) :
+  ∃ a y,
+    (∀ (i : ι), 0 ≤ a i) ∧
+      y ∈ Flip.Averaging.upper ((convexHull ℝ) s) ∧
+        a ⬝ᵥ x < a ⬝ᵥ y ∧ ∀ z ∈ Flip.Averaging.upper ((convexHull ℝ) s), a ⬝ᵥ y ≤ a ⬝ᵥ z
+UltrametricPotentials.Moments.Flip.Averaging.support_implies_membership {ι : Type} [Fintype ι] {s : Set (ι → ℝ)}
+  {x : ι → ℝ} (hs : IsCompact s) (h : ∀ (a : ι → ℝ), (∀ (i : ι), 0 ≤ a i) → ∃ v ∈ s, a ⬝ᵥ v ≤ a ⬝ᵥ x) :
+  x ∈ Flip.Averaging.upper ((convexHull ℝ) s)
+UltrametricPotentials.Moments.Flip.Averaging.simultaneous {ι : Type} [Fintype ι] {s : Set (ι → ℝ)} {x : ι → ℝ}
+  (hs : IsCompact s) (h : ∀ (a : ι → ℝ), (∀ (i : ι), 0 ≤ a i) → ∃ v ∈ s, a ⬝ᵥ v ≤ a ⬝ᵥ x) :
+  ∃ m,
+    0 < m ∧
+      m ≤ Fintype.card ι + 1 ∧
+        ∃ u w, (∀ (k : Fin m), u k ∈ s) ∧ (∀ (k : Fin m), 0 < w k) ∧ ∑ k, w k = 1 ∧ ∀ (i : ι), ∑ k, w k * u k i ≤ x i
+UltrametricPotentials.Moments.Flip.good_upper_closed {n q : ℕ} (X : Realize.Model n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) :
+  IsClosed (Flip.Averaging.upper ((convexHull ℝ) (Flip.goodSquares X D lab))) ∧
+    Convex ℝ (Flip.Averaging.upper ((convexHull ℝ) (Flip.goodSquares X D lab)))
+theorem UltrametricPotentials.Moments.Flip.good_hull_membership : ∀ {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n},
+  (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y) →
+    Flip.SmallerCoordinates n D →
+      Present.squares (X.pattern, X.p) ∈ (convexHull ℝ) (Flip.goodSquares X D lab) + Set.Ici 0 :=
+fun {n q} {D} {lab} {X} lower ih =>
+  Flip.Averaging.support_implies_membership (Flip.task_A4 X D lab) fun a nn =>
+    Exists.casesOn (Flip.good_support_nonneg lower ih a nn) fun b h =>
+      And.casesOn h fun hb right => And.casesOn right fun left le => Exists.intro b ⟨hb, le⟩
+def UltrametricPotentials.Moments.Flip.diagonals : ℕ → Finset (ℕ × ℕ) :=
+fun n => {e ∈ pairs n | ¬Perturb.IsSide n e.1 e.2}
+UltrametricPotentials.Moments.Flip.diagonal_card {n : ℕ} (hn : 2 ≤ n) : (Flip.diagonals n).card = (n + 1) * (n - 2) / 2
+UltrametricPotentials.Moments.Flip.diagonal_average {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) :
+  ∃ m,
+    0 < m ∧
+      m ≤ (Flip.diagonals n).card + 1 ∧
+        ∃ Z w,
+          (∀ (k : Fin m), Z k ∈ Flip.goodFamily D lab (Flip.inputCaps X) (Flip.inputSides X D lab)) ∧
+            (∀ (k : Fin m), 0 < w k) ∧
+              ∑ k, w k = 1 ∧
+                ∀ (i j : ℕ),
+                  (i, j) ∈ Flip.diagonals n → ∑ k, w k * Present.table (Z k) i j ^ 2 ≤ Flip.inputCaps X i j ^ 2
+UltrametricPotentials.Moments.Flip.average_all_pairs {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n} {m : ℕ} {Z : Fin m → Present.Presentation n} {w : Fin m → ℝ}
+  (hz : ∀ (k : Fin m), Z k ∈ Present.family n (Flip.occurrenceCosts D lab) (Flip.inputCaps X))
+  (pos : ∀ (k : Fin m), 0 < w k) (one : ∑ k, w k = 1)
+  (diag : ∀ (i j : ℕ), (i, j) ∈ Flip.diagonals n → ∑ k, w k * Present.table (Z k) i j ^ 2 ≤ Flip.inputCaps X i j ^ 2)
+  (i : ℕ) : i ≤ n → ∀ j ≤ n, ∑ k, w k * Present.table (Z k) i j ^ 2 ≤ Flip.inputCaps X i j ^ 2
+theorem UltrametricPotentials.Moments.Flip.task_C : ∀ {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n},
+  (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y) →
+    Flip.SmallerCoordinates n D →
+      ∃ m,
+        0 < m ∧
+          m ≤ (n + 1) * (n - 2) / 2 + 1 ∧
+            ∃ Z w,
+              (∀ (k : Fin m), Z k ∈ Flip.goodFamily D lab (Flip.inputCaps X) (Flip.inputSides X D lab)) ∧
+                (∀ (k : Fin m), 0 < w k) ∧
+                  ∑ k, w k = 1 ∧
+                    ∀ i ≤ n,
+                      ∀ j ≤ n,
+                        ∑ k, w k * Present.table (Z k) i j ^ 2 ≤ Collapse.cornerDist X.pattern.faces n X.p i j ^ 2 :=
+fun {n q} {D} {lab} {X} lower ih =>
+  Exists.casesOn (Flip.diagonal_average lower ih) fun m h =>
+    And.casesOn h fun ne right =>
+      And.casesOn right fun bd right =>
+        Exists.casesOn right fun Z h =>
+          Exists.casesOn h fun w h =>
+            And.casesOn h fun hz right =>
+              And.casesOn right fun pos right =>
+                And.casesOn right fun one diag =>
+                  Exists.intro m
+                    ⟨ne,
+                      ⟨Eq.mp (congrArg (fun _a => m ≤ _a + 1) (Flip.diagonal_card X.pattern.size)) bd,
+                        Exists.intro Z
+                          (Exists.intro w
+                            ⟨hz, ⟨pos, ⟨one, Flip.average_all_pairs (fun k => (hz k).left) pos one diag⟩⟩⟩)⟩⟩
+structure UltrametricPotentials.Moments.Flip.DiskAverage {n q : ℕ} (X : Realize.Model n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) : Type
+number of parameters: 5
+fields:
+  UltrametricPotentials.Moments.Flip.DiskAverage.count : ℕ
+  UltrametricPotentials.Moments.Flip.DiskAverage.nonempty : 0 < self.count
+  UltrametricPotentials.Moments.Flip.DiskAverage.bound : self.count ≤ (n + 1) * (n - 2) / 2 + 1
+  UltrametricPotentials.Moments.Flip.DiskAverage.disk : Fin self.count → Present.Presentation n
+  UltrametricPotentials.Moments.Flip.DiskAverage.weight : Fin self.count → ℝ
+  UltrametricPotentials.Moments.Flip.DiskAverage.positive : ∀ (k : Fin self.count), 0 < self.weight k
+  UltrametricPotentials.Moments.Flip.DiskAverage.total : ∑ k, self.weight k = 1
+  UltrametricPotentials.Moments.Flip.DiskAverage.feasible : ∀ (k : Fin self.count),
+      self.disk k ∈ Present.family n (Flip.occurrenceCosts D lab) (Flip.inputCaps X)
+  UltrametricPotentials.Moments.Flip.DiskAverage.coordinates : (k : Fin self.count) →
+      ⋯.Space (self.disk k).2 → Weights q
+  UltrametricPotentials.Moments.Flip.DiskAverage.valid : ∀ (k : Fin self.count),
+      Flip.QuotientWeights (self.disk k).1 D lab (Flip.inputSides X D lab) (self.disk k).2 (self.coordinates k)
+  UltrametricPotentials.Moments.Flip.DiskAverage.domination : ∀ i ≤ n,
+      ∀ j ≤ n, ∑ k, self.weight k * Present.table (self.disk k) i j ^ 2 ≤ Flip.inputCaps X i j ^ 2
+constructor:
+  UltrametricPotentials.Moments.Flip.DiskAverage.mk {n q : ℕ} {X : Realize.Model n} {D : Flip.LabelMetric q}
+    {lab : Fin (n + 1) → Fin q} (count : ℕ) (nonempty : 0 < count) (bound : count ≤ (n + 1) * (n - 2) / 2 + 1)
+    (disk : Fin count → Present.Presentation n) (weight : Fin count → ℝ) (positive : ∀ (k : Fin count), 0 < weight k)
+    (total : ∑ k, weight k = 1)
+    (feasible : ∀ (k : Fin count), disk k ∈ Present.family n (Flip.occurrenceCosts D lab) (Flip.inputCaps X))
+    (coordinates : (k : Fin count) → ⋯.Space (disk k).2 → Weights q)
+    (valid :
+      ∀ (k : Fin count), Flip.QuotientWeights (disk k).1 D lab (Flip.inputSides X D lab) (disk k).2 (coordinates k))
+    (domination : ∀ i ≤ n, ∀ j ≤ n, ∑ k, weight k * Present.table (disk k) i j ^ 2 ≤ Flip.inputCaps X i j ^ 2) :
+    Flip.DiskAverage X D lab
+UltrametricPotentials.Moments.Flip.task_C_with_maps {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) : Nonempty (Flip.DiskAverage X D lab)
+UltrametricPotentials.Moments.Flip.DiskAverage.exact_side {n q i j : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab)
+  (h : (i, j) ∈ Flip.inputSides X D lab) (k : Fin A.count) : Present.table (A.disk k) i j = Flip.inputCaps X i j
+UltrametricPotentials.Moments.Flip.DiskAverage.side_sum {n q i j : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab)
+  (h : (i, j) ∈ Flip.inputSides X D lab) : ∑ k, A.weight k * Present.table (A.disk k) i j ^ 2 = Flip.inputCaps X i j ^ 2
+UltrametricPotentials.Moments.Flip.DiskAverage.trace {n q i j : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n} (A : Flip.DiskAverage X D lab) (h : (i, j) ∈ Flip.inputSides X D lab) (t : ℝ)
+  (ht : t ∈ Set.Icc 0 1) (k : Fin A.count) :
+  A.coordinates k (Reduce.projection ⋯ (A.disk k).2 (Reduce.edgePoint i j t)) =
+    Flip.lineWeights (lab (Reduce.index n i)) (lab (Reduce.index n j)) t
+def UltrametricPotentials.Moments.Flip.DiskAverage.weightedDist : {n q : ℕ} →
+  {D : Flip.LabelMetric q} →
+    {lab : Fin (n + 1) → Fin q} → {X : Realize.Model n} → (A : Flip.DiskAverage X D lab) → A.Tuple → A.Tuple → ℝ :=
+fun {n q} {D} {lab} {X} A x y => √(∑ k, A.weight k * dist (x k) (y k) ^ 2)
+UltrametricPotentials.Moments.Flip.DiskAverage.corners_short {n q i j : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab) (hi : i ≤ n) (hj : j ≤ n) :
+  A.weightedDist (A.tupleCorner i) (A.tupleCorner j) ≤ dist (X.mark i) (X.mark j)
+UltrametricPotentials.Moments.Flip.DiskAverage.corners_tight {n q i j : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} (A : Flip.DiskAverage X D lab)
+  (h : (i, j) ∈ Flip.inputSides X D lab) :
+  A.weightedDist (A.tupleCorner i) (A.tupleCorner j) = dist (X.mark i) (X.mark j)
+UltrametricPotentials.Moments.Flip.AverageCheck.no_single : ¬∃ v ∈ Flip.AverageCheck.two, v ≤ Flip.AverageCheck.target
+UltrametricPotentials.Moments.Flip.AverageCheck.half_each :
+  (1 / 2) • Flip.AverageCheck.left + (1 / 2) • Flip.AverageCheck.right = Flip.AverageCheck.target
+UltrametricPotentials.Moments.Flip.AverageCheck.two_simultaneous :
+  ∃ m,
+    0 < m ∧
+      m ≤ 3 ∧
+        ∃ u w,
+          (∀ (k : Fin m), u k ∈ Flip.AverageCheck.two) ∧
+            (∀ (k : Fin m), 0 < w k) ∧ ∑ k, w k = 1 ∧ ∀ (i : Fin 2), ∑ k, w k * u k i ≤ Flip.AverageCheck.target i
+UltrametricPotentials.Moments.Flip.AverageCheck.triangle {q : ℕ} {D : Flip.LabelMetric q} {M : Realize.Model 2}
+  {labels : Fin 3 → Fin q}
+  (lower : ∀ (x y : Fin (2 + 1)), Flip.costs D labels x y ≤ Collapse.cornerDist M.pattern.faces 2 M.p ↑x ↑y) :
+  ∃ A, A.count = 1
+UltrametricPotentials.Moments.Flip.AverageCheck.quadrilateral {q : ℕ} {D : Flip.LabelMetric q} {M : Realize.Model 3}
+  {labels : Fin 4 → Fin q}
+  (lower : ∀ (x y : Fin (3 + 1)), Flip.costs D labels x y ≤ Collapse.cornerDist M.pattern.faces 3 M.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates 3 D) : ∃ A, A.count ≤ 3
+UltrametricPotentials.Moments.Flip.AverageCheck.repeated_labels :
+  ∃ A,
+    A.count = 1 ∧
+      A.weightedDist (A.tupleCorner 0) (A.tupleCorner 1) =
+        dist (Flip.TraceTest.input.mark 0) (Flip.TraceTest.input.mark 1)
+'UltrametricPotentials.Moments.Flip.Averaging.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.mem_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.upper_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.gapSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.raised' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.gap_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.raise_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.nearest_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.gap_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.gap_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.segment_expansion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.nearest_halfspace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.positive_representation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.combinations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.combinations_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.hull_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.hull_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.upper_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.strict_separator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.support_implies_membership' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.Averaging.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.mem_diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.triangle_diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diagonals_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diagonal_card_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.twice_diagonal_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diagonal_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.good_upper_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.good_hull_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diagonalPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.restrictDiagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diagonal_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.table_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.table_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.table_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.average_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.average_all_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_C_with_maps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.exact_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.side_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.Tuple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.tupleCorner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.weightedDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.corner_formula' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.corners_short' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.DiskAverage.corners_tight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.two_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.no_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.two_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.half_each' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.two_simultaneous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.quadrilateral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.AverageCheck.repeated_labels' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

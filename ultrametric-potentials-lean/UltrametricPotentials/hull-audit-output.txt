@@ -1,0 +1,221 @@
+structure UltrametricPotentials.Hull.Disk {n : ℕ} {F : Finset (Set (Fin n))} (p : Sites n) (b : Table n)
+  (U : Finset (Dual.Face F)) : Type
+number of parameters: 5
+fields:
+  UltrametricPotentials.Hull.Disk.N : ℕ
+  UltrametricPotentials.Hull.Disk.pat : Moments.Present.Pattern self.N
+  UltrametricPotentials.Hull.Disk.label : ℕ → Fin n
+  UltrametricPotentials.Hull.Disk.sheet : Assembly.Sheet p b U self.pat self.label
+  UltrametricPotentials.Hull.Disk.map : ⋯.Space (p ∘ self.label) → Weights n
+  UltrametricPotentials.Hull.Disk.valid : Assembly.LocalWeights p b self.pat self.label self.map
+constructor:
+  UltrametricPotentials.Hull.Disk.mk {n : ℕ} {F : Finset (Set (Fin n))} {p : Sites n} {b : Table n}
+    {U : Finset (Dual.Face F)} (N : ℕ) (pat : Moments.Present.Pattern N) (label : ℕ → Fin n)
+    (sheet : Assembly.Sheet p b U pat label) (map : ⋯.Space (p ∘ label) → Weights n)
+    (valid : Assembly.LocalWeights p b pat label map) : Hull.Disk p b U
+@[reducible] def UltrametricPotentials.Hull.Family : {n : ℕ} → Sites n → Table n → Finset (Set (Fin n)) → Type :=
+fun {n} p b F => (D : (Dual.retained p b F).ConnectedComponent) → Hull.Disk p b D.supp.toFinset
+def UltrametricPotentials.Hull.Glues : {n : ℕ} →
+  {p : Sites n} → {b : Table n} → {F : Finset (Set (Fin n))} → Hull.Family p b F → Coordinates n → Prop :=
+fun {n} {p} {b} {F} a φ =>
+  ∀ (D : (Dual.retained p b F).ConnectedComponent),
+    ∀ I ∈ (a D).pat.faces,
+      ∀ v ∈ Moments.Collapse.simplex I,
+        φ (Moments.Perturb.position (p ∘ (a D).label) (a D).N v) = (a D).map (⋯.model.put v)
+def UltrametricPotentials.Hull.region : {n : ℕ} → Sites n → Set Plane :=
+fun {n} p => (convexHull ℝ) (Set.range p)
+structure UltrametricPotentials.Hull.OnHull {n : ℕ} (p : Sites n) (b : Table n) (φ : Coordinates n) : Prop
+number of parameters: 4
+fields:
+  UltrametricPotentials.Hull.OnHull.nonneg : ∀ x ∈ Hull.region p, ∀ (k : Fin n), 0 ≤ φ x k
+  UltrametricPotentials.Hull.OnHull.total : ∀ x ∈ Hull.region p, ∑ k, φ x k = 1
+  UltrametricPotentials.Hull.OnHull.site : ∀ (i : Fin n), φ (p i) = vertex i
+  UltrametricPotentials.Hull.OnHull.trace : ∀ (i j : Fin n),
+      Eligible p b i j → ∀ t ∈ Set.Icc 0 1, φ (interpolate (p i) (p j) t) = Moments.Flip.lineWeights i j t
+  UltrametricPotentials.Hull.OnHull.bound : ∀ x ∈ Hull.region p,
+      ∀ y ∈ Hull.region p, cutNorm b (φ x - φ y) ≤ 2 / √3 * euclidean x y
+constructor:
+  UltrametricPotentials.Hull.OnHull.mk {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n}
+    (nonneg : ∀ x ∈ Hull.region p, ∀ (k : Fin n), 0 ≤ φ x k) (total : ∀ x ∈ Hull.region p, ∑ k, φ x k = 1)
+    (site : ∀ (i : Fin n), φ (p i) = vertex i)
+    (trace :
+      ∀ (i j : Fin n),
+        Eligible p b i j → ∀ t ∈ Set.Icc 0 1, φ (interpolate (p i) (p j) t) = Moments.Flip.lineWeights i j t)
+    (bound : ∀ x ∈ Hull.region p, ∀ y ∈ Hull.region p, cutNorm b (φ x - φ y) ≤ 2 / √3 * euclidean x y) :
+    Hull.OnHull p b φ
+UltrametricPotentials.Hull.Family.glue {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (a : Hull.Family p b F) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b) :
+  ∃ φ, Hull.Glues a φ ∧ Hull.OnHull p b φ ∧ ∀ (ψ : Coordinates n), Hull.Glues a ψ → Set.EqOn φ ψ (Hull.region p)
+UltrametricPotentials.Hull.Family.compatible {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (a : Hull.Family p b F) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F)
+  (D E : (Dual.retained p b F).ConnectedComponent) (v : ⋯.model.Space) (w : ⋯.model.Space)
+  (eq : ⋯.model.dev v = ⋯.model.dev w) : (a D).map v = (a E).map w
+UltrametricPotentials.Hull.task_E5 {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b) :
+  ∃ a φ, Hull.Glues a φ ∧ Hull.OnHull p b φ ∧ ∀ (ψ : Coordinates n), Hull.Glues a ψ → Set.EqOn φ ψ (Hull.region p)
+UltrametricPotentials.Hull.noncollinear_hull {n : ℕ} {p : Sites n} (hp : Function.Injective p) (sp : Delaunay.Spans p) :
+  ∃ b,
+    IsBottleneck p b ∧
+      ∃ φ,
+        Hull.OnHull p b φ ∧
+          ContinuousOn φ (Hull.region p) ∧
+            ∀ (D : Cut n),
+              ∀ x ∈ Hull.region p, ∀ y ∈ Hull.region p, 3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y
+UltrametricPotentials.Hull.Disk.same_point {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A : Dual.Face F} {U : Finset (Dual.Face F)} {x : Plane} {v w : Moments.Perturb.Node} (d : Hull.Disk p b U)
+  (h : d.Lift A x v) (g : d.Lift A x w) : ⋯.model.put v = ⋯.model.put w
+UltrametricPotentials.Hull.Disk.bound {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))} {A : Dual.Face F}
+  {U : Finset (Dual.Face F)} {x y : Plane} (d : Hull.Disk p b U) (m : A ∈ U) (a : x ∈ Delaunay.cell p ↑A)
+  (c : y ∈ Delaunay.cell p ↑A) : cutNorm b (d.read A x - d.read A y) ≤ 2 / √3 * euclidean x y
+UltrametricPotentials.Hull.Disk.seam {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))} {A B : Dual.Face F}
+  {i j : Fin n} {U : Finset (Dual.Face F)} {r : ℝ} (d : Hull.Disk p b U) (hb : IsBottleneck p b)
+  (u : Delaunay.Triangulates p F) (m : A ∈ U) (e : Assembly.Across p b A i j B) (hr : r ∈ Set.Icc 0 1) :
+  d.read A (interpolate (p i) (p j) r) = d.read B (interpolate (p i) (p j) r)
+UltrametricPotentials.Hull.Disk.trace {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))} {A : Dual.Face F}
+  {i j : Fin n} {U : Finset (Dual.Face F)} {r : ℝ} (d : Hull.Disk p b U) (hb : IsBottleneck p b)
+  (u : Delaunay.Triangulates p F) (m : A ∈ U) (a : i ∈ ↑A) (c : j ∈ ↑A) (e : Eligible p b i j) (hr : r ∈ Set.Icc 0 1) :
+  d.read A (interpolate (p i) (p j) r) = Moments.Flip.lineWeights i j r
+UltrametricPotentials.Hull.overlap {n : ℕ} {p : Sites n} {F : Finset (Set (Fin n))} {A B : Dual.Face F} {x : Plane}
+  (u : Delaunay.Triangulates p F) (ne : A ≠ B) (v : x ∈ Delaunay.cell p ↑A) (w : x ∈ Delaunay.cell p ↑B) :
+  (∃ i ∈ ↑A, i ∈ ↑B ∧ x = p i) ∨ ∃ i j, Dual.OnLeft p (↑A) i j ∧ Dual.OnLeft p (↑B) j i ∧ x ∈ segment ℝ (p i) (p j)
+UltrametricPotentials.Hull.Family.edge_agreement {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {A B : Dual.Face F} {i j : Fin n} (a : Hull.Family p b F) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F)
+  (v : Dual.OnLeft p (↑A) i j) (w : Dual.OnLeft p (↑B) j i) : Set.EqOn (a.face A) (a.face B) (segment ℝ (p i) (p j))
+UltrametricPotentials.Hull.Family.agree {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  (a : Hull.Family p b F) (hb : IsBottleneck p b) (u : Delaunay.Triangulates p F) (A B : Dual.Face F) :
+  Set.EqOn (a.face A) (a.face B) (Delaunay.cell p ↑A ∩ Delaunay.cell p ↑B)
+UltrametricPotentials.Hull.Glues.disk {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {a : Hull.Family p b F} {φ : Coordinates n} (h : Hull.Glues a φ) (D : (Dual.retained p b F).ConnectedComponent)
+  (z : ⋯.model.Space) : φ (⋯.model.dev z) = (a D).map z
+UltrametricPotentials.Hull.Glues.unique {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {a : Hull.Family p b F} {φ ψ : Coordinates n} (h : Hull.Glues a φ) (g : Hull.Glues a ψ)
+  (u : Delaunay.Triangulates p F) : Set.EqOn φ ψ ((convexHull ℝ) (Set.range p))
+UltrametricPotentials.Hull.propagate.{u_1} {α : Type u_1} [Finite α] {C : α → Set ℝ} (cl : ∀ (i : α), IsClosed (C i))
+  (cover : ∀ t ∈ Set.Icc 0 1, ∃ i, t ∈ C i) (P : ℝ → Prop) (base : P 0)
+  (step : ∀ (i : α) (s t : ℝ), 0 ≤ s → s ≤ t → t ≤ 1 → s ∈ C i → t ∈ C i → P s → P t) : P 1
+UltrametricPotentials.Hull.segment_bound.{u_1} {n : ℕ} {x y : Plane} {α : Type u_1} [Finite α] (hn : 2 ≤ n)
+  (b : Table n) (φ : Coordinates n) (K : ℝ) (cells : α → Set Plane) (cl : ∀ (i : α), IsClosed (cells i))
+  (cover : ∀ z ∈ segment ℝ x y, ∃ i, z ∈ cells i)
+  (local_bound : ∀ (i : α) (u v : Plane), u ∈ cells i → v ∈ cells i → cutNorm b (φ u - φ v) ≤ K * euclidean u v) :
+  cutNorm b (φ x - φ y) ≤ K * euclidean x y
+UltrametricPotentials.Hull.Glues.onHull {n : ℕ} {p : Sites n} {b : Table n} {F : Finset (Set (Fin n))}
+  {φ : Coordinates n} {a : Hull.Family p b F} (g : Hull.Glues a φ) (hb : IsBottleneck p b)
+  (u : Delaunay.Triangulates p F) (keep : Delaunay.Retains F p b) : Hull.OnHull p b φ
+UltrametricPotentials.Hull.OnHull.continuous {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n}
+  (h : Hull.OnHull p b φ) (hn : 2 ≤ n) (u : PositiveUltra b) : ContinuousOn φ (Hull.region p)
+UltrametricPotentials.Hull.OnHull.cut_bound {n : ℕ} {p : Sites n} {b : Table n} {x y : Plane} {φ : Coordinates n}
+  (h : Hull.OnHull p b φ) (hn : 2 ≤ n) (D : Cut n) (hx : x ∈ Hull.region p) (hy : y ∈ Hull.region p) :
+  3 * (potential b φ D x - potential b φ D y) ^ 2 ≤ 4 * distSq x y
+structure UltrametricPotentials.Hull.Retraction {n : ℕ} (p : Sites n) (R : Plane → Plane) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Hull.Retraction.into : ∀ (x : Plane), R x ∈ Hull.region p
+  UltrametricPotentials.Hull.Retraction.fixes : ∀ x ∈ Hull.region p, R x = x
+  UltrametricPotentials.Hull.Retraction.short : ∀ (x y : Plane), distSq (R x) (R y) ≤ distSq x y
+constructor:
+  UltrametricPotentials.Hull.Retraction.mk {n : ℕ} {p : Sites n} {R : Plane → Plane}
+    (into : ∀ (x : Plane), R x ∈ Hull.region p) (fixes : ∀ x ∈ Hull.region p, R x = x)
+    (short : ∀ (x y : Plane), distSq (R x) (R y) ≤ distSq x y) : Hull.Retraction p R
+UltrametricPotentials.Hull.OnHull.extend {n : ℕ} {p : Sites n} {b : Table n} {φ : Coordinates n} {R : Plane → Plane}
+  (h : Hull.OnHull p b φ) (hn : 2 ≤ n) (u : PositiveUltra b) (q : Hull.Retraction p R) : IsExtension p b (φ ∘ R)
+UltrametricPotentials.Hull.noncollinear_of_retraction {n : ℕ} {p : Sites n} (hp : Function.Injective p)
+  (sp : Delaunay.Spans p) {R : Plane → Plane} (q : Hull.Retraction p R) : ∃ b, IsBottleneck p b ∧ ∃ φ, IsExtension p b φ
+UltrametricPotentials.Hull.square_glued :
+  ∃ b F,
+    IsBottleneck EligibleExamples.square b ∧
+      Delaunay.Triangulates EligibleExamples.square F ∧
+        Delaunay.Retains F EligibleExamples.square b ∧
+          ∃ a φ,
+            Hull.Glues a φ ∧
+              Hull.OnHull EligibleExamples.square b φ ∧
+                ∃ A B i j,
+                  Assembly.Across EligibleExamples.square b A i j B ∧
+                    A ≠ B ∧
+                      Hull.part EligibleExamples.square b A = Hull.part EligibleExamples.square b B ∧
+                        ∀ x ∈ segment ℝ (EligibleExamples.square i) (EligibleExamples.square j),
+                          a.face A x = φ x ∧ a.face B x = φ x
+UltrametricPotentials.Hull.spoke_glued :
+  ∃ b F,
+    IsBottleneck Dual.hub b ∧
+      Delaunay.Triangulates Dual.hub F ∧
+        Delaunay.Retains F Dual.hub b ∧
+          Eligible Dual.hub b 0 2 ∧
+            ∃ A B,
+              Dual.OnLeft Dual.hub (↑A) 2 0 ∧
+                Dual.OnLeft Dual.hub (↑B) 0 2 ∧
+                  Hull.part Dual.hub b A ≠ Hull.part Dual.hub b B ∧
+                    Nonempty (Hull.Family Dual.hub b F) ∧
+                      ∀ (a : Hull.Family Dual.hub b F),
+                        ∀ t ∈ Set.Icc 0 1,
+                          a.face A (interpolate (Dual.hub 2) (Dual.hub 0) (1 - t)) = Moments.Flip.lineWeights 0 2 t ∧
+                            a.face B (interpolate (Dual.hub 0) (Dual.hub 2) t) = Moments.Flip.lineWeights 0 2 t ∧
+                              a.paste (interpolate (Dual.hub 0) (Dual.hub 2) t) = Moments.Flip.lineWeights 0 2 t
+'UltrametricPotentials.Hull.Disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.Lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.lift_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.same_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.read_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.reverse_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.reverse_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.directed_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Disk.seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.family_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.belongs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.from_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.edge_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.paste' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.paste_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.glues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.touching_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.parameter_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.continuous_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.segment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.region' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.site_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.size_of_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.hull_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Glues.onHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.potential_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.coordinate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Family.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.span_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.task_E5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.noncollinear_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.Retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.OnHull.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.noncollinear_of_retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.square_glued' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.isolated_hub_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Hull.spoke_glued' depends on axioms: [propext, Classical.choice, Quot.sound]

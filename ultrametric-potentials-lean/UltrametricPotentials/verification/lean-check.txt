@@ -1,0 +1,157 @@
+Draft 22  |  Lean verification record  |  Release 0.32.0
+Guangmo (Amo) Tong
+Simultaneous Lipschitz Extension of Ultrametric Potentials in the Euclidean Plane
+with an Application to Steiner Ratio
+
+Lean 4.19.0 with Mathlib v4.19.0
+Manuscript PDF SHA-256  a8ca5e5426e9c24025393814dd7a95f6c7b906a0363b2bc80fd9492428bcd906
+SquareExact.lean SHA-256  e98b814fdfc2ec7af9b3f33d3625307cf80dfc79f2edd795a6ff071b316f7475
+
+This was an incremental compilation followed by replay across the whole library.
+All 366 inherited module sources matched their recorded hashes. The build reused
+363 previously compiled modules and compiled the three existing square modules
+and SquareExact.lean. A clean-build script is provided in the full archive.
+
+Proposition 6.2 concerns the particular square field. Its exact Lipschitz
+constant is sqrt(5)/2 for both metrics. Corollary 7.2 gives a lower bound
+6/sqrt(5) on network length. These claims concern the stated Lean definitions.
+Kernel replay excludes unsafe and partial entries. It does not check the prose,
+literature, or the correspondence between the intended and formal statements.
+The full package includes the 367 source hashes, scripts and comparison files.
+
+Compilation, extended audit and kernel replay
+---------------------------------------------
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Recompiled SquareMixture.lean with warnings treated as errors.
+Recompiled SquareEstimate.lean with warnings treated as errors.
+Recompiled SquareExtension.lean with warnings treated as errors.
+Recompiled SquareExact.lean with warnings treated as errors.
+Validated transitive axiom reports for all 117 theorems in the extended audit.
+Project modules 367, distinct external imports 30
+Duplicate entries 13, unsafe or partial entries excluded 1042
+Replaying 6364 distinct constants
+Kernel replay passed
+Axioms across all replayed constants: [Quot.sound, Classical.choice, propext]
+Matched Check7.lean
+Matched ../CheckDraft22.lean
+Matched ../CheckVerification.lean
+Validated transitive axiom reports for all 117 theorems in the extended audit.
+
+Supplement checks and rechecks of earlier reports
+-------------------------------------------------
+Matched Diameter.txt
+Matched Coloring.txt
+Matched PolygonComparison.txt
+Matched average-audit-output.txt
+Matched admissible-audit-output.txt
+Matched bend-audit-output.txt
+Matched audit-output.txt
+Matched compactness-audit-output.txt
+Matched degeneration-audit-output.txt
+Matched dual-audit-output.txt
+Matched descent-audit-output.txt
+Matched eligible-audit-output.txt
+Matched field-audit-output.txt
+Matched flip-audit-output.txt
+Matched good-minimum-audit-output.txt
+Matched line-audit-output.txt
+Matched hull-audit-output.txt
+Matched moment-audit-output.txt
+Matched pasting-audit-output.txt
+Matched perturbation-audit-output.txt
+Matched plane-audit-output.txt
+Matched network-audit-output.txt
+Matched projection-audit-output.txt
+Matched product-audit-output.txt
+Matched realization-audit-output.txt
+Matched simplex-audit-output.txt
+Matched split-audit-output.txt
+Matched reduction-audit-output.txt
+Matched stress-audit-output.txt
+Matched verification/wolenski-audit.txt
+Matched verification/transport-statements.txt
+Matched tree-audit-output.txt
+Matched verification/transport-axioms.txt
+Matched variation-audit-output.txt
+All 31 earlier reports matched.
+
+Lean code extracted from manuscript pages 50 and 52
+---------------------------------------------------
+import SectionSeven
+open UltrametricPotentials
+example : Theorem11 := theorem11
+example : Theorem11 :=
+  Hull.theorem11_iff_collinear_hull.mpr Collinear.task_E7
+#print axioms UltrametricPotentials.theorem11
+open UltrametricPotentials.Network
+example {n : Nat} (hn : 2 <= n) (p : Sites n) (hp : Function.Injective p) :
+  Real.sqrt 3 / 2 * M p <= S p := gilbert_pollak hn p hp
+#check UltrametricPotentials.Network.explicit_bound
+#print axioms UltrametricPotentials.Network.gilbert_pollak
+#print axioms UltrametricPotentials.Network.steiner_ratio
+#print axioms UltrametricPotentials.Network.explicit_bound
+
+Output matching checks/CheckDraft22.txt
+---------------------------------------
+'UltrametricPotentials.theorem11' depends on axioms: [propext, Classical.choice, Quot.sound]
+UltrametricPotentials.Network.explicit_bound {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℝ × ℝ) (hp : Function.Injective p) :
+  let d := fun x y => √((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2);
+  ∃ L,
+    0 < L ∧
+      IsLeast
+          {l |
+            ∃ F,
+              (∀ (i j : Fin n), Relation.ReflTransGen (fun x y => (x, y) ∈ F ∨ (y, x) ∈ F) i j) ∧
+                l = ∑ e ∈ F, d (p e.1) (p e.2)}
+          L ∧
+        √3 / 2 * L ≤
+          sInf
+            {l |
+              ∃ E,
+                let W := ⋃ e ∈ ↑E, segment ℝ e.1 e.2;
+                IsPreconnected W ∧ (∀ (i : Fin n), p i ∈ W) ∧ l = ∑ e ∈ E, d e.1 e.2}
+'UltrametricPotentials.Network.gilbert_pollak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.steiner_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Section 7 checks
+----------------
+UltrametricPotentials.Network.explicit_bound {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℝ × ℝ) (hp : Function.Injective p) :
+  let d := fun x y => √((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2);
+  ∃ L,
+    0 < L ∧
+      IsLeast
+          {l |
+            ∃ F,
+              (∀ (i j : Fin n), Relation.ReflTransGen (fun x y => (x, y) ∈ F ∨ (y, x) ∈ F) i j) ∧
+                l = ∑ e ∈ F, d (p e.1) (p e.2)}
+          L ∧
+        √3 / 2 * L ≤
+          sInf
+            {l |
+              ∃ E,
+                let W := ⋃ e ∈ ↑E, segment ℝ e.1 e.2;
+                IsPreconnected W ∧ (∀ (i : Fin n), p i ∈ W) ∧ l = ∑ e ∈ E, d e.1 e.2}
+UltrametricPotentials.Network.steiner_ratio :
+  IsLeast {q | ∃ n, ∃ (_ : 2 ≤ n), ∃ p, Function.Injective p ∧ q = S p / M p} (√3 / 2)
+'UltrametricPotentials.Network.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.steiner_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Diameter
+--------
+'UltrametricPotentials.Diameter.site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Diameter.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Diameter.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Coloring
+--------
+'UltrametricPotentials.Coloring.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Coloring.pushforward' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PolygonComparison
+-----------------
+'UltrametricPotentials.Intrinsic.OrderFree.full_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.OrderFree.three_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Intrinsic.OrderFree.polygon_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+See Draft-22-Lean-check.txt at the package root for the full extended audit.

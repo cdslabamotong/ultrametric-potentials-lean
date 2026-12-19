@@ -1,0 +1,315 @@
+structure UltrametricPotentials.Moments.Flip.Realizes.{u_1} {n : ℕ} {Y : Type u_1} [MetricSpace Y] (M : Realize.Model n)
+  (v : Fin (n + 1) → Y) (u : Fin (n + 1) → Fin (n + 1) → ℝ) (K : ℝ) (J : Reduce.Interpolation Y) (f : M.Space → Y) :
+  Prop
+number of parameters: 9
+fields:
+  UltrametricPotentials.Moments.Flip.Realizes.lip : ∀ (x y : M.Space), dist (f x) (f y) ≤ K * dist x y
+  UltrametricPotentials.Moments.Flip.Realizes.mark : ∀ k ≤ n, f (M.mark k) = v (Reduce.index n k)
+  UltrametricPotentials.Moments.Flip.Realizes.side : ∀ (k l : ℕ),
+      Reduce.RimSide n k l →
+        Collapse.cornerDist M.pattern.faces n M.p k l = u (Reduce.index n k) (Reduce.index n l) →
+          ∀ t ∈ Set.Icc 0 1, f (M.put (Reduce.edgePoint k l t)) = J.path (v (Reduce.index n k)) (v (Reduce.index n l)) t
+constructor:
+  UltrametricPotentials.Moments.Flip.Realizes.mk.{u_1} {n : ℕ} {Y : Type u_1} [MetricSpace Y] {M : Realize.Model n}
+    {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y} {f : M.Space → Y}
+    (lip : ∀ (x y : M.Space), dist (f x) (f y) ≤ K * dist x y) (mark : ∀ k ≤ n, f (M.mark k) = v (Reduce.index n k))
+    (side :
+      ∀ (k l : ℕ),
+        Reduce.RimSide n k l →
+          Collapse.cornerDist M.pattern.faces n M.p k l = u (Reduce.index n k) (Reduce.index n l) →
+            ∀ t ∈ Set.Icc 0 1,
+              f (M.put (Reduce.edgePoint k l t)) = J.path (v (Reduce.index n k)) (v (Reduce.index n l)) t) :
+    Flip.Realizes M v u K J f
+UltrametricPotentials.Moments.Flip.Part.closing_trace.{u_1} {n m a b : ℕ} {M : Realize.Model n}
+  {A : Reduce.Arm (Fin (n + 1))} {Y : Type u_1} [MetricSpace Y] {T : Present.Pattern m} {v : Fin (n + 1) → Y}
+  {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K t : ℝ} {J : Reduce.Interpolation Y} (q : Flip.Part M a b T A)
+  {f : q.child.Space → Y} (input : Flip.ChildInput q u) (h : Flip.Realizes q.child (q.values v) (q.bounds u) K J f)
+  (ht : t ∈ Set.Icc 0 1) :
+  f (q.child.put (Reduce.edgePoint m 0 t)) = J.path (v (Reduce.index n b)) (v (Reduce.index n a)) t
+UltrametricPotentials.Moments.Flip.Part.base_trace.{u_1} {n m a b : ℕ} {M : Realize.Model n}
+  {A : Reduce.Arm (Fin (n + 1))} {Y : Type u_1} [MetricSpace Y] {T : Present.Pattern m} {v : Fin (n + 1) → Y}
+  {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K t : ℝ} {J : Reduce.Interpolation Y} (q : Flip.Part M a b T A)
+  {f : q.child.Space → Y} (input : Flip.ChildInput q u) (h : Flip.Realizes q.child (q.values v) (q.bounds u) K J f)
+  (ht : t ∈ Set.Icc 0 1) :
+  f (q.child.put (Reduce.edgePoint 0 m t)) = J.path (v (Reduce.index n a)) (v (Reduce.index n b)) t
+UltrametricPotentials.Moments.Flip.Division.seam_agreement.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K t : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y} (l : Flip.ChildInput ⋯ u)
+  (r : Flip.ChildInput ⋯ u) (F : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J f)
+  (G : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J g) (ht : t ∈ Set.Icc 0 1) :
+  f (⋯.child.put (Reduce.edgePoint 0 (j - i) t)) = g (⋯.child.put (Reduce.edgePoint 0 (n + 1 - (j - i)) (1 - t)))
+UltrametricPotentials.Moments.Flip.Division.compatible.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y} (l : Flip.ChildInput ⋯ u)
+  (r : Flip.ChildInput ⋯ u) (F : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J f)
+  (G : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J g) (x : ⋯.child.Space) (y : ⋯.child.Space)
+  (h : ⋯.embed x = ⋯.embed y) : f x = g y
+def UltrametricPotentials.Moments.Flip.Division.Pastes.{u_1} : {n i j : ℕ} →
+  {M : Realize.Model n} →
+    {Y : Type u_1} → (d : Flip.Division M i j) → (⋯.child.Space → Y) → (⋯.child.Space → Y) → (M.Space → Y) → Prop :=
+fun {n i j} {M} {Y} d f g F => (∀ (x : ⋯.child.Space), F (⋯.embed x) = f x) ∧ ∀ (y : ⋯.child.Space), F (⋯.embed y) = g y
+UltrametricPotentials.Moments.Flip.Division.paste_exists.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  (d : Flip.Division M i j) {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y}
+  (agree : ∀ (x : ⋯.child.Space) (y : ⋯.child.Space), ⋯.embed x = ⋯.embed y → f x = g y) : ∃ F, d.Pastes f g F
+UltrametricPotentials.Moments.Flip.Division.across_bound.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  [MetricSpace Y] {K : ℝ} (d : Flip.Division M i j) {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y} {F : M.Space → Y}
+  (h : d.Pastes f g F) (lf : ∀ (x y : ⋯.child.Space), dist (f x) (f y) ≤ K * dist x y)
+  (lg : ∀ (x y : ⋯.child.Space), dist (g x) (g y) ≤ K * dist x y) (x : ⋯.child.Space) (y : ⋯.child.Space) :
+  dist (F (⋯.embed x)) (F (⋯.embed y)) ≤ K * dist (⋯.embed x) (⋯.embed y)
+UltrametricPotentials.Moments.Flip.Division.paste_lipschitz.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  [MetricSpace Y] {K : ℝ} (d : Flip.Division M i j) {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y} {F : M.Space → Y}
+  (h : d.Pastes f g F) (lf : ∀ (x y : ⋯.child.Space), dist (f x) (f y) ≤ K * dist x y)
+  (lg : ∀ (x y : ⋯.child.Space), dist (g x) (g y) ≤ K * dist x y) (x y : M.Space) : dist (F x) (F y) ≤ K * dist x y
+UltrametricPotentials.Moments.Flip.Division.realizes_paste.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y} {F : M.Space → Y} (pasted : d.Pastes f g F)
+  (lf : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J f)
+  (rg : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J g) : Flip.Realizes M v u K J F
+UltrametricPotentials.Moments.Flip.task_C3.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1} [MetricSpace Y]
+  {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) (l : Flip.ChildInput ⋯ u) (r : Flip.ChildInput ⋯ u) {f : ⋯.child.Space → Y}
+  {g : ⋯.child.Space → Y} (lf : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J f)
+  (rg : Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J g) :
+  ∃! F,
+    d.Pastes f g F ∧
+      Flip.Realizes M v u K J F ∧
+        ∀ t ∈ Set.Icc 0 1, F (M.put (Reduce.edgePoint i j t)) = J.path (v (Reduce.index n i)) (v (Reduce.index n j)) t
+UltrametricPotentials.Moments.Flip.Division.glue.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1} [MetricSpace Y]
+  {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) (l : Flip.ChildInput ⋯ u) (r : Flip.ChildInput ⋯ u)
+  (left : Reduce.Solution d.first ⋯.child.p (⋯.values v) (⋯.bounds u) K J)
+  (right : Reduce.Solution d.second ⋯.child.p (⋯.values v) (⋯.bounds u) K J) : Reduce.Solution M.pattern M.p v u K J
+UltrametricPotentials.Moments.Flip.Division.glue_cases.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1}
+  [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) (l : Flip.ChildInput ⋯ u) (r : Flip.ChildInput ⋯ u)
+  (ih : Reduce.MetricCases (n - 1) (Reduce.place M.p) v u K J) : Reduce.Solution M.pattern M.p v u K J
+UltrametricPotentials.Moments.Flip.glue_tight.{u_1} {n i j : ℕ} {M : Realize.Model n} {Y : Type u_1} [MetricSpace Y]
+  {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ} {J : Reduce.Interpolation Y}
+  (d : Flip.Division M i j) (lower : ∀ (x y : Fin (n + 1)), u x y ≤ Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y)
+  (sym : ∀ (x y : Fin (n + 1)), u x y = u y x)
+  (tight : Collapse.cornerDist M.pattern.faces n M.p i j = u (Reduce.index n i) (Reduce.index n j))
+  (ih : Reduce.MetricCases (n - 1) (Reduce.place M.p) v u K J) : Reduce.Solution M.pattern M.p v u K J
+def UltrametricPotentials.Moments.Flip.Insertion.SameRim.{u_1} : {n i j : ℕ} →
+  {M : Realize.Model n} →
+    {H : Present.Pattern n} →
+      {Y : Type u_1} → (g : Flip.Insertion M i j H) → (M.Space → Y) → (g.result.Space → Y) → Prop :=
+fun {n i j} {M} {H} {Y} g F f =>
+  ∀ (k l : ℕ),
+    Reduce.RimSide n k l →
+      ∀ t ∈ Set.Icc 0 1, F (M.put (Reduce.edgePoint k l t)) = f (g.result.put (Reduce.edgePoint k l t))
+UltrametricPotentials.Moments.Flip.Insertion.transfer_rim.{u_1} {n i j : ℕ} {M : Realize.Model n}
+  {H : Present.Pattern n} {Y : Type u_1} [MetricSpace Y] {K : ℝ} (g : Flip.Insertion M i j H) {f : g.result.Space → Y}
+  (hk : 0 ≤ K) (lip : ∀ (x y : g.result.Space), dist (f x) (f y) ≤ K * dist x y) :
+  ∃ G, (∀ (x y : M.Space), dist (G x) (G y) ≤ K * dist x y) ∧ g.SameRim G f
+UltrametricPotentials.Moments.Flip.Insertion.pullback.{u_1} {n i j : ℕ} {M : Realize.Model n} {H : Present.Pattern n}
+  {Y : Type u_1} [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ}
+  {J : Reduce.Interpolation Y} (g : Flip.Insertion M i j H) {f : g.result.Space → Y} (hk : 0 ≤ K)
+  (hf : Flip.Realizes g.result v u K J f) : ∃ G, Flip.Realizes M v u K J G ∧ g.SameRim G f
+UltrametricPotentials.Moments.Flip.Insertion.glue_cases.{u_1} {n i j : ℕ} {M : Realize.Model n} {H : Present.Pattern n}
+  {Y : Type u_1} [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ}
+  {J : Reduce.Interpolation Y} (g : Flip.Insertion M i j H) (d : Flip.Division g.result i j) (hk : 0 ≤ K)
+  (l : Flip.ChildInput ⋯ u) (r : Flip.ChildInput ⋯ u) (ih : Reduce.MetricCases (n - 1) (Reduce.place M.p) v u K J) :
+  Reduce.Solution M.pattern M.p v u K J
+UltrametricPotentials.Moments.Flip.selected_glue.{u_1} {n : ℕ} {M : Realize.Model n} {Y : Type u_1} [MetricSpace Y]
+  {v : Fin (n + 1) → Y} {K : ℝ} {J : Reduce.Interpolation Y} {z : Present.Presentation n} {δ cap w : Moments.Table}
+  (input : Flip.LowerTable M δ) (winner : Present.Winner δ cap w z) (pos : Present.StrictFaces z.1.faces z.2)
+  (size : 3 ≤ n) (weights : PositiveWeights n w) (ultra : Vary.UltraBounds n δ) (hk : 0 ≤ K)
+  (ih : Reduce.MetricCases (n - 1) (Reduce.place z.2) v (Flip.symbolTable n δ) K J) :
+  Reduce.Solution z.1 z.2 v (Flip.symbolTable n δ) K J
+structure UltrametricPotentials.Moments.Flip.LabelMetric (q : ℕ) : Type
+number of parameters: 1
+fields:
+  UltrametricPotentials.Moments.Flip.LabelMetric.table : UltrametricPotentials.Table q
+  UltrametricPotentials.Moments.Flip.LabelMetric.size : 2 ≤ q
+  UltrametricPotentials.Moments.Flip.LabelMetric.ultra : PositiveUltra self.table
+constructor:
+  UltrametricPotentials.Moments.Flip.LabelMetric.mk {q : ℕ} (table : UltrametricPotentials.Table q) (size : 2 ≤ q)
+    (ultra : PositiveUltra table) : Flip.LabelMetric q
+structure UltrametricPotentials.Moments.Flip.MassVector {q : ℕ} (D : Flip.LabelMetric q) : Type
+number of parameters: 2
+fields:
+  UltrametricPotentials.Moments.Flip.MassVector.weights : Weights q
+  UltrametricPotentials.Moments.Flip.MassVector.nonneg : ∀ (k : Fin q), 0 ≤ self.weights k
+  UltrametricPotentials.Moments.Flip.MassVector.total : ∑ k, self.weights k = 1
+constructor:
+  UltrametricPotentials.Moments.Flip.MassVector.mk {q : ℕ} {D : Flip.LabelMetric q} (weights : Weights q)
+    (nonneg : ∀ (k : Fin q), 0 ≤ weights k) (total : ∑ k, weights k = 1) : Flip.MassVector D
+UltrametricPotentials.Moments.Flip.MassVector.distance {q : ℕ} {D : Flip.LabelMetric q} (x y : Flip.MassVector D) :
+  dist x y = cutNorm D.table (x.weights - y.weights)
+UltrametricPotentials.Moments.Flip.MassVector.dist_atom {q : ℕ} {D : Flip.LabelMetric q} (k l : Fin q) :
+  dist (Flip.MassVector.atom D k) (Flip.MassVector.atom D l) = D.table k l
+UltrametricPotentials.Moments.Flip.MassVector.blend_speed {q : ℕ} {D : Flip.LabelMetric q} (x y : Flip.MassVector D)
+  {s t : ℝ} (hs : s ∈ Set.Icc 0 1) (ht : t ∈ Set.Icc 0 1) (st : s ≤ t) :
+  dist (x.blend y s) (x.blend y t) = (t - s) * dist x y
+def UltrametricPotentials.Moments.Flip.diskK : ℝ :=
+2 / √3
+def UltrametricPotentials.Moments.Flip.lineWeights : {q : ℕ} → Fin q → Fin q → ℝ → Weights q :=
+fun {q} a b t k => (1 - t) * vertex a k + t * vertex b k
+def UltrametricPotentials.Moments.Flip.cutValue : {q : ℕ} → Flip.LabelMetric q → Cut q → Weights q → ℝ :=
+fun {q} D c x => ∑ k, signed D.table c k * x k
+structure UltrametricPotentials.Moments.Flip.CoordinateMap {n q : ℕ} (M : Realize.Model n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (φ : M.Space → Weights q) : Prop
+number of parameters: 6
+fields:
+  UltrametricPotentials.Moments.Flip.CoordinateMap.nonneg : ∀ (x : M.Space) (k : Fin q), 0 ≤ φ x k
+  UltrametricPotentials.Moments.Flip.CoordinateMap.total : ∀ (x : M.Space), ∑ k, φ x k = 1
+  UltrametricPotentials.Moments.Flip.CoordinateMap.corner : ∀ k ≤ n, φ (M.mark k) = vertex (lab (Reduce.index n k))
+  UltrametricPotentials.Moments.Flip.CoordinateMap.side : ∀ (k l : ℕ),
+      Reduce.RimSide n k l →
+        Collapse.cornerDist M.pattern.faces n M.p k l = Flip.costs D lab (Reduce.index n k) (Reduce.index n l) →
+          ∀ t ∈ Set.Icc 0 1,
+            φ (M.put (Reduce.edgePoint k l t)) = Flip.lineWeights (lab (Reduce.index n k)) (lab (Reduce.index n l)) t
+  UltrametricPotentials.Moments.Flip.CoordinateMap.cuts : ∀ (c : Cut q) (x y : M.Space),
+      |Flip.cutValue D c (φ x) - Flip.cutValue D c (φ y)| ≤ Flip.diskK * dist x y
+constructor:
+  UltrametricPotentials.Moments.Flip.CoordinateMap.mk {n q : ℕ} {M : Realize.Model n} {D : Flip.LabelMetric q}
+    {lab : Fin (n + 1) → Fin q} {φ : M.Space → Weights q} (nonneg : ∀ (x : M.Space) (k : Fin q), 0 ≤ φ x k)
+    (total : ∀ (x : M.Space), ∑ k, φ x k = 1) (corner : ∀ k ≤ n, φ (M.mark k) = vertex (lab (Reduce.index n k)))
+    (side :
+      ∀ (k l : ℕ),
+        Reduce.RimSide n k l →
+          Collapse.cornerDist M.pattern.faces n M.p k l = Flip.costs D lab (Reduce.index n k) (Reduce.index n l) →
+            ∀ t ∈ Set.Icc 0 1,
+              φ (M.put (Reduce.edgePoint k l t)) = Flip.lineWeights (lab (Reduce.index n k)) (lab (Reduce.index n l)) t)
+    (cuts :
+      ∀ (c : Cut q) (x y : M.Space), |Flip.cutValue D c (φ x) - Flip.cutValue D c (φ y)| ≤ Flip.diskK * dist x y) :
+    Flip.CoordinateMap M D lab φ
+UltrametricPotentials.Moments.Flip.CoordinateMap.bound {n : ℕ} {M : Realize.Model n} {q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {φ : M.Space → Weights q} (h : Flip.CoordinateMap M D lab φ) (x y : M.Space) :
+  cutNorm D.table (φ x - φ y) ≤ Flip.diskK * dist x y
+UltrametricPotentials.Moments.Flip.CoordinateMap.continuous {n : ℕ} {M : Realize.Model n} {q : ℕ}
+  {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q} {φ : M.Space → Weights q} (h : Flip.CoordinateMap M D lab φ)
+  (k : Fin q) : Continuous fun x => φ x k
+UltrametricPotentials.Moments.Flip.CoordinateMap.realizes {n : ℕ} {M : Realize.Model n} {q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {φ : M.Space → Weights q} (h : Flip.CoordinateMap M D lab φ) :
+  Flip.Realizes M (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D) h.lift
+UltrametricPotentials.Moments.Flip.Realizes.coordinates {n : ℕ} {M : Realize.Model n} {q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {f : M.Space → Flip.MassVector D}
+  (h : Flip.Realizes M (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D) f) :
+  Flip.CoordinateMap M D lab fun x => (f x).weights
+UltrametricPotentials.Moments.Flip.glue_coordinates {n i j : ℕ} {M : Realize.Model n} {q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} (d : Flip.Division M i j)
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y)
+  (tight : Collapse.cornerDist M.pattern.faces n M.p i j = Flip.costs D lab (Reduce.index n i) (Reduce.index n j))
+  {f : ⋯.child.Space → Weights q} {g : ⋯.child.Space → Weights q} (lf : Flip.CoordinateMap ⋯.child D (⋯.labels lab) f)
+  (rg : Flip.CoordinateMap ⋯.child D (⋯.labels lab) g) :
+  ∃! φ,
+    Flip.CoordinateMap M D lab φ ∧
+      (∀ (x : ⋯.child.Space), φ (⋯.embed x) = f x) ∧
+        (∀ (y : ⋯.child.Space), φ (⋯.embed y) = g y) ∧
+          ∀ t ∈ Set.Icc 0 1,
+            φ (M.put (Reduce.edgePoint i j t)) = Flip.lineWeights (lab (Reduce.index n i)) (lab (Reduce.index n j)) t
+UltrametricPotentials.Moments.Flip.Insertion.glue_coordinates {n i j : ℕ} {M : Realize.Model n} {H : Present.Pattern n}
+  {q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q} (s : Flip.Insertion M i j H)
+  (d : Flip.Division s.result i j)
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y)
+  (tight : Collapse.cornerDist M.pattern.faces n M.p i j = Flip.costs D lab (Reduce.index n i) (Reduce.index n j))
+  {f : ⋯.child.Space → Weights q} {g : ⋯.child.Space → Weights q} (lf : Flip.CoordinateMap ⋯.child D (⋯.labels lab) f)
+  (rg : Flip.CoordinateMap ⋯.child D (⋯.labels lab) g) :
+  ∃ φ ψ,
+    Flip.CoordinateMap M D lab φ ∧
+      Flip.CoordinateMap s.result D lab ψ ∧
+        (∀ (x : ⋯.child.Space), ψ (⋯.embed x) = f x) ∧
+          (∀ (y : ⋯.child.Space), ψ (⋯.embed y) = g y) ∧
+            ∀ (k l : ℕ),
+              Reduce.RimSide n k l →
+                ∀ t ∈ Set.Icc 0 1, φ (M.put (Reduce.edgePoint k l t)) = ψ (s.result.put (Reduce.edgePoint k l t))
+def UltrametricPotentials.Moments.Flip.SmallerCoordinates : {q : ℕ} → ℕ → Flip.LabelMetric q → Prop :=
+fun {q} n D =>
+  ∀ m < n,
+    ∀ (M : Realize.Model m) (lab : Fin (m + 1) → Fin q),
+      (∀ (x y : Fin (m + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist M.pattern.faces m M.p ↑x ↑y) →
+        ∃ φ, Flip.CoordinateMap M D lab φ
+UltrametricPotentials.Moments.Flip.selected_coordinates {n q : ℕ} {D : Flip.LabelMetric q} {z : Present.Presentation n}
+  {cap w : Moments.Table} (lab : Fin (n + 1) → Fin q) (winner : Present.Winner (Flip.occurrenceCosts D lab) cap w z)
+  (pos : Present.StrictFaces z.1.faces z.2) (size : 3 ≤ n) (weights : PositiveWeights n w)
+  (ih : Flip.SmallerCoordinates n D) : ∃ φ, Flip.CoordinateMap { pattern := z.1, p := z.2, pos := pos } D lab φ
+UltrametricPotentials.Moments.Flip.TwoLabel.extend {n : ℕ} (M : Realize.Model n) (lab : Fin (n + 1) → Fin 2)
+  (lower :
+    ∀ (x y : Fin (n + 1)),
+      Flip.costs Flip.TwoLabel.unitLabels lab x y ≤ Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y) :
+  ∃ r,
+    (∀ (x : M.Space), r x ∈ Set.Icc 0 1) ∧
+      (∀ (x y : M.Space), |r x - r y| ≤ dist x y) ∧ ∀ k ≤ n, r (M.mark k) = Flip.TwoLabel.bit (lab (Reduce.index n k))
+UltrametricPotentials.Moments.Flip.TwoLabel.construct {n : ℕ} (M : Realize.Model n) (lab : Fin (n + 1) → Fin 2)
+  (lower :
+    ∀ (x y : Fin (n + 1)),
+      Flip.costs Flip.TwoLabel.unitLabels lab x y ≤ Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y) :
+  ∃ φ, Flip.CoordinateMap M Flip.TwoLabel.unitLabels lab φ
+UltrametricPotentials.Moments.Flip.TwoLabel.quadrilateral :
+  ∃ d f g φ,
+    Flip.CoordinateMap ⋯.child Flip.TwoLabel.unitLabels (⋯.labels Flip.TwoLabel.colors) f ∧
+      Flip.CoordinateMap ⋯.child Flip.TwoLabel.unitLabels (⋯.labels Flip.TwoLabel.colors) g ∧
+        Flip.CoordinateMap Flip.MetricCheck.disk Flip.TwoLabel.unitLabels Flip.TwoLabel.colors φ ∧
+          (∀ (x : ⋯.child.Space), φ (⋯.embed x) = f x) ∧
+            (∀ (y : ⋯.child.Space), φ (⋯.embed y) = g y) ∧
+              (∀ t ∈ Set.Icc 0 1, φ (Flip.MetricCheck.disk.put (Reduce.edgePoint 0 2 t)) = Flip.lineWeights 0 1 t) ∧
+                φ (Flip.MetricCheck.disk.put (Reduce.edgePoint 0 2 (1 / 3))) 0 = 2 / 3 ∧
+                  φ (Flip.MetricCheck.disk.put (Reduce.edgePoint 0 2 (1 / 3))) 1 = 1 / 3 ∧
+                    φ (Flip.MetricCheck.disk.put (Reduce.edgePoint 3 0 (1 / 3))) 0 = 1 / 3 ∧
+                      φ (Flip.MetricCheck.disk.put (Reduce.edgePoint 3 0 (1 / 3))) 1 = 2 / 3
+'UltrametricPotentials.Moments.Flip.solution_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.unit_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.at_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.bound_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.closing_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.base_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.seam_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.cases_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.paste_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.paste_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.across_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.paste_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.seam_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.chain_origin' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.rim_mem' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.outer_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.chain_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Part.chain_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.outer_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.realizes_paste' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_C3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Division.glue_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.glue_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.chart_of_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Insertion.transfer_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Insertion.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Insertion.glue_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.selected_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.diff_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.dist_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.blend_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.blend_speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.diskK_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.cut_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.CoordinateMap.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.CoordinateMap.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.CoordinateMap.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Realizes.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.glue_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Insertion.glue_coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.side_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.side_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.tight_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.vector_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.vector_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.vector_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.one_le_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.closing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TwoLabel.quadrilateral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.occurrence_ultra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.occurrence_index' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Moments.Flip.selected_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]

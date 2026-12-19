@@ -1,0 +1,241 @@
+def UltrametricPotentials.Moments.Perturb.length : Plane → Plane → ℝ :=
+fun x y => √(distSq x y)
+def UltrametricPotentials.Moments.Perturb.position : (ℕ → Plane) → ℕ → Perturb.Node → Plane :=
+fun p n x => (∑ i ∈ vertices n, x i * (p i).1, ∑ i ∈ vertices n, x i * (p i).2)
+inductive UltrametricPotentials.Moments.Vary.Path.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (X → Plane) → X → X → ℝ → Prop
+number of parameters: 4
+constructors:
+UltrametricPotentials.Moments.Vary.Path.start : ∀ {X : Type u_1} {F : Finset (Set X)} {E : X → Plane} {a : X},
+  Vary.Path F E a a 0
+UltrametricPotentials.Moments.Vary.Path.step : ∀ {X : Type u_1} {F : Finset (Set X)} {E : X → Plane} {a x y : X} {l : ℝ}
+  {W : Set X}, Vary.Path F E a x l → W ∈ F → x ∈ W → y ∈ W → Vary.Path F E a y (l + Perturb.length (E x) (E y))
+def UltrametricPotentials.Moments.Vary.travel.{u_1} : {X : Type u_1} → Finset (Set X) → (X → Plane) → X → X → ℝ :=
+fun {X} F E a b => sInf {r | Vary.Path F E a b r}
+inductive UltrametricPotentials.Moments.Collapse.Steps.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (X → Plane) → X → X → ℕ → ℝ → Prop
+number of parameters: 4
+constructors:
+UltrametricPotentials.Moments.Collapse.Steps.start : ∀ {X : Type u_1} {F : Finset (Set X)} {D : X → Plane} {a : X},
+  Collapse.Steps F D a a 0 0
+UltrametricPotentials.Moments.Collapse.Steps.step : ∀ {X : Type u_1} {F : Finset (Set X)} {D : X → Plane} {a x y : X}
+  {l : ℝ} {k : ℕ} {W : Set X},
+  Collapse.Steps F D a x k l → W ∈ F → x ∈ W → y ∈ W → Collapse.Steps F D a y (k + 1) (l + Perturb.length (D x) (D y))
+def UltrametricPotentials.Moments.Collapse.Joined.{u_1} : {X : Type u_1} → Finset (Set X) → X → X → Prop :=
+fun {X} F a b => ∀ (D : X → Plane), ∃ s, Vary.Path F D a b s
+def UltrametricPotentials.Moments.Collapse.Moves.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (X → Plane) → (X → Plane) → ℝ → Prop :=
+fun {X} F D E ε => ∀ W ∈ F, ∀ x ∈ W, Perturb.length (D x) (E x) ≤ ε
+def UltrametricPotentials.Moments.Collapse.Probability : ℕ → Perturb.Node → Prop :=
+fun n x => (∀ i ≤ n, 0 ≤ x i) ∧ ∑ i ∈ vertices n, x i = 1
+def UltrametricPotentials.Moments.Collapse.maxMove : ℕ → Vary.Config → Vary.Config → ℝ :=
+fun n p q => (Finset.image (fun i => Perturb.length (p i) (q i)) (vertices n)).max' ⋯
+def UltrametricPotentials.Moments.Collapse.intrinsic.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (X → Perturb.Node) → ℕ → Vary.Config → X → X → ℝ :=
+fun {X} F B n p a b => Vary.travel F (fun z => Perturb.position p n (B z)) a b
+def UltrametricPotentials.Moments.Collapse.simplex : Finset ℕ → Set Perturb.Node :=
+fun A => {x | (∀ (i : ℕ), 0 ≤ x i) ∧ ∑ i ∈ A, x i = 1 ∧ ∀ i ∉ A, x i = 0}
+def UltrametricPotentials.Moments.Collapse.domain : Collapse.Faces → Set Perturb.Node :=
+fun K => {x | ∃ A ∈ K, x ∈ Collapse.simplex A}
+def UltrametricPotentials.Moments.Collapse.cells : Collapse.Faces → Finset (Set Perturb.Node) :=
+fun K => Finset.image Collapse.simplex K
+structure UltrametricPotentials.Moments.Collapse.Boundary (K : Collapse.Faces) (n : ℕ) : Prop
+number of parameters: 2
+fields:
+  UltrametricPotentials.Moments.Collapse.Boundary.size : 0 < n
+  UltrametricPotentials.Moments.Collapse.Boundary.bound : ∀ A ∈ K, A ⊆ vertices n
+  UltrametricPotentials.Moments.Collapse.Boundary.successive : ∀ i < n, ∃ A ∈ K, i ∈ A ∧ i + 1 ∈ A
+constructor:
+  UltrametricPotentials.Moments.Collapse.Boundary.mk {K : Collapse.Faces} {n : ℕ} (size : 0 < n)
+    (bound : ∀ A ∈ K, A ⊆ vertices n) (successive : ∀ i < n, ∃ A ∈ K, i ∈ A ∧ i + 1 ∈ A) : Collapse.Boundary K n
+def UltrametricPotentials.Moments.Collapse.diskDist : (K : Collapse.Faces) →
+  ℕ → Vary.Config → Collapse.Point K → Collapse.Point K → ℝ :=
+fun K n p x y => Collapse.intrinsic (Collapse.cells K) id n p ↑x ↑y
+UltrametricPotentials.Moments.Collapse.compress.{u_1} {X : Type u_1} {F : Finset (Set X)} {D : X → Plane} {a b : X}
+  {s : ℝ} (w : Vary.Path F D a b s) : ∃ k ≤ F.card, ∃ t ≤ s, Collapse.Steps F D a b k t
+UltrametricPotentials.Moments.Collapse.travel_stability.{u_1} {X : Type u_1} {F : Finset (Set X)} {D E : X → Plane}
+  {a b : X} {ε : ℝ} (h : Collapse.Moves F D E ε) (pos : 0 ≤ ε) (conn : Collapse.Joined F a b) :
+  |Vary.travel F D a b - Vary.travel F E a b| ≤ 2 * ↑F.card * ε
+UltrametricPotentials.Moments.Collapse.point_displacement {n : ℕ} {ε : ℝ} {p q : Vary.Config} {x : Perturb.Node}
+  (w : Collapse.Probability n x) (h : ∀ i ≤ n, Perturb.length (p i) (q i) ≤ ε) :
+  Perturb.length (Perturb.position p n x) (Perturb.position q n x) ≤ ε
+UltrametricPotentials.Moments.Collapse.intrinsic_max.{u_1} {X : Type u_1} {F : Finset (Set X)} {a b : X} {n : ℕ}
+  {B : X → Perturb.Node} (weights : Collapse.WeightsOn F B n) (conn : Collapse.Joined F a b) (p q : Vary.Config) :
+  |Collapse.intrinsic F B n p a b - Collapse.intrinsic F B n q a b| ≤ 2 * ↑F.card * Collapse.maxMove n p q
+UltrametricPotentials.Moments.Collapse.section_5_1_bound {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (p q : Vary.Config) (x y : Collapse.Point K) :
+  |Collapse.diskDist K n p x y - Collapse.diskDist K n q x y| ≤ 2 * ↑(Finset.card K) * Collapse.maxMove n p q
+UltrametricPotentials.Moments.Collapse.section_5_1_eps {n : ℕ} {ε : ℝ} {p q : Vary.Config} {K : Collapse.Faces}
+  (H : Collapse.Boundary K n) (move : ∀ i ≤ n, Perturb.length (p i) (q i) ≤ ε) (x y : Collapse.Point K) :
+  |Collapse.diskDist K n p x y - Collapse.diskDist K n q x y| ≤ 2 * ↑(Finset.card K) * ε
+def UltrametricPotentials.Moments.Collapse.Boundary.zero : {n : ℕ} →
+  {K : Collapse.Faces} → Collapse.Boundary K n → Vary.Config → Setoid (Collapse.Point K) :=
+fun {n} {K} H p => { r := fun x y => Collapse.diskDist K n p x y = 0, iseqv := ⋯ }
+def UltrametricPotentials.Moments.Collapse.Boundary.Space : {n : ℕ} →
+  {K : Collapse.Faces} → Collapse.Boundary K n → Vary.Config → Type :=
+fun {n} {K} H p => Quotient (H.zero p)
+def UltrametricPotentials.Moments.Collapse.Boundary.project : {n : ℕ} →
+  {K : Collapse.Faces} → (H : Collapse.Boundary K n) → (p : Vary.Config) → Collapse.Point K → H.Space p :=
+fun {n} {K} H p x => ⟦x⟧
+UltrametricPotentials.Moments.Collapse.Boundary.projection_eq {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (p : Vary.Config) (x y : Collapse.Point K) : H.project p x = H.project p y ↔ Collapse.diskDist K n p x y = 0
+UltrametricPotentials.Moments.Collapse.Boundary.face_distance {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (p : Vary.Config) {A : Finset ℕ} (ha : A ∈ K) (x y : Collapse.Point K) (hx : ↑x ∈ Collapse.simplex A)
+  (hy : ↑y ∈ Collapse.simplex A) :
+  dist (H.project p x) (H.project p y) = Perturb.length (Perturb.position p n ↑x) (Perturb.position p n ↑y)
+UltrametricPotentials.Moments.Collapse.Boundary.quotient_bound {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (p q : Vary.Config) (x y : Collapse.Point K) :
+  |dist (H.project p x) (H.project p y) - dist (H.project q x) (H.project q y)| ≤
+    2 * ↑(Finset.card K) * Collapse.maxMove n p q
+UltrametricPotentials.Moments.Collapse.uniform_on_disk {n : ℕ} {ε : ℝ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (h : 0 < ε) :
+  ∀ᶠ (r : Vary.Config × Vary.Config) in uniformity Vary.Config,
+    ∀ (x y : Collapse.Point K), |Collapse.diskDist K n r.1 x y - Collapse.diskDist K n r.2 x y| < ε
+UltrametricPotentials.Moments.Collapse.disk_uniformContinuous {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (x y : Collapse.Point K) : UniformContinuous fun p => Collapse.diskDist K n p x y
+UltrametricPotentials.Moments.Collapse.disk_uniform_limit.{u_2} {n : ℕ} {p : Vary.Config} {K : Collapse.Faces}
+  (H : Collapse.Boundary K n) {ι : Type u_2} {l : Filter ι} {P : ι → Vary.Config}
+  (h : ∀ i ≤ n, Filter.Tendsto (fun j => P j i) l (nhds (p i))) :
+  TendstoUniformly (fun j xy => Collapse.diskDist K n (P j) xy.1 xy.2) (fun xy => Collapse.diskDist K n p xy.1 xy.2) l
+UltrametricPotentials.Moments.Collapse.quotient_uniform_limit.{u_2} {n : ℕ} {p : Vary.Config} {K : Collapse.Faces}
+  (H : Collapse.Boundary K n) {ι : Type u_2} {l : Filter ι} {P : ι → Vary.Config}
+  (h : ∀ i ≤ n, Filter.Tendsto (fun j => P j i) l (nhds (p i))) :
+  TendstoUniformly (fun j xy => dist (H.project (P j) xy.1) (H.project (P j) xy.2))
+    (fun xy => dist (H.project p xy.1) (H.project p xy.2)) l
+def UltrametricPotentials.Moments.Collapse.cornerDist : Collapse.Faces → ℕ → Vary.Config → ℕ → ℕ → ℝ :=
+fun K n p => Vary.distances (Collapse.cells K) Perturb.corner (Perturb.position p n)
+UltrametricPotentials.Moments.Collapse.bounds_closed {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (lower cap : Moments.Table) : IsClosed {p | Perturb.Within n lower cap (Collapse.cornerDist K n p)}
+UltrametricPotentials.Moments.Collapse.objective_continuous {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (w : Moments.Table) : Continuous fun p => Perturb.objective n w (Collapse.cornerDist K n p)
+UltrametricPotentials.Moments.Collapse.tiebreak_continuous {n : ℕ} {K : Collapse.Faces} (H : Collapse.Boundary K n)
+  (size : 2 ≤ n) : Continuous fun p => Collapse.cornerDist K n p 0 2 ^ 2
+UltrametricPotentials.Moments.Collapse.placement_bound.{u_1} {X : Type u_1} {F : Finset (Set X)} {D E : X → Plane}
+  {n : ℕ} {p q : Vary.Config} [MetricSpace X] {C : Finset X} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {E' : X → Plane}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (left : Vary.Placement D v n F p E)
+  (right : Vary.Placement D v n F q E') (x y : X) :
+  |Vary.travel F E x y - Vary.travel F E' x y| ≤ 2 * ↑F.card * Collapse.maxMove n p q
+UltrametricPotentials.Moments.Collapse.original_bound.{u_1} {X : Type u_1} {F : Finset (Set X)} {D E : X → Plane}
+  {n : ℕ} {p : Vary.Config} [MetricSpace X] {C : Finset X} {v : ℕ → X} {T : Triangulation (D ∘ v) n}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (placed : Vary.Placement D v n F p E) (x y : X) :
+  |dist x y - Vary.travel F E x y| ≤ 2 * ↑F.card * Collapse.maxMove n (D ∘ v) p
+UltrametricPotentials.Moments.Collapse.fan_distance_eq (n : ℕ) (p : Vary.Config) (i j : ℕ) :
+  Collapse.cornerDist (Collapse.fanFaces n) n p i j = Perturb.fanDist p n i j
+UltrametricPotentials.Moments.Collapse.fan_bound {n i j : ℕ} (size : 2 ≤ n) (p q : Vary.Config) (hi : i ≤ n)
+  (hj : j ≤ n) : |Perturb.fanDist p n i j - Perturb.fanDist q n i j| ≤ 2 * ↑(n - 1) * Collapse.maxMove n p q
+def UltrametricPotentials.Moments.Collapse.Example.origin : Vary.Config :=
+fun x => (0, 0)
+def UltrametricPotentials.Moments.Collapse.Example.flat : Vary.Config :=
+fun i => (if i = 1 ∨ i = 3 then 1 else -1, 0)
+UltrametricPotentials.Moments.Collapse.Example.zero_fan : Perturb.fanDist Collapse.Example.origin 3 1 3 = 0
+UltrametricPotentials.Moments.Collapse.Example.distance_four : Perturb.fanDist Collapse.Example.flat 3 1 3 = 4
+UltrametricPotentials.Moments.Collapse.Example.equality_case :
+  Collapse.Example.flat 1 = Collapse.Example.flat 3 ∧
+    Collapse.maxMove 3 Collapse.Example.origin Collapse.Example.flat = 1 ∧
+      Finset.card (Collapse.fanFaces 3) = 2 ∧
+        |Collapse.cornerDist (Collapse.fanFaces 3) 3 Collapse.Example.origin 1 3 -
+              Collapse.cornerDist (Collapse.fanFaces 3) 3 Collapse.Example.flat 1 3| =
+          2 * ↑(Finset.card (Collapse.fanFaces 3)) * Collapse.maxMove 3 Collapse.Example.origin Collapse.Example.flat
+'UltrametricPotentials.Moments.Collapse.Steps.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Budget.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Budget.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.shortcuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Joined.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Joined.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Joined.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.reverse_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Joined.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.joined_of_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Moves.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Moves.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Steps.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.travel_one_way' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.travel_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.travel_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.travel_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.travel_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.travel_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.square_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.displacement_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.point_displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.indices_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.le_maxMove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.maxMove_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.maxMove_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.intrinsic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.intrinsic_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.corner_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.simplex_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.count_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.corner_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.to_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.to_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.same_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.section_5_1_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.section_5_1_eps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.projection_dist' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.projection_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.projection_onto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.face_distance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Boundary.quotient_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.delta_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.length_of_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.nearby_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.uniform_on_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.disk_uniformContinuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.vertices_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.disk_uniform_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.quotient_uniform_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.corner_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.corner_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.corner_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.objective_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.tiebreak_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.bounds_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.placement_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.original_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_distance_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.fan_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.zero_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.first_coordinate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.second_coordinate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.step_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.test_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.distance_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Collapse.Example.equality_case' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

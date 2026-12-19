@@ -1,0 +1,362 @@
+structure UltrametricPotentials.Moments.Indexed.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} (D : X → Plane)
+  (C : Finset X) (F : Finset (Set X)) (v : ℕ → X) (T : Triangulation (D ∘ v) n) : Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Moments.Indexed.disk : Intrinsic.Polygon D C F
+  UltrametricPotentials.Moments.Indexed.marks : ∀ (x : X), x ∈ C ↔ ∃ a ≤ n, v a = x
+  UltrametricPotentials.Moments.Indexed.distinct : ∀ i ≤ n, ∀ j ≤ n, v i = v j → i = j
+  UltrametricPotentials.Moments.Indexed.bound : ∀ {l r : ℕ}, T.edge l r → r ≤ n
+  UltrametricPotentials.Moments.Indexed.edge : ∀ {l r : ℕ}, T.edge l r → l < r → ∃ W ∈ F, v l ∈ W ∧ v r ∈ W
+  UltrametricPotentials.Moments.Indexed.order : ∀ {l r : ℕ},
+      T.edge l r → ∀ W ∈ F, InsideArc l r v W → ∀ b ≤ n, v b ∈ W → l ≤ b ∧ b ≤ r
+  UltrametricPotentials.Moments.Indexed.extreme : ∀ W ∈ F,
+      ∀ a ∈ C, ∀ b ∈ C, ∀ c ∈ C, a ∈ W → b ∈ W → c ∈ W → a ≠ b → c ≠ a → c ≠ b → area (D a) (D b) (D c) ≠ 0
+  UltrametricPotentials.Moments.Indexed.common : ∀ U ∈ F,
+      ∀ W ∈ F, U ≠ W → ∀ z ∈ U ∩ W, ∃ a ∈ C, ∃ b ∈ C, a ∈ U ∩ W ∧ b ∈ U ∩ W ∧ dist a b = dist a z + dist z b
+constructor:
+  UltrametricPotentials.Moments.Indexed.mk.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane} {C : Finset X}
+    {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} (disk : Intrinsic.Polygon D C F)
+    (marks : ∀ (x : X), x ∈ C ↔ ∃ a ≤ n, v a = x) (distinct : ∀ i ≤ n, ∀ j ≤ n, v i = v j → i = j)
+    (bound : ∀ {l r : ℕ}, T.edge l r → r ≤ n) (edge : ∀ {l r : ℕ}, T.edge l r → l < r → ∃ W ∈ F, v l ∈ W ∧ v r ∈ W)
+    (order : ∀ {l r : ℕ}, T.edge l r → ∀ W ∈ F, InsideArc l r v W → ∀ b ≤ n, v b ∈ W → l ≤ b ∧ b ≤ r)
+    (extreme :
+      ∀ W ∈ F, ∀ a ∈ C, ∀ b ∈ C, ∀ c ∈ C, a ∈ W → b ∈ W → c ∈ W → a ≠ b → c ≠ a → c ≠ b → area (D a) (D b) (D c) ≠ 0)
+    (common :
+      ∀ U ∈ F, ∀ W ∈ F, U ≠ W → ∀ z ∈ U ∩ W, ∃ a ∈ C, ∃ b ∈ C, a ∈ U ∩ W ∧ b ∈ U ∩ W ∧ dist a b = dist a z + dist z b) :
+    Indexed D C F v T
+structure UltrametricPotentials.Moments.Vary.Triangle.{u_1} {X : Type u_1} (D : X → Plane) (v : ℕ → X) (n : ℕ)
+  (W : Set X) (i j k : ℕ) : Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Moments.Vary.Triangle.bounds : i ≤ n ∧ j ≤ n ∧ k ≤ n
+  UltrametricPotentials.Moments.Vary.Triangle.marks : ∀ l ≤ n, v l ∈ W ↔ l = i ∨ l = j ∨ l = k
+  UltrametricPotentials.Moments.Vary.Triangle.positive : 0 < area (D (v i)) (D (v j)) (D (v k))
+  UltrametricPotentials.Moments.Vary.Triangle.covers : ∀ x ∈ W,
+      ∃ s t, 0 ≤ s ∧ 0 ≤ t ∧ s + t ≤ 1 ∧ D x = Vary.mix3 (D (v i)) (D (v j)) (D (v k)) s t
+constructor:
+  UltrametricPotentials.Moments.Vary.Triangle.mk.{u_1} {X : Type u_1} {D : X → Plane} {v : ℕ → X} {n : ℕ} {W : Set X}
+    {i j k : ℕ} (bounds : i ≤ n ∧ j ≤ n ∧ k ≤ n) (marks : ∀ l ≤ n, v l ∈ W ↔ l = i ∨ l = j ∨ l = k)
+    (positive : 0 < area (D (v i)) (D (v j)) (D (v k)))
+    (covers : ∀ x ∈ W, ∃ s t, 0 ≤ s ∧ 0 ≤ t ∧ s + t ≤ 1 ∧ D x = Vary.mix3 (D (v i)) (D (v j)) (D (v k)) s t) :
+    Vary.Triangle D v n W i j k
+def UltrametricPotentials.Moments.Vary.Triangular.{u_1} : {X : Type u_1} →
+  (X → Plane) → (ℕ → X) → ℕ → Finset (Set X) → Prop :=
+fun {X} D v n F => ∀ W ∈ F, ∃ i j k, Vary.Triangle D v n W i j k
+def UltrametricPotentials.Moments.Vary.Placement.{u_1} : {X : Type u_1} →
+  (X → Plane) → (ℕ → X) → ℕ → Finset (Set X) → Vary.Config → (X → Plane) → Prop :=
+fun {X} D v n F p E =>
+  (∀ i ≤ n, E (v i) = p i) ∧
+    ∀ W ∈ F, ∀ a ∈ W, ∀ b ∈ W, ∀ x ∈ W, ∀ t ∈ Set.Icc 0 1, D x = point (D a) (D b) t → E x = point (E a) (E b) t
+inductive UltrametricPotentials.Moments.Vary.Path.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (X → Plane) → X → X → ℝ → Prop
+number of parameters: 4
+constructors:
+UltrametricPotentials.Moments.Vary.Path.start : ∀ {X : Type u_1} {F : Finset (Set X)} {E : X → Plane} {a : X},
+  Vary.Path F E a a 0
+UltrametricPotentials.Moments.Vary.Path.step : ∀ {X : Type u_1} {F : Finset (Set X)} {E : X → Plane} {a x y : X} {l : ℝ}
+  {W : Set X}, Vary.Path F E a x l → W ∈ F → x ∈ W → y ∈ W → Vary.Path F E a y (l + Perturb.length (E x) (E y))
+def UltrametricPotentials.Moments.Vary.travel.{u_1} : {X : Type u_1} → Finset (Set X) → (X → Plane) → X → X → ℝ :=
+fun {X} F E a b => sInf {r | Vary.Path F E a b r}
+def UltrametricPotentials.Moments.Vary.Preserves : ℕ → Vary.Config → Vary.Config → Prop :=
+fun n p y => ∀ i ≤ n, ∀ j ≤ n, ∀ k ≤ n, 0 < area (p i) (p j) (p k) → 0 < area (y i) (y j) (y k)
+def UltrametricPotentials.Moments.Vary.distances.{u_1} : {X : Type u_1} →
+  Finset (Set X) → (ℕ → X) → (X → Plane) → ℕ → ℕ → ℝ :=
+fun {X} F v E i j => Vary.travel F E (v i) (v j)
+def UltrametricPotentials.Moments.Vary.LocalMinimum.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] →
+    (X → Plane) → Finset (Set X) → (ℕ → X) → ℕ → Moments.Table → Moments.Table → Moments.Table → Prop :=
+fun {X} [MetricSpace X] D F v n d cap w =>
+  ∀ᶠ (p : Vary.Config) in nhds (D ∘ v),
+    p 0 = D (v 0) →
+      Vary.Preserves n (D ∘ v) p →
+        ∀ (E : X → Plane),
+          Vary.Placement D v n F p E →
+            Perturb.Within n d cap (Vary.distances F v E) →
+              Perturb.objective n w (Perturb.corners v) ≤ Perturb.objective n w (Vary.distances F v E)
+def UltrametricPotentials.Moments.Perturb.Selected : ℕ →
+  Moments.Table → Moments.Table → Moments.Table → Moments.Table → Plane → Prop :=
+fun n b cap w d root =>
+  ∀ (q : ℕ → Plane),
+    q 0 = root →
+      Perturb.FeasibleFan n b cap q →
+        Perturb.objective n w d ≤ Perturb.objective n w (Perturb.fanDist q n) ∧
+          (Perturb.objective n w (Perturb.fanDist q n) = Perturb.objective n w d →
+            d 0 2 ^ 2 ≤ Perturb.fanDist q n 0 2 ^ 2)
+def UltrametricPotentials.Moments.Perturb.Within : ℕ → Moments.Table → Moments.Table → Moments.Table → Prop :=
+fun n b cap d => ∀ (i j : ℕ), i < j → j ≤ n → b i j ≤ d i j ∧ (Perturb.IsSide n i j → d i j ≤ cap i j)
+def UltrametricPotentials.Moments.Perturb.Slack : ℕ → Moments.Table → Moments.Table → Prop :=
+fun n b d => ∀ (i j : ℕ), i < j → j ≤ n → ¬Perturb.IsSide n i j → b i j < d i j
+def UltrametricPotentials.Moments.PositiveWeights : ℕ → Moments.Table → Prop :=
+fun n w => ∀ (i j : ℕ), i < j → j ≤ n → 0 < w i j
+def UltrametricPotentials.Moments.Perturb.objective : ℕ → Moments.Table → Moments.Table → ℝ :=
+fun n w d => ∑ ij ∈ pairs n, w ij.1 ij.2 * d ij.1 ij.2 ^ 2
+UltrametricPotentials.Moments.Vary.placement_unique.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} (M : Indexed D C F v T)
+  (faces : Vary.Triangular D v n F) (p : Vary.Config) : ∃! E, Vary.Placement D v n F p E
+UltrametricPotentials.Moments.Vary.original_travel.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} (M : Indexed D C F v T) (a b : X) :
+  Vary.travel F D a b = dist a b
+UltrametricPotentials.Moments.Vary.travel_lower.{u_1} {X : Type u_1} [MetricSpace X] {E : X → Plane}
+  {F : Finset (Set X)} (tree : Intrinsic.Assembly F Set.univ) {δ : ℝ} (pos : 0 ≤ δ)
+  (loss : ∀ W ∈ F, ∀ x ∈ W, ∀ y ∈ W, dist x y ≤ Perturb.length (E x) (E y) + δ) (a b : X) :
+  dist a b - ↑F.card * δ ≤ Vary.travel F E a b
+def UltrametricPotentials.Moments.Vary.Rate : (ℝ → ℝ) → ℝ → ℝ → Prop :=
+fun f a b => ∃ g, ContinuousAt g 0 ∧ g 0 = b ∧ ∀ᶠ (t : ℝ) in nhds 0, f t = a + t * g t
+def UltrametricPotentials.Moments.Vary.Jet : (ℝ → Vary.Config) → Vary.Config → Vary.Config → Prop :=
+fun f p u => ∀ (i : ℕ), Vary.Vel (fun t => f t i) (p i) (u i)
+def UltrametricPotentials.Moments.Vary.change : Vary.Config → Vary.Config → ℕ → ℕ → ℝ :=
+fun p u i j => Vary.ds (p i) (p j) (u i) (u j)
+def UltrametricPotentials.Moments.Vary.Matches : Vary.Config → Vary.Config → ℕ → Moments.Table → Prop :=
+fun p u n m => ∀ (i j : ℕ), i < j → j ≤ n → Perturb.IsSide n i j → Vary.change p u i j = m i j
+def UltrametricPotentials.Moments.Vary.Tracks : Vary.Config → ℕ → Moments.Table → (ℝ → Vary.Config) → Prop :=
+fun p n m q => ∀ (i j : ℕ), i < j → j ≤ n → Perturb.IsSide n i j → Vary.Exact p m i j (fun t => q t i) fun t => q t j
+def UltrametricPotentials.Moments.Vary.work : Vary.Config → ℕ → Moments.Table → Vary.Config → ℝ :=
+fun p n σ u => ∑ e ∈ pairs n, σ e.1 e.2 * Vary.change p u e.1 e.2
+def UltrametricPotentials.Moments.RoutePiece.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset X → X → X → X → X → Prop :=
+fun {X} [MetricSpace X] C a b x y =>
+  Clear C x y ∧ x ≠ y ∧ (dist a b = dist a x + dist x y + dist y b ∨ dist a b = dist a y + dist y x + dist x b)
+def UltrametricPotentials.Moments.coefficient.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset X → (ℕ → X) → Moments.Table → ℕ → ℕ → ℕ × ℕ → ℝ :=
+fun {X} [MetricSpace X] C v w i j uv =>
+  if RoutePiece C (v uv.1) (v uv.2) (v i) (v j) then w uv.1 uv.2 * dist (v uv.1) (v uv.2) / dist (v i) (v j) else 0
+def UltrametricPotentials.Moments.tau.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset X → (ℕ → X) → ℕ → Moments.Table → ℕ → ℕ → ℝ :=
+fun {X} [MetricSpace X] C v n w i j => ∑ uv ∈ pairs n, coefficient C v w i j uv
+def UltrametricPotentials.Moments.routedStress.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → Finset X → (ℕ → X) → ℕ → Moments.Table → Moments.Table → ℕ → ℕ → ℝ :=
+fun {X} [MetricSpace X] C v n w η a b =>
+  let i := min a b;
+  let j := max a b;
+  tau C v n w i j - if i + 1 = j ∨ i = 0 ∧ j = n then η i j else 0
+UltrametricPotentials.Moments.Vary.Regular.onto {p : Vary.Config} {n : ℕ} (r : Vary.Regular p n) (m : Moments.Table) :
+  ∃ x, Vary.Matches p x n m
+UltrametricPotentials.Moments.Vary.Regular.realize {p u : Vary.Config} {n : ℕ} {m : Moments.Table}
+  (r : Vary.Regular p n) (h : Vary.Matches p u n m) : ∃ q, Vary.Jet q p u ∧ Vary.Tracks p n m q
+UltrametricPotentials.Moments.Vary.slope_split (x y u w z : Plane) {d t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
+  Vary.ds x (Intrinsic.lin (1 - t) t x y) u w / (2 * (t * d)) +
+      Vary.ds (Intrinsic.lin (1 - t) t x y) y w z / (2 * ((1 - t) * d)) =
+    Vary.ds x y u z / (2 * d)
+UltrametricPotentials.Moments.Vary.route_major.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D U : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {Q : ℝ → X → Plane} {a b : X}
+  (M : Indexed D C F v T) (motion : ∀ (x : X), Vary.Vel (fun t => Q t x) (D x) (U x)) (ha : a ∈ C) (hb : b ∈ C)
+  (ne : a ≠ b) : Vary.Major F Q a b (Vary.routeRate D U C v n a b)
+UltrametricPotentials.Moments.Vary.energy_major.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {u : Vary.Config} {q : ℝ → Vary.Config}
+  {w : Moments.Table} (M : Indexed D C F v T) (B : Vary.Coordinates D v n) (pos : PositiveWeights n w)
+  (h : Vary.Jet q (D ∘ v) u) :
+  ∃ g,
+    Vary.Rate g (Perturb.objective n w (Perturb.corners v)) (Vary.work (D ∘ v) n (tau C v n w) u) ∧
+      ∀ (t : ℝ), Perturb.objective n w (B.table F (q t)) ≤ g t
+UltrametricPotentials.Moments.Vary.minimum_test.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {u : Vary.Config}
+  {m d cap w : Moments.Table} {B : Vary.Coordinates D v n} (M : Indexed D C F v T) (size : 2 ≤ n)
+  (pos : PositiveWeights n w) (old : Perturb.Within n d cap (Perturb.corners v))
+  (slack : Perturb.Slack n d (Perturb.corners v)) (minim : Vary.Minimum B F d cap w) (vel : Vary.Matches (D ∘ v) u n m)
+  (allowed : Vary.Allowed (D ∘ v) n d m) :
+  ∃ g,
+    Vary.Rate g (Perturb.objective n w (Perturb.corners v)) (Vary.work (D ∘ v) n (tau C v n w) u) ∧
+      ∀ᶠ (t : ℝ) in nhds 0, (0 < t ∨ m = fun x x => 0) → Perturb.objective n w (Perturb.corners v) ≤ g t
+UltrametricPotentials.Moments.Vary.multipliers {n : ℕ} {p : Vary.Config} {τ b : Moments.Table} (r : Vary.Regular p n)
+  (tests : Vary.Tests p n b τ) :
+  ∃ η,
+    (∀ (u : Vary.Config), Vary.work p n (Vary.correction n τ η) u = 0) ∧
+      ∀ e ∈ Vary.edges n, b e.1 e.2 < Perturb.lengths p e.1 e.2 → η e.1 e.2 ≤ 0
+def UltrametricPotentials.Moments.Stationary : (ℕ → Plane) → ℕ → Moments.Table → Prop :=
+fun p n σ => ∀ (u : ℕ → Plane), firstVariation p n σ u = 0
+def UltrametricPotentials.Moments.Vary.Sign.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → (ℕ → X) → ℕ → Moments.Table → Moments.Table → Prop :=
+fun {X} [MetricSpace X] v n d η =>
+  ∀ (i j : ℕ), i < j → j ≤ n → Perturb.IsSide n i j → d i j < Perturb.corners v i j → η i j ≤ 0
+structure UltrametricPotentials.Moments.Equilibrium (p : ℕ → Plane) (n : ℕ) (σ : Moments.Table) : Prop
+number of parameters: 3
+fields:
+  UltrametricPotentials.Moments.Equilibrium.symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i
+  UltrametricPotentials.Moments.Equilibrium.x : ∀ i ≤ n, ∑ j ∈ vertices n, σ i j * ((p j).1 - (p i).1) = 0
+  UltrametricPotentials.Moments.Equilibrium.y : ∀ i ≤ n, ∑ j ∈ vertices n, σ i j * ((p j).2 - (p i).2) = 0
+constructor:
+  UltrametricPotentials.Moments.Equilibrium.mk {p : ℕ → Plane} {n : ℕ} {σ : Moments.Table}
+    (symm : ∀ i ≤ n, ∀ j ≤ n, σ i j = σ j i) (x : ∀ i ≤ n, ∑ j ∈ vertices n, σ i j * ((p j).1 - (p i).1) = 0)
+    (y : ∀ i ≤ n, ∑ j ∈ vertices n, σ i j * ((p j).2 - (p i).2) = 0) : Equilibrium p n σ
+def UltrametricPotentials.Moments.VisibleStress.{u_1} : {X : Type u_1} →
+  [inst : MetricSpace X] → (X → Plane) → Finset X → (ℕ → X) → ℕ → Moments.Table → Prop :=
+fun {X} [MetricSpace X] D C v n σ =>
+  ∀ (i j : ℕ),
+    i + 1 < j →
+      j ≤ n → 0 < i ∨ j < n → (VisibleDiagonal D C v n i j → 0 < σ i j) ∧ (¬VisibleDiagonal D C v n i j → σ i j = 0)
+UltrametricPotentials.Moments.Vary.stationary_at_minimum.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {d cap w : Moments.Table}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (size : 2 ≤ n) (pos : PositiveWeights n w)
+  (old : Perturb.Within n d cap (Perturb.corners v)) (slack : Perturb.Slack n d (Perturb.corners v))
+  (minim : Vary.LocalMinimum D F v n d cap w) : ∃ η, Stationary (D ∘ v) n (routedStress C v n w η) ∧ Vary.Sign v n d η
+UltrametricPotentials.Moments.Vary.equilibrium_at_minimum.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {d cap w : Moments.Table}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (size : 2 ≤ n) (pos : PositiveWeights n w)
+  (old : Perturb.Within n d cap (Perturb.corners v)) (slack : Perturb.Slack n d (Perturb.corners v))
+  (minim : Vary.LocalMinimum D F v n d cap w) :
+  ∃ η,
+    Vary.Sign v n d η ∧
+      Equilibrium (D ∘ v) n (routedStress C v n w η) ∧
+        VisibleStress D C v n (routedStress C v n w η) ∧
+          ∀ (i j : ℕ),
+            i < j → j ≤ n → Perturb.IsSide n i j → d i j < Perturb.corners v i j → 0 < routedStress C v n w η i j
+UltrametricPotentials.Moments.Vary.angles_and_sides.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {d cap w : Moments.Table}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (size : 2 ≤ n) (pos : PositiveWeights n w)
+  (old : Perturb.Within n d cap (Perturb.corners v)) (slack : Perturb.Slack n d (Perturb.corners v))
+  (minim : Vary.LocalMinimum D F v n d cap w) :
+  (∀ (a : ℕ) (ha : a ≤ n), 0 < cornerAngle M size a ha ∧ cornerAngle M size a ha < Real.pi) ∧
+    ∀ (i j : ℕ), i < j → j ≤ n → Perturb.IsSide n i j → Perturb.corners v i j = d i j
+UltrametricPotentials.Moments.Vary.selected_active.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {d cap w : Moments.Table}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (size : 3 ≤ n) (pos : PositiveWeights n w)
+  (old : Perturb.Within n d cap (Perturb.corners v)) (minim : Vary.LocalMinimum D F v n d cap w)
+  (selected : Perturb.Selected n d cap w (Perturb.corners v) (D (v 0))) : Perturb.Active n d (Perturb.corners v)
+def UltrametricPotentials.Moments.Vary.UltraBounds : ℕ → Moments.Table → Prop :=
+fun n d => (∀ i ≤ n, ∀ j ≤ n, d i j = d j i) ∧ ∀ i ≤ n, ∀ j ≤ n, ∀ k ≤ n, d i j ≤ max (d i k) (d k j)
+UltrametricPotentials.Moments.Vary.selected_visible.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {D : X → Plane}
+  {C : Finset X} {F : Finset (Set X)} {v : ℕ → X} {T : Triangulation (D ∘ v) n} {d cap w : Moments.Table}
+  (M : Indexed D C F v T) (faces : Vary.Triangular D v n F) (size : 3 ≤ n) (pos : PositiveWeights n w)
+  (ultra : Vary.UltraBounds n d) (old : Perturb.Within n d cap (Perturb.corners v))
+  (minim : Vary.LocalMinimum D F v n d cap w) (selected : Perturb.Selected n d cap w (Perturb.corners v) (D (v 0))) :
+  ∃ i j, i + 1 < j ∧ j ≤ n ∧ (0 < i ∨ j < n) ∧ Perturb.corners v i j = d i j ∧ VisibleDiagonal D C v n i j
+'UltrametricPotentials.Moments.Vary.rc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.min_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Rate.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Vel.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Vel.cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Vel.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Vel.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Vel.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Jet.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Jet.cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Jet.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.ds_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Vel.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Smooth.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.triangle_velocity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.linear_vel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.stretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.extend_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.extend_velocity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.two_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.close_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Goal.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Goal.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.fwd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.closing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.arm_goal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.arm_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Regular.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Regular.onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Regular.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.ear_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.side_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.regular_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.work_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.match_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.work_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.kill_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.multipliers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.work_eq_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Path.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Path.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.oneStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Path.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.sameCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.travel_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Path.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.travel_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.mean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Major.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Major.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.slope_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.straight_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.straight_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.on_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.line_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Chain.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Chain.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Chain.extend_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Chain.extend_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.routed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.routed_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.routed_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.cut_smaller' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.interior_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.route_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.route_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.route_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.route_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.route_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.original_travel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Coordinates.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.collect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.energy_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Jet.orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.anchor_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Jet.anchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.tracks_anchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.work_relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.old_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.new_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.minimum_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.tests_of_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.first_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.slack_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.active_of_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.side_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.boundary_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.tight_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.chart_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.chart_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.node_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.node_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.node_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Triangle.vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Triangle.evaluate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.charts_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.place_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.coordinates_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.nested_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Placement.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.Placement.evaluate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.placement_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.local_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.stationary_at_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.equilibrium_at_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.angles_and_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.selected_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.tight_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Vary.selected_visible' depends on axioms: [propext, Classical.choice, Quot.sound]

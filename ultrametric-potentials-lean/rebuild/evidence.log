@@ -1,0 +1,8 @@
+PASS   367 fresh nonempty compiled objects match the 367 roots
+'UltrametricPotentials.CheckSquare22.paper_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Project modules 367, distinct external imports 30
+Duplicate entries 13, unsafe or partial entries excluded 1042
+Replaying 6364 distinct constants
+Kernel replay passed
+Axioms across all replayed constants: [Quot.sound, Classical.choice, propext]
+PASS   additional direct replay matched the distributed record byte for byte

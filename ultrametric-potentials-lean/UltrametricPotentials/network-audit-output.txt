@@ -1,0 +1,410 @@
+UltrametricPotentials.theorem11 : Theorem11
+@[reducible] def UltrametricPotentials.Network.Group : ℕ → Type :=
+fun n => Finset (Fin n)
+def UltrametricPotentials.Network.grid : {n : ℕ} → Table n → Finset ℝ :=
+fun {n} b => {x ∈ Finset.image (fun e => b e.1 e.2) (Finset.univ ×ˢ Finset.univ) | 0 < x}
+def UltrametricPotentials.Network.prev : {n : ℕ} → Table n → ℝ → ℝ :=
+fun {n} b r => (insert 0 ({x ∈ grid b | x < r})).max' ⋯
+def UltrametricPotentials.Network.width : {n : ℕ} → Table n → ℝ → ℝ :=
+fun {n} b r => r - prev b r
+def UltrametricPotentials.Network.areaSum : {n : ℕ} → Table n → (ℝ → ℝ) → ℝ :=
+fun {n} b f => ∑ t ∈ grid b, width b t * f t
+def UltrametricPotentials.Network.classes : {n : ℕ} → Table n → ℝ → Network.Group n → Finset (Network.Group n) :=
+fun {n} b r A => Finset.image (ball b r) A
+def UltrametricPotentials.Network.heightSum : {n : ℕ} → Table n → Network.Group n → ℝ :=
+fun {n} b A => areaSum b fun t => ↑(classes b t A).card - 1
+inductive UltrametricPotentials.Network.Tree.{u_1} : {X : Type u_1} →
+  [inst : DecidableEq X] → (X → X → ℝ) → Finset X → ℝ → Prop
+number of parameters: 3
+constructors:
+UltrametricPotentials.Network.Tree.one : ∀ {X : Type u_1} [inst : DecidableEq X] {d : X → X → ℝ} (x : X),
+  Network.Tree d {x} 0
+UltrametricPotentials.Network.Tree.grow : ∀ {X : Type u_1} [inst : DecidableEq X] {d : X → X → ℝ} {A : Finset X} {l : ℝ}
+  (x y : X), Network.Tree d A l → x ∈ A → y ∉ A → Network.Tree d (insert y A) (l + d x y)
+def UltrametricPotentials.Network.mst.{u_1} : {X : Type u_1} → [inst : DecidableEq X] → (X → X → ℝ) → Finset X → ℝ :=
+fun {X} [DecidableEq X] d T => sInf {l | Network.Tree d T l}
+def UltrametricPotentials.Network.Spans.{u_1} : {X : Type u_1} → Finset X → Finset (X × X) → Prop :=
+fun {X} T E => ∀ (A : Finset X), (∃ x ∈ T, x ∈ A) → ¬T ⊆ A → ∃ e ∈ E, e.1 ∈ A ∧ e.2 ∉ A ∨ e.2 ∈ A ∧ e.1 ∉ A
+def UltrametricPotentials.Network.length.{u_1} : {X : Type u_1} → (X → X → ℝ) → Finset (X × X) → ℝ :=
+fun {X} d E => ∑ e ∈ E, d e.1 e.2
+def UltrametricPotentials.Network.steiner.{u_1} : {X : Type u_1} → (X → X → ℝ) → Finset X → ℝ :=
+fun {X} d T => sInf {l | ∃ E, Spans T E ∧ l = length d E}
+def UltrametricPotentials.Network.linked.{u_1} : {X : Type u_1} → Finset (X × X) → X → X → Prop :=
+fun {X} E => Relation.ReflTransGen fun x y => (x, y) ∈ E ∨ (y, x) ∈ E
+def UltrametricPotentials.Network.M : {n : ℕ} → Sites n → ℝ :=
+fun {n} p => mst (siteDist p) Finset.univ
+def UltrametricPotentials.Network.S : {n : ℕ} → Sites n → ℝ :=
+fun {n} p => steiner euclidean (Finset.image p Finset.univ)
+def UltrametricPotentials.Network.siteDist : {n : ℕ} → Sites n → Table n :=
+fun {n} p i j => euclidean (p i) (p j)
+def UltrametricPotentials.Network.bar : Plane × Plane → Set Plane :=
+fun e => segment ℝ e.1 e.2
+def UltrametricPotentials.Network.wire : Edges → Set Plane :=
+fun E => ⋃ e ∈ ↑E, bar e
+def UltrametricPotentials.Network.wireLength : Finset Plane → ℝ :=
+fun T => sInf {l | ∃ E, IsPreconnected (wire E) ∧ ↑T ⊆ wire E ∧ l = length euclidean E}
+def UltrametricPotentials.Network.tau : {n : ℕ} → Network.Group n → Network.Group n → ℝ :=
+fun {n} C A => if Disjoint C A then 0 else if C ⊆ A then 1 else 1 / 2
+def UltrametricPotentials.Network.price : {n : ℕ} → Network.Group n → Network.Group n → Fin n → ℝ :=
+fun {n} C A i => if i ∈ C then 0 else tau C A
+def UltrametricPotentials.Network.charge : {n : ℕ} → Table n → Network.Group n → Fin n → ℝ :=
+fun {n} b A i => -areaSum b (rate b A i)
+structure UltrametricPotentials.Network.Law.{u_1} {n : ℕ} {X : Type u_1} (d : X → X → ℝ) (H : ℝ)
+  (P : Network.Group n → X → ℝ) : Prop
+number of parameters: 5
+fields:
+  UltrametricPotentials.Network.Law.empty : ∀ (x : X), P ∅ x = 0
+  UltrametricPotentials.Network.Law.total : ∀ (x : X), P Finset.univ x = -H
+  UltrametricPotentials.Network.Law.merge : ∀ (A B : Network.Group n) (x : X), P A x + P B x ≤ P (A ∪ B) x
+  UltrametricPotentials.Network.Law.step : ∀ (A : Network.Group n) (x y : X), P A y - P A x ≤ K * d x y
+constructor:
+  UltrametricPotentials.Network.Law.mk.{u_1} {n : ℕ} {X : Type u_1} {d : X → X → ℝ} {H : ℝ}
+    {P : Network.Group n → X → ℝ} (empty : ∀ (x : X), P ∅ x = 0) (total : ∀ (x : X), P Finset.univ x = -H)
+    (merge : ∀ (A B : Network.Group n) (x : X), P A x + P B x ≤ P (A ∪ B) x)
+    (step : ∀ (A : Network.Group n) (x y : X), P A y - P A x ≤ K * d x y) : Law d H P
+def UltrametricPotentials.Network.mix.{u_1} : {n m : ℕ} →
+  {X : Type u_1} → Table n → (Fin m → Fin n) → (X → Weights m) → Network.Group n → X → ℝ :=
+fun {n m} {X} b ι φ A x => ∑ k, charge b A (ι k) * φ x k
+def UltrametricPotentials.Network.K : ℝ :=
+2 / √3
+def UltrametricPotentials.Network.delta : {n : ℕ} → Sites n → Fin n → ℝ :=
+fun {n} p v => sInf (siteDist p v '' ↑(others v))
+def UltrametricPotentials.Network.gamma : {n : ℕ} → Table n → Weights n → Network.Group n → Network.Group n → ℝ :=
+fun {n} b z A B =>
+  ∑ t ∈ grid b, ∑ C ∈ classes b t Finset.univ, (width b t * if triple C A B then 1 / 2 else 0) * (1 - ∑ i ∈ C, z i)
+def UltrametricPotentials.Network.ForkData.{u_1} : {n : ℕ} →
+  {Y : Type u_1} →
+    [inst : Fintype Y] →
+      [inst : DecidableEq Y] → Sites n → Y → (Y → Y) → (Y → Plane) → (Y → Network.Group n) → (Y → Y) → (Y → Y) → Prop :=
+fun {n} {Y} [Fintype Y] [DecidableEq Y] p o parent x B a c =>
+  B o = Finset.univ ∧
+    ∀ (v : Y),
+      (kids o parent v = ∅ ∧ ∃ i, B v = {i} ∧ x v = p i) ∨
+        a v ≠ c v ∧
+          Disjoint (B (a v)) (B (c v)) ∧
+            (kids o parent v = {a v, c v} ∧ B v = B (a v) ∪ B (c v) ∨
+              v = o ∧ ∃ w, a v ≠ w ∧ c v ≠ w ∧ kids o parent v = {a v, c v, w} ∧ B w = (B (a v) ∪ B (c v))ᶜ)
+def UltrametricPotentials.Network.correction.{u_1} : {n : ℕ} →
+  {Y : Type u_1} →
+    [inst : Fintype Y] →
+      [inst : DecidableEq Y] →
+        Table n → Coordinates n → Y → (Y → Y) → (Y → Plane) → (Y → Network.Group n) → (Y → Y) → (Y → Y) → ℝ :=
+fun {n} {Y} [Fintype Y] [DecidableEq Y] b φ o parent x B a c =>
+  ∑ v ∈ {v | (kids o parent v).Nonempty}, gamma b (φ (x v)) (B (a v)) (B (c v))
+def UltrametricPotentials.Network.Bottleneck : {n : ℕ} → Table n → Table n → Prop :=
+fun {n} d b => ∀ (i j : Fin n), IsLeast {r | 0 ≤ r ∧ chain d r i j} (b i j)
+UltrametricPotentials.Network.partition_time {n : ℕ} {b : Table n} (u : PositiveUltra b) {t : ℝ} (ht : 0 ≤ t) :
+  (∃ r ∈ grid b, prev b r ≤ t ∧ t < r ∧ ∀ (i : Fin n), closedCell b t i = ball b r i) ∨
+    ∀ (i : Fin n), closedCell b t i = Finset.univ
+UltrametricPotentials.Network.layer {n : ℕ} {b : Table n} (u : PositiveUltra b) (i j : Fin n) :
+  (areaSum b fun t => if t ≤ b i j then 1 else 0) = b i j
+UltrametricPotentials.Network.mst_threshold {n : ℕ} {b : Table n} {es : List (Fin n × Fin n)} {p : Sites n}
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (t : ℝ) (ht : 0 ≤ t)
+  (tr : Record (siteDist p) Finset.univ (mst (siteDist p) Finset.univ) es) :
+  (List.filter (fun a => decide (t < siteDist p a.1 a.2)) es).length + 1 =
+    (Finset.image (fun i => {j | Reach p (t ^ 2) i j}) Finset.univ).card
+UltrametricPotentials.Network.ultra_mst {n : ℕ} {b : Table n} {T : Network.Group n} (u : PositiveUltra b)
+  (ne : Finset.Nonempty T) : mst b T = heightSum b T
+UltrametricPotentials.Network.plane_mst {n : ℕ} {b : Table n} {p : Sites n} (hp : Function.Injective p)
+  (hb : IsBottleneck p b) (hn : 0 < n) : mst (siteDist p) Finset.univ = heightSum b Finset.univ
+UltrametricPotentials.Network.signed_sum {n : ℕ} {b : Table n} (u : PositiveUltra b) (D : Cut n) (i : Fin n) :
+  (areaSum b fun t => tau (ball b t i) D.side - 1 / 2) = signed b D i
+UltrametricPotentials.Network.offset {n : ℕ} {b : Table n} (u : PositiveUltra b) (D : Cut n) :
+  ∃ c, ∀ (i : Fin n), charge b D.side i = signed b D i + c
+UltrametricPotentials.Network.charge_branch {n : ℕ} (b : Table n) (A B : Network.Group n) (i : Fin n) :
+  charge b A i + charge b B i ≤ charge b (A ∪ B) i
+UltrametricPotentials.Network.norm_law.{u_1} {n m : ℕ} {b : Table n} {X : Type u_1} {d : X → X → ℝ} {ι : Fin m → Fin n}
+  {φ : X → Weights m} {c : Table m} (hm : 2 ≤ m) (v : PositiveUltra c) (u : PositiveUltra b)
+  (dom : ∀ (i j : Fin m), b (ι i) (ι j) ≤ c i j) (nn : ∀ (x y : X), 0 ≤ d x y)
+  (nonneg : ∀ (x : X) (k : Fin m), 0 ≤ φ x k) (total : ∀ (x : X), ∑ k, φ x k = 1)
+  (lip : ∀ (x y : X), cutNorm c (φ x - φ y) ≤ K * d x y) : Law d (heightSum b Finset.univ) (mix b ι φ)
+UltrametricPotentials.Network.Law.absolute.{u_1} {n : ℕ} {X : Type u_1} {d : X → X → ℝ} {H : ℝ}
+  {P : Network.Group n → X → ℝ} (law : Law d H P) (sym : ∀ (x y : X), d x y = d y x) (A : Network.Group n) (x y : X) :
+  |P A x - P A y| ≤ K * d x y
+UltrametricPotentials.Network.Law.branch.{u_1, u_2} {n : ℕ} {X : Type u_1} {d : X → X → ℝ} {H : ℝ}
+  {P : Network.Group n → X → ℝ} (h : Law d H P) {Y : Type u_2} (U : Finset Y) (B : Y → Network.Group n) (x : X) :
+  ∑ a ∈ U, P (B a) x ≤ P (U.biUnion B) x
+UltrametricPotentials.Network.placed {n m : ℕ} {b : Table n} (u : PositiveUltra b) {q : Sites m} (hm : 2 ≤ m)
+  (hp : Function.Injective q) (ι : Fin m → Fin n) (dom : ∀ (i j : Fin m), b (ι i) (ι j) ≤ siteDist q i j) :
+  ∃ c,
+    IsBottleneck q c ∧
+      ∃ f,
+        IsExtension q c f ∧
+          Law euclidean (heightSum b Finset.univ) (mix b ι f) ∧
+            ∀ (i j : Fin m),
+              i ≠ j →
+                b (ι i) (ι j) = siteDist q i j →
+                  ∀ t ∈ Set.Icc 0 1,
+                    ∀ (A : Network.Group n),
+                      mix b ι f A (interpolate (q i) (q j) t) = (1 - t) * charge b A (ι i) + t * charge b A (ι j)
+UltrametricPotentials.Network.planar_law {n : ℕ} {b : Table n} {p : Sites n} {φ : Coordinates n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (hf : IsExtension p b φ) :
+  Law euclidean (mst (siteDist p) Finset.univ) (mix b id φ)
+UltrametricPotentials.Network.contact.{u_1, u_2} {n : ℕ} {X : Type u_1} {d : X → X → ℝ} {H : ℝ}
+  {P : Network.Group n → X → ℝ} [DecidableEq X] {Y : Type u_2} (h : Law d H P) (sym : ∀ (x y : X), d x y = d y x)
+  (nn : ∀ (x y : X), 0 ≤ d x y) (I : Finset Y) (ne : I.Nonempty) (a : Y → X) (B : Y → Network.Group n)
+  (all : I.biUnion B = Finset.univ) (E : Finset (X × X)) (sp : Spans (Finset.image a I) E) :
+  H + ∑ j ∈ I, P (B j) (a j) ≤ K * length d E
+UltrametricPotentials.Network.wire_contact.{u_1} {n : ℕ} {Y : Type u_1} {P : Network.Group n → Plane → ℝ} {H : ℝ}
+  (law : Law euclidean H P) (I : Finset Y) (ne : I.Nonempty) (a : Y → Plane) (B : Y → Network.Group n)
+  (all : I.biUnion B = Finset.univ) (E : Edges) (conn : IsPreconnected (wire E)) (onWire : ∀ j ∈ I, a j ∈ wire E) :
+  H + ∑ j ∈ I, P (B j) (a j) ≤ K * length euclidean E
+UltrametricPotentials.Network.planar_contact.{u_1} {n : ℕ} {b : Table n} {p : Sites n} {φ : Coordinates n}
+  {Y : Type u_1} (hn : 2 ≤ n) (hp : Function.Injective p) (hb : IsBottleneck p b) (hf : IsExtension p b φ)
+  (I : Finset Y) (ne : I.Nonempty) (a : Y → Plane) (B : Y → Network.Group n) (all : I.biUnion B = Finset.univ)
+  (E : Finset (Plane × Plane)) (sp : Spans (Finset.image a I) E) :
+  mst (siteDist p) Finset.univ + ∑ j ∈ I, mix b id φ (B j) (a j) ≤ K * length euclidean E
+UltrametricPotentials.Network.telescope.{u_1, u_2} {n : ℕ} {Y : Type u_1} {X : Type u_2} [Fintype Y] [DecidableEq Y]
+  {H : ℝ} {P : Network.Group n → X → ℝ} {d : X → X → ℝ} (h : Law d H P) (o : Y) (parent : Y → Y) (x : Y → X)
+  (B : Y → Network.Group n) (top : B o = Finset.univ) : H + ∑ v, balance o parent P x B v ≤ K * cost o parent d x
+UltrametricPotentials.Network.network_with_slack.{u_1, u_2} {n : ℕ} {Y : Type u_1} {X : Type u_2} [Fintype Y]
+  [DecidableEq Y] {H : ℝ} {P : Network.Group n → X → ℝ} {d : X → X → ℝ} (h : Law d H P) (o : Y) (parent : Y → Y)
+  (x : Y → X) (B : Y → Network.Group n) (top : B o = Finset.univ)
+  (below : ∀ (v : Y), (kids o parent v).Nonempty → B v = (kids o parent v).biUnion B) :
+  let I := {v | (kids o parent v).Nonempty};
+  (∀ v ∈ I, 0 ≤ balance o parent P x B v) ∧
+    H + ∑ v ∈ Iᶜ, P (B v) (x v) + ∑ v ∈ I, balance o parent P x B v ≤ K * cost o parent d x
+UltrametricPotentials.Network.junction.{u_1} {n : ℕ} {A B : Network.Group n} {X : Type u_1} {φ : X → Weights n}
+  (b : Table n) (h : Disjoint A B) (x : X) (total : ∑ i, φ x i = 1) :
+  mix b id φ (A ∪ B) x - (mix b id φ A x + mix b id φ B x) = gamma b (φ x) A B
+UltrametricPotentials.Network.junction_flat {n : ℕ} {b : Table n} {A B : Network.Group n} (u : PositiveUltra b)
+  (z : Weights n) (h : Disjoint A B) (eq : ∀ (i j k l : Fin n), i ≠ j → k ≠ l → b i j = b k l) : gamma b z A B = 0
+UltrametricPotentials.Network.trivalent.{u_1} {n : ℕ} {b : Table n} {p : Sites n} {φ : Coordinates n} {Y : Type u_1}
+  [Fintype Y] [DecidableEq Y] (hn : 2 ≤ n) (hp : Function.Injective p) (hb : IsBottleneck p b) (hf : IsExtension p b φ)
+  (o : Y) (parent : Y → Y) (x : Y → Plane) (B : Y → Network.Group n) (a c : Y → Y)
+  (data : ForkData p o parent x B a c) :
+  0 ≤ correction b φ o parent x B a c ∧ √3 / 2 * (M p + correction b φ o parent x B a c) ≤ cost o parent euclidean x
+UltrametricPotentials.Network.marked_edge {n : ℕ} {b : Table n} {i : Fin n} {p : Sites n} {v : Fin n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i v) {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ 1) :
+  let z := interpolate (p i) (p v) t;
+  let d := siteDist p i v;
+  let δ := delta p v;
+  √3 / 2 * (M p - min δ (euclidean z (p v) * (d + δ) / (2 * d))) ≤ steiner euclidean (marked p v z)
+UltrametricPotentials.Network.representatives {n : ℕ} {b : Table n} {R : Network.Group n} (u : PositiveUltra b)
+  (ne : Finset.Nonempty R) :
+  ∃ f,
+    (∀ (i : Fin n), f i ∈ R) ∧
+      (∀ (i j : Fin n), j ∈ R → b i (f i) ≤ b i j) ∧ ∀ (i k : Fin n), (∀ j ∈ R, b i k < b i j) → f i = f k
+UltrametricPotentials.Network.marked_charges {n : ℕ} {b : Table n} {R : Network.Group n} (u : PositiveUltra b)
+  (ne : Finset.Nonempty R) :
+  ∃ f, Finset.biUnion R (fiber f) = Finset.univ ∧ heightSum b Finset.univ + ∑ j ∈ R, charge b (fiber f j) j = mst b R
+UltrametricPotentials.Network.marked_metric.{u_1} {n : ℕ} {b : Table n} {R : Network.Group n} {X : Type u_1}
+  [DecidableEq X] {d : X → X → ℝ} (sym : ∀ (x y : X), d x y = d y x) (nn : ∀ (x y : X), 0 ≤ d x y) (u : PositiveUltra b)
+  (ne : Finset.Nonempty R) (p : Fin n → X) (φ : X → Weights n) (site : ∀ (i : Fin n), φ (p i) = vertex i)
+  (law : Law d (heightSum b Finset.univ) (mix b id φ)) : √3 / 2 * mst b R ≤ steiner d (Finset.image p R)
+UltrametricPotentials.Network.disk_marks {n : ℕ} (X : Moments.Realize.Model n) :
+  ∃ b,
+    Bottleneck (intrinsic X) b ∧
+      PositiveUltra b ∧
+        ∀ (R : Network.Group (n + 1)), Finset.Nonempty R → √3 / 2 * mst b R ≤ steiner dist (Finset.image (point X) R)
+UltrametricPotentials.Network.network_bound {n : ℕ} {p : Sites n} (hn : 2 ≤ n) (hp : Function.Injective p)
+  (E : Finset (Plane × Plane)) (sp : Spans (Finset.image p Finset.univ) E) : √3 / 2 * M p ≤ length euclidean E
+UltrametricPotentials.Network.paths_iff.{u_1} {X : Type u_1} {T : Finset X} {E : Finset (X × X)} :
+  Spans T E ↔ ∀ x ∈ T, ∀ y ∈ T, linked E x y
+UltrametricPotentials.Network.steiner_trees.{u_1} {X : Type u_1} {T : Finset X} [DecidableEq X] {d : X → X → ℝ}
+  (ne : T.Nonempty) (sym : ∀ (x y : X), d x y = d y x) (nn : ∀ (x y : X), 0 ≤ d x y) :
+  steiner d T = sInf {l | ∃ U, T ⊆ U ∧ Network.Tree d U l}
+UltrametricPotentials.Network.spanning_minimum {n : ℕ} {p : Sites n} (hp : Function.Injective p) (hn : 0 < n) :
+  IsLeast {l | ∃ F, Spans Finset.univ F ∧ l = length (siteDist p) F} (M p)
+UltrametricPotentials.Network.geometric_eq (T : Finset Plane) (ne : T.Nonempty) : wireLength T = steiner euclidean T
+UltrametricPotentials.Network.gilbert_pollak {n : ℕ} (hn : 2 ≤ n) (p : Sites n) (hp : Function.Injective p) :
+  √3 / 2 * M p ≤ S p
+UltrametricPotentials.Network.geometric_gp {n : ℕ} (hn : 2 ≤ n) (p : Sites n) (hp : Function.Injective p) :
+  √3 / 2 * M p ≤ wireLength (Finset.image p Finset.univ)
+UltrametricPotentials.Network.sharp : M triangle = 2 ∧ S triangle = √3
+UltrametricPotentials.Network.sharp_gilbert_pollak :
+  (∀ (n : ℕ), 2 ≤ n → ∀ (p : Sites n), Function.Injective p → √3 / 2 * M p ≤ S p) ∧ M triangle = 2 ∧ S triangle = √3
+UltrametricPotentials.Network.section7 {n : ℕ} (hn : 2 ≤ n) (p : Sites n) (hp : Function.Injective p) :
+  IsLeast {l | ∃ F, (∀ (i j : Fin n), linked F i j) ∧ l = ∑ e ∈ F, euclidean (p e.1) (p e.2)} (M p) ∧
+    √3 / 2 * M p ≤
+      sInf {l | ∃ E, IsPreconnected (wire E) ∧ (∀ (i : Fin n), p i ∈ wire E) ∧ l = ∑ e ∈ E, euclidean e.1 e.2}
+UltrametricPotentials.Network.marked_segment {n : ℕ} {b : Table n} {i j : Fin n} {p : Sites n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (hb : IsBottleneck p b) (e : Eligible p b i j) {z : Plane}
+  (hz : z ∈ segment ℝ (p i) (p j)) :
+  let d := siteDist p i j;
+  let δ := delta p j;
+  √3 / 2 * (M p - min δ (euclidean z (p j) * (d + δ) / (2 * d))) ≤ wireLength (marked p j z)
+UltrametricPotentials.Network.correction_flat.{u_1} {n : ℕ} {b : Table n} {Y : Type u_1} [Fintype Y] [DecidableEq Y]
+  (u : PositiveUltra b) (eq : ∀ (i j k l : Fin n), i ≠ j → k ≠ l → b i j = b k l) {p : Sites n} (φ : Coordinates n)
+  {o : Y} {parent : Y → Y} {x : Y → Plane} {B : Y → Network.Group n} {a c : Y → Y}
+  (data : ForkData p o parent x B a c) : correction b φ o parent x B a c = 0
+UltrametricPotentials.Network.mst_positive {n : ℕ} (hn : 2 ≤ n) (p : Sites n) (hp : Function.Injective p) : 0 < M p
+UltrametricPotentials.Network.steiner_ratio :
+  IsLeast {q | ∃ n, ∃ (_ : 2 ≤ n), ∃ p, Function.Injective p ∧ q = S p / M p} (√3 / 2)
+UltrametricPotentials.Network.explicit_bound {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℝ × ℝ) (hp : Function.Injective p) :
+  let d := fun x y => √((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2);
+  ∃ L,
+    0 < L ∧
+      IsLeast
+          {l |
+            ∃ F,
+              (∀ (i j : Fin n), Relation.ReflTransGen (fun x y => (x, y) ∈ F ∨ (y, x) ∈ F) i j) ∧
+                l = ∑ e ∈ F, d (p e.1) (p e.2)}
+          L ∧
+        √3 / 2 * L ≤
+          sInf
+            {l |
+              ∃ E,
+                let W := ⋃ e ∈ ↑E, segment ℝ e.1 e.2;
+                IsPreconnected W ∧ (∀ (i : Fin n), p i ∈ W) ∧ l = ∑ e ∈ E, d e.1 e.2}
+'UltrametricPotentials.Network.Group' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Network.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.grid_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.on_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.prev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.prev_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.prev_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.prev_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.width_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.areaSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.prefix_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.in_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.own' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.same_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.own_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.cell_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.heightSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Tree.some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Spans' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Network.steiner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Spans.mono' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Network.steiner_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Spans.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.height_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.height_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tree_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.prim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.ultra_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.siteDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.direct_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.plane_greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.plane_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.closedCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.closed_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.record_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tau_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tau_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tau_unused' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tau_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.rate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.charge_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.zero_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.charge_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.charge_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.first_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.signed_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.K' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Kpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mix_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mix_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mix_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.norm_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Law.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.kids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.network_with_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tau_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.charge_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.gamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.junction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.junction_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tree_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.e_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.e_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.restricted_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.one_placed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.planar_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.planar_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.M' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.singleton_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.network_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.gilbert_pollak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.linked' depends on axioms: [propext, Quot.sound]
+'UltrametricPotentials.Network.paths_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.realize_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.steiner_trees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.spanning_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.others' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.closest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.single_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.move_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.marked_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.side_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.triangle_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.spokes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.steiner_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.price_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.marked_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.marked_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Bottleneck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.intrinsic_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.disk_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.complementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.ForkData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.trivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.follows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.backwards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.union_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.split_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.bar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.split_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.distribute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.segments_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.wireLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.geometric_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.geometric_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.geometric_gp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.partition_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Law.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.placed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.wire_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.sharp_gilbert_pollak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.section7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.marked_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.correction_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.steiner_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

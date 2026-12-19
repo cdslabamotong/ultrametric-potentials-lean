@@ -1,0 +1,262 @@
+def UltrametricPotentials.Moments.Flip.SmallerCoordinates : {q : ℕ} → ℕ → Flip.LabelMetric q → Prop :=
+fun {q} n D =>
+  ∀ m < n,
+    ∀ (M : Realize.Model m) (lab : Fin (m + 1) → Fin q),
+      (∀ (x y : Fin (m + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist M.pattern.faces m M.p ↑x ↑y) →
+        ∃ φ, Flip.CoordinateMap M D lab φ
+def UltrametricPotentials.Moments.Present.Winner : {n : ℕ} →
+  Moments.Table → Moments.Table → Moments.Table → Present.Presentation n → Prop :=
+fun {n} b cap w z => z ∈ Present.family n b cap ∧ Present.Global n b cap w (Present.table z)
+def UltrametricPotentials.Moments.Present.Preferred : ℕ → Moments.Table → Moments.Table → Moments.Table → Prop :=
+fun n w d e =>
+  Perturb.objective n w d ≤ Perturb.objective n w e ∧
+    (Perturb.objective n w e = Perturb.objective n w d → d 0 2 ^ 2 ≤ e 0 2 ^ 2)
+def UltrametricPotentials.Moments.Flip.Good : {n q : ℕ} →
+  Flip.LabelMetric q → (Fin (n + 1) → Fin q) → Set (ℕ × ℕ) → Present.Presentation n → Prop :=
+fun {n q} D lab J z => ∃ ψ, Flip.QuotientWeights z.1 D lab J z.2 ψ
+def UltrametricPotentials.Moments.PositiveWeights : ℕ → Moments.Table → Prop :=
+fun n w => ∀ (i j : ℕ), i < j → j ≤ n → 0 < w i j
+UltrametricPotentials.Moments.Flip.SelectedTriangle.tight {q i j : ℕ} {D : Flip.LabelMetric q} {w cap : Moments.Table}
+  {M : Realize.Model 2} {labels : Fin 3 → Fin q}
+  (winner : Present.Winner (Flip.occurrenceCosts D labels) cap w (M.pattern, M.p)) (hw : PositiveWeights 2 w)
+  (lt : i < j) (le : j ≤ 2) :
+  Tight.Edge D.table (Flip.SelectedTriangle.site M labels i) (Flip.SelectedTriangle.site M labels j)
+UltrametricPotentials.Moments.Flip.SelectedTriangle.on_disk {q : ℕ} {D : Flip.LabelMetric q} {M : Realize.Model 2}
+  {labels : Fin 3 → Fin q} {φ : Coordinates q}
+  (h :
+    Tight.IsTriangleMap D.table (Flip.SelectedTriangle.site M labels 0) (Flip.SelectedTriangle.site M labels 1)
+      (Flip.SelectedTriangle.site M labels 2) φ) :
+  Flip.CoordinateMap M D labels (φ ∘ M.dev)
+UltrametricPotentials.Moments.Flip.SelectedTriangle.coordinates {q : ℕ} {D : Flip.LabelMetric q} {w cap : Moments.Table}
+  {M : Realize.Model 2} {labels : Fin 3 → Fin q}
+  (winner : Present.Winner (Flip.occurrenceCosts D labels) cap w (M.pattern, M.p)) (hw : PositiveWeights 2 w) :
+  ∃ φ, Flip.CoordinateMap M D labels φ
+UltrametricPotentials.Moments.Flip.positive_winner_solution {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {w cap : Moments.Table} {z : Present.Presentation n}
+  (winner : Present.Winner (Flip.occurrenceCosts D lab) cap w z) (pos : Present.StrictFaces z.1.faces z.2)
+  (hw : PositiveWeights n w) (ih : Flip.SmallerCoordinates n D) :
+  Reduce.Solution z.1 z.2 (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D)
+UltrametricPotentials.Moments.Flip.restore_reduced {n : ℕ} {T : Present.Pattern n} {p : Vary.Config}
+  {A : Reduce.Arm (Fin (n + 1))} {S : Reduce.Disk (Fin (n + 1))} (old : Reduce.Code (Reduce.index n) 0 n T.faces A)
+  (r : Reduce.Route (Reduce.place p) (Reduce.outer (Reduce.index n) n A) S) (pos : Reduce.Positive (Reduce.place p) S) :
+  ∃ H B,
+    Reduce.Code (Reduce.index n) 0 n H.faces B ∧
+      Present.StrictFaces H.faces p ∧
+        Reduce.Route (Reduce.place p) (Reduce.outer (Reduce.index n) n A) (Reduce.outer (Reduce.index n) n B)
+UltrametricPotentials.Moments.Flip.reduced_same_table {n : ℕ} {T : Present.Pattern n} {p : Vary.Config}
+  {A B : Reduce.Arm (Fin (n + 1))} {H : Present.Pattern n} (old : Reduce.Code (Reduce.index n) 0 n T.faces A)
+  (new : Reduce.Code (Reduce.index n) 0 n H.faces B)
+  (path : Reduce.Route (Reduce.place p) (Reduce.outer (Reduce.index n) n A) (Reduce.outer (Reduce.index n) n B)) :
+  Perturb.SameTable n (Collapse.cornerDist T.faces n p) (Collapse.cornerDist H.faces n p)
+UltrametricPotentials.Moments.Flip.reduced_winner {n : ℕ} {T : Present.Pattern n} {p : Vary.Config}
+  {w cap : Moments.Table} {A B : Reduce.Arm (Fin (n + 1))} {H : Present.Pattern n} {b : Moments.Table}
+  (winner : Present.Winner b cap w (T, p)) (old : Reduce.Code (Reduce.index n) 0 n T.faces A)
+  (new : Reduce.Code (Reduce.index n) 0 n H.faces B)
+  (path : Reduce.Route (Reduce.place p) (Reduce.outer (Reduce.index n) n A) (Reduce.outer (Reduce.index n) n B))
+  (pos : Present.StrictFaces H.faces p) : Present.Winner b cap w (H, p)
+UltrametricPotentials.Moments.Flip.route_solution_iff.{u_1} {n : ℕ} {T : Present.Pattern n} {p : Vary.Config}
+  {Y : Type u_1} [MetricSpace Y] {K : ℝ} {J : Reduce.Interpolation Y} {v : Fin (n + 1) → Y}
+  {u : Fin (n + 1) → Fin (n + 1) → ℝ} {A : Reduce.Arm (Fin (n + 1))} {H : Present.Pattern n}
+  {B : Reduce.Arm (Fin (n + 1))} (old : Reduce.Code (Reduce.index n) 0 n T.faces A)
+  (new : Reduce.Code (Reduce.index n) 0 n H.faces B)
+  (path : Reduce.Route (Reduce.place p) (Reduce.outer (Reduce.index n) n A) (Reduce.outer (Reduce.index n) n B))
+  (hk : 0 ≤ K) : Reduce.Solution T p v u K J ↔ Reduce.Solution H p v u K J
+UltrametricPotentials.Moments.Flip.smaller_metric_cases {n q : ℕ} {D : Flip.LabelMetric q}
+  (ih : Flip.SmallerCoordinates n D) (p : Vary.Config) (lab : Fin (n + 1) → Fin q) (size : 2 ≤ n) :
+  Reduce.MetricCases (n - 1) (Reduce.place p) (Flip.targets D lab) (Flip.costs D lab) Flip.diskK
+    (Flip.MassVector.affine D)
+UltrametricPotentials.Moments.Flip.shorter_disks {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {cap : Moments.Table} {A : Reduce.Arm (Fin (n + 1))}
+  (old : Reduce.Code (Reduce.index n) 0 n T.faces A) (ok : Present.Admissible T (Flip.occurrenceCosts D lab) cap p)
+  (ih : Flip.SmallerCoordinates n D) :
+  Reduce.Smaller (Reduce.place p) (Reduce.Ref T p) Flip.diskK
+    (Reduce.TightRule (Reduce.place p) (Flip.targets D lab) (Flip.costs D lab) (Flip.MassVector.affine D).test)
+    (Reduce.outer (Reduce.index n) n A).size
+theorem UltrametricPotentials.Moments.Flip.winner_solution : ∀ {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {w cap : Moments.Table} {z : Present.Presentation n},
+  Present.Winner (Flip.occurrenceCosts D lab) cap w z →
+    PositiveWeights n w →
+      Flip.SmallerCoordinates n D →
+        Reduce.Solution z.1 z.2 (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D) :=
+fun {n q} {D} {lab} {w cap} {z} winner hw ih =>
+  Prod.casesOn (motive := fun x =>
+    Present.Winner (Flip.occurrenceCosts D lab) cap w x →
+      Reduce.Solution x.1 x.2 (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D))
+    z
+    (fun T p winner =>
+      Exists.casesOn (Reduce.encode (Reduce.index n) T.split) fun A old =>
+        let_fun ok := Present.Winner.feasible winner;
+        Or.casesOn
+          (Reduce.reduction_step (Flip.reference_data ok) (Reduce.initial_valid old ok.left)
+            (Reduce.reference_map T p old) (Flip.shorter_disks old ok ih))
+          (fun h =>
+            Exists.casesOn h fun S h =>
+              And.casesOn h fun path right =>
+                And.casesOn right fun pos right =>
+                  Exists.casesOn (Flip.restore_reduced old path pos) fun H h =>
+                    Exists.casesOn h fun B h =>
+                      And.casesOn h fun new right =>
+                        And.casesOn right fun strict r =>
+                          let_fun best := Flip.reduced_winner winner old new r strict;
+                          (Flip.route_solution_iff old new r (LT.lt.le Flip.diskK_pos)).mpr
+                            (Flip.positive_winner_solution best strict hw ih))
+          fun solved => Flip.outer_to_solution old (LT.lt.le Flip.diskK_pos) solved)
+    winner
+UltrametricPotentials.Moments.Flip.winner_good {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n} {w : Moments.Table} {z : Present.Presentation n}
+  (winner : Present.Winner (Flip.occurrenceCosts D lab) (Flip.inputCaps X) w z) (hw : PositiveWeights n w)
+  (ih : Flip.SmallerCoordinates n D) : Flip.Good D lab (Flip.inputSides X D lab) z
+theorem UltrametricPotentials.Moments.Flip.task_B_good_minimizer : ∀ {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : Realize.Model n} {w : Moments.Table},
+  (∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y) →
+    Flip.SmallerCoordinates n D →
+      PositiveWeights n w →
+        ∃ z,
+          Present.Winner (Flip.occurrenceCosts D lab) (Flip.inputCaps X) w z ∧
+            Flip.Good D lab (Flip.inputSides X D lab) z :=
+fun {n q} {D} {lab} {X} {w} lower ih hw =>
+  Exists.casesOn (Present.exists_from_competitor (Flip.input_admissible lower) w) fun z h =>
+    Exists.intro z ⟨h, Flip.winner_good h hw ih⟩
+UltrametricPotentials.Moments.Flip.goodSquares_nonempty {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) : (Flip.goodSquares X D lab).Nonempty
+@[reducible] def UltrametricPotentials.Moments.Flip.PairVector : ℕ → Type :=
+fun n => { x // x ∈ pairs n } → ℝ
+def UltrametricPotentials.Moments.Flip.coefficientTable : {n : ℕ} → Flip.PairVector n → Moments.Table :=
+fun {n} a i j => if h : (i, j) ∈ pairs n then a ⟨(i, j), h⟩ else 0
+UltrametricPotentials.Moments.Flip.objective_dot {n : ℕ} (a : Flip.PairVector n) (z : Present.Presentation n) :
+  Perturb.objective n (Flip.coefficientTable a) (Present.table z) = a ⬝ᵥ Present.squares z
+UltrametricPotentials.Moments.Flip.winner_dot_le {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {cap : Moments.Table} {z : Present.Presentation n}
+  {a : Flip.PairVector n} (h : Present.Winner (Flip.occurrenceCosts D lab) cap (Flip.coefficientTable a) z)
+  (ok : Present.Admissible T (Flip.occurrenceCosts D lab) cap p) : a ⬝ᵥ Present.squares z ≤ a ⬝ᵥ Present.squares (T, p)
+UltrametricPotentials.Moments.Flip.task_B_vector {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) (a : Flip.PairVector n) (ha : ∀ (e : { x // x ∈ pairs n }), 0 < a e) :
+  ∃ z ∈ Flip.goodFamily D lab (Flip.inputCaps X) (Flip.inputSides X D lab),
+    IsMinOn (fun y => a ⬝ᵥ Present.squares y) (Present.family n (Flip.occurrenceCosts D lab) (Flip.inputCaps X)) z ∧
+      a ⬝ᵥ Present.squares z ≤ a ⬝ᵥ Present.squares (X.pattern, X.p)
+UltrametricPotentials.Moments.Flip.good_support_positive {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) (a : Flip.PairVector n) (ha : ∀ (e : { x // x ∈ pairs n }), 0 < a e) :
+  ∃ b ∈ Flip.goodSquares X D lab,
+    IsMinOn (dotProduct a) (Flip.goodSquares X D lab) b ∧ a ⬝ᵥ b ≤ a ⬝ᵥ Present.squares (X.pattern, X.p)
+UltrametricPotentials.Moments.Flip.good_minimum_nonneg {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) (a : Flip.PairVector n) (ha : ∀ (e : { x // x ∈ pairs n }), 0 ≤ a e) :
+  ∃ z ∈ Flip.goodFamily D lab (Flip.inputCaps X) (Flip.inputSides X D lab),
+    ∀ (T : Present.Pattern n) (p : Vary.Config),
+      Present.Admissible T (Flip.occurrenceCosts D lab) (Flip.inputCaps X) p →
+        a ⬝ᵥ Present.squares z ≤ a ⬝ᵥ Present.squares (T, p)
+UltrametricPotentials.Moments.Flip.good_support_nonneg {n q : ℕ} {D : Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  {X : Realize.Model n}
+  (lower : ∀ (x y : Fin (n + 1)), Flip.costs D lab x y ≤ Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : Flip.SmallerCoordinates n D) (a : Flip.PairVector n) (ha : ∀ (e : { x // x ∈ pairs n }), 0 ≤ a e) :
+  ∃ b ∈ Flip.goodSquares X D lab,
+    IsMinOn (dotProduct a) (Flip.goodSquares X D lab) b ∧ a ⬝ᵥ b ≤ a ⬝ᵥ Present.squares (X.pattern, X.p)
+UltrametricPotentials.Moments.Flip.triangle_good_minimum {q : ℕ} {D : Flip.LabelMetric q} {w : Moments.Table}
+  {M : Realize.Model 2} {labels : Fin 3 → Fin q}
+  (lower : ∀ (x y : Fin (2 + 1)), Flip.costs D labels x y ≤ Collapse.cornerDist M.pattern.faces 2 M.p ↑x ↑y)
+  (hw : PositiveWeights 2 w) :
+  ∃ z,
+    Present.Winner (Flip.occurrenceCosts D labels) (Flip.inputCaps M) w z ∧
+      Flip.Good D labels (Flip.inputSides M D labels) z
+UltrametricPotentials.Moments.Flip.MinimumCheck.folded_winner {w : Moments.Table} (hw : PositiveWeights 2 w) :
+  Present.Winner (Flip.occurrenceCosts Flip.TwoLabel.unitLabels Flip.TraceTest.colors)
+    (Flip.inputCaps Flip.TraceTest.input) w (Flip.TraceTest.pattern, Flip.MinimumCheck.foldPoint)
+UltrametricPotentials.Moments.Flip.MinimumCheck.folded_good {w : Moments.Table} (hw : PositiveWeights 2 w) :
+  Flip.Good Flip.TwoLabel.unitLabels Flip.TraceTest.colors
+      (Flip.inputSides Flip.TraceTest.input Flip.TwoLabel.unitLabels Flip.TraceTest.colors)
+      (Flip.TraceTest.pattern, Flip.MinimumCheck.foldPoint) ∧
+    Collapse.cornerDist Flip.TraceTest.pattern.faces 2 Flip.MinimumCheck.foldPoint 0 2 = 0
+UltrametricPotentials.Moments.Flip.MinimumCheck.no_positive_winner {w : Moments.Table} {y : Present.Presentation 2}
+  (hw : PositiveWeights 2 w)
+  (h :
+    Present.Winner (Flip.occurrenceCosts Flip.TwoLabel.unitLabels Flip.TraceTest.colors)
+      (Flip.inputCaps Flip.TraceTest.input) w y) :
+  ¬Present.StrictFaces y.1.faces y.2
+UltrametricPotentials.Moments.Flip.MinimumCheck.equilateral_winner {w : Moments.Table} (hw : PositiveWeights 2 w) :
+  Present.Winner (Flip.occurrenceCosts Flip.MinimumCheck.discreteThree id)
+    (Flip.inputCaps Flip.MinimumCheck.equilateralDisk) w (Flip.TraceTest.pattern, Flip.MinimumCheck.equilateral)
+UltrametricPotentials.Moments.Flip.MinimumCheck.equilateral_coordinates :
+  ∃ φ, Flip.CoordinateMap Flip.MinimumCheck.equilateralDisk Flip.MinimumCheck.discreteThree id φ
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.full_tile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.on_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.SelectedTriangle.coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.positive_winner_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.Recut.toRoute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.restore_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.reduced_same_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.reduced_winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.rim_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.solution_to_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.outer_to_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.route_solution_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.admissible_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.cost_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.reference_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.smaller_metric_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.shorter_disks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.winner_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.winner_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.input_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_B_good_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.goodSquares_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.PairVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.coefficientTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.coefficient_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.positive_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.objective_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.winner_dot_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_B_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.good_support_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.continuous_pair_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.perturb_dot_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.perturb_dot_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.good_minimum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.good_support_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.smaller_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.triangle_good_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.tight_winner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.foldPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.folded_lengths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.folded_winner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.folded_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.no_positive_winner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.discreteThree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.equilateral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.strict_equilateral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.unit_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.equilateralDisk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.equilateral_winner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MinimumCheck.equilateral_coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,1164 @@
+UltrametricPotentials.theorem11 : UltrametricPotentials.Theorem11
+UltrametricPotentials.theorem11_explicit {n : ℕ} {p : UltrametricPotentials.Sites n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) :
+  ∃ b,
+    UltrametricPotentials.IsBottleneck p b ∧
+      ∃ φ,
+        Continuous φ ∧
+          (∀ (x : UltrametricPotentials.Plane) (i : Fin n), 0 ≤ φ x i) ∧
+            (∀ (x : UltrametricPotentials.Plane), ∑ i, φ x i = 1) ∧
+              (∀ (i : Fin n), φ (p i) = UltrametricPotentials.vertex i) ∧
+                (∀ (i j : Fin n),
+                    i ≠ j →
+                      UltrametricPotentials.euclidean (p i) (p j) = b i j →
+                        ∀ t ∈ Set.Icc 0 1,
+                          ∀ (k : Fin n),
+                            φ (UltrametricPotentials.interpolate (p i) (p j) t) k =
+                              (1 - t) * UltrametricPotentials.vertex i k + t * UltrametricPotentials.vertex j k) ∧
+                  ∀ (D : UltrametricPotentials.Cut n) (x y : UltrametricPotentials.Plane),
+                    |UltrametricPotentials.potential b φ D x - UltrametricPotentials.potential b φ D y| ≤
+                      2 / √3 * UltrametricPotentials.euclidean x y
+UltrametricPotentials.Tight.Equilateral.sharp_example :
+  ∃ r,
+    0 ≤ r ∧
+      r ^ 2 = 3 ∧
+        UltrametricPotentials.Tight.Face UltrametricPotentials.Tight.Equilateral.unit
+            UltrametricPotentials.Tight.Equilateral.left UltrametricPotentials.Tight.Equilateral.right
+            (UltrametricPotentials.Tight.Equilateral.apex r) ∧
+          IsLeast (UltrametricPotentials.Tight.Equilateral.constants r) (2 / r)
+UltrametricPotentials.Tight.tight_triangle {n : ℕ} {b : UltrametricPotentials.Table n}
+  {A B C : UltrametricPotentials.Tight.Corner n} (u : UltrametricPotentials.PositiveUltra b)
+  (f : UltrametricPotentials.Tight.Face b A B C) :
+  UltrametricPotentials.Tight.IsTriangleMap b A B C (UltrametricPotentials.Tight.barycentric A B C)
+UltrametricPotentials.cluster_partition_identity {n : ℕ} {b : UltrametricPotentials.Table n}
+  {z : UltrametricPotentials.Weights n} (hn : 2 ≤ n) (u : UltrametricPotentials.PositiveUltra b) (hz : ∑ i, z i = 0) :
+  UltrametricPotentials.cutNorm b z = 1 / 2 * UltrametricPotentials.maxScore b z
+UltrametricPotentials.compatible_bound {n : ℕ} {b : UltrametricPotentials.Table n}
+  {z g : UltrametricPotentials.Weights n} (hn : 2 ≤ n) (u : UltrametricPotentials.PositiveUltra b)
+  (hg : UltrametricPotentials.Compatible b g) (hz : ∑ i, z i = 0) :
+  |UltrametricPotentials.pairing g z| ≤ UltrametricPotentials.cutNorm b z
+UltrametricPotentials.Diameter.bounded.{u_1} {n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {p : UltrametricPotentials.Sites n} {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n}
+  (hn : 2 ≤ n) (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b)
+  (h : UltrametricPotentials.IsExtension p b φ) (g : Fin n → E)
+  (diam : ∀ (i j k l : Fin n), k ≠ l → ‖g i - g j‖ ≤ UltrametricPotentials.euclidean (p k) (p l))
+  (x y : UltrametricPotentials.Plane) :
+  ‖UltrametricPotentials.Diameter.extend φ g x - UltrametricPotentials.Diameter.extend φ g y‖ ≤
+    UltrametricPotentials.Network.K * UltrametricPotentials.euclidean x y
+UltrametricPotentials.Transport.proposition_2_4 (C : ℝ) (nn : 0 ≤ C) :
+  (UltrametricPotentials.Transport.ScalarUniform C → √2 ≤ C) ∧ (UltrametricPotentials.Transport.W1Uniform C → √2 ≤ C)
+UltrametricPotentials.Transport.strict_gap {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
+  UltrametricPotentials.Transport.W1 (UltrametricPotentials.TraceObstruction.length a) (UltrametricPotentials.vertex 2)
+          (UltrametricPotentials.Transport.mixture a) -
+        UltrametricPotentials.cutNorm (UltrametricPotentials.TraceObstruction.length a)
+          (UltrametricPotentials.vertex 2 - UltrametricPotentials.Transport.mixture a) =
+      a * (1 - a) / 2 ∧
+    UltrametricPotentials.cutNorm (UltrametricPotentials.TraceObstruction.length a)
+        (UltrametricPotentials.vertex 2 - UltrametricPotentials.Transport.mixture a) <
+      UltrametricPotentials.Transport.W1 (UltrametricPotentials.TraceObstruction.length a)
+        (UltrametricPotentials.vertex 2) (UltrametricPotentials.Transport.mixture a)
+UltrametricPotentials.Coloring.simultaneous {n : ℕ} (hn : 2 ≤ n) (p : UltrametricPotentials.Sites n)
+  (hp : Function.Injective p) :
+  ∃ b,
+    UltrametricPotentials.IsBottleneck p b ∧
+      ∃ φ,
+        UltrametricPotentials.IsExtension p b φ ∧
+          ∀ (m : ℕ) (c : Fin n → Fin m),
+            Function.Surjective c →
+              (∃ β, UltrametricPotentials.Coloring.Threshold p c β) ∧
+                ∀ (β : UltrametricPotentials.Table m),
+                  UltrametricPotentials.Coloring.Threshold p c β →
+                    UltrametricPotentials.PositiveUltra β ∧
+                      UltrametricPotentials.Coloring.Conclusion p c β (UltrametricPotentials.Coloring.push c φ)
+UltrametricPotentials.Coloring.pushforward {n m : ℕ} {p : UltrametricPotentials.Sites n} {c : Fin n → Fin m}
+  {b : UltrametricPotentials.Table n} {β : UltrametricPotentials.Table m} {φ : UltrametricPotentials.Coordinates n}
+  (hn : 2 ≤ n) (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b)
+  (h : UltrametricPotentials.IsExtension p b φ) (u : UltrametricPotentials.PositiveUltra β)
+  (dom : ∀ (i j : Fin n), β (c i) (c j) ≤ UltrametricPotentials.Network.siteDist p i j) :
+  UltrametricPotentials.Coloring.Conclusion p c β (UltrametricPotentials.Coloring.push c φ)
+UltrametricPotentials.Moments.Flip.disk_coordinates {n q : ℕ} {D : UltrametricPotentials.Moments.Flip.LabelMetric q}
+  {T : UltrametricPotentials.Moments.Present.Pattern n} {lab : Fin (n + 1) → Fin q}
+  {p : UltrametricPotentials.Moments.Vary.Config} (ok : UltrametricPotentials.Moments.Present.Oriented T.faces p)
+  (lower :
+    ∀ (x y : Fin (n + 1)),
+      UltrametricPotentials.Moments.Flip.costs D lab x y ≤
+        UltrametricPotentials.Moments.Collapse.cornerDist T.faces n p ↑x ↑y) :
+  ∃ φ,
+    UltrametricPotentials.Moments.Flip.QuotientWeights T D lab (UltrametricPotentials.Moments.Flip.tightRim T p D lab) p
+        φ ∧
+      Continuous φ ∧ ∀ (x y : ⋯.Space p), UltrametricPotentials.cutNorm D.table (φ x - φ y) ≤ 2 / √3 * dist x y
+UltrametricPotentials.Intrinsic.disk_extension_set.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X]
+  [MetricSpace Y] [CompactSpace Y] [Nonempty Y] {C : Finset X} {v : X → UltrametricPotentials.Plane}
+  {F : Finset (Set X)} (m : UltrametricPotentials.Intrinsic.Mesh v C F) (G : UltrametricPotentials.Intrinsic.CAT Y)
+  (S : Set X) (sub : ↑C ⊆ S) (g : ↑S → Y) (lip : ∀ (i j : ↑S), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : ↑S), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Intrinsic.intrinsic_extension.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X]
+  [MetricSpace Y] {A C : Finset X} {v : X → UltrametricPotentials.Plane} [CompactSpace Y] [Nonempty Y]
+  (F : UltrametricPotentials.Intrinsic.CAT X) (G : UltrametricPotentials.Intrinsic.CAT Y)
+  (d : UltrametricPotentials.Intrinsic.Development v C) (sub : C ⊆ A) (g : { x // x ∈ A } → Y)
+  (lip : ∀ (i j : { x // x ∈ A }), dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f, (∀ (i : { x // x ∈ A }), f ↑i = g i) ∧ ∀ (a b : X), dist (f a) (f b) ≤ dist a b
+UltrametricPotentials.Wolenski.corollary_4_2.{u_1} {R : UltrametricPotentials.Wolenski.Region}
+  {C : Finset UltrametricPotentials.Plane} {Z : Type u_1} [MetricSpace Z] [Nonempty Z] [CompactSpace Z]
+  (src : UltrametricPotentials.Wolenski.Polygon R C) (G : UltrametricPotentials.Intrinsic.CAT Z)
+  (g : { x // x ∈ C } → Z)
+  (short :
+    ∀ (i j : { x // x ∈ C }),
+      UltrametricPotentials.Wolenski.SmoothPair R C ↑i ↑j →
+        dist (g i) (g j) ≤ UltrametricPotentials.Wolenski.pathDist R ↑i ↑j) :
+  ∃ f,
+    (∀ (i : { x // x ∈ C }), f ↑i = g i) ∧
+      ∀ a ∈ R, ∀ b ∈ R, dist (f a) (f b) ≤ UltrametricPotentials.Wolenski.pathDist R a b
+UltrametricPotentials.Wolenski.conjecture_1_2 {R Y : UltrametricPotentials.Wolenski.Region}
+  {C D : Finset UltrametricPotentials.Plane} (src : UltrametricPotentials.Wolenski.Polygon R C)
+  (dst : UltrametricPotentials.Wolenski.Polygon Y D) (ι : { x // x ∈ C } → { x // x ∈ D })
+  (short :
+    ∀ (i j : { x // x ∈ C }),
+      UltrametricPotentials.Wolenski.pathDist Y ↑(ι i) ↑(ι j) ≤ UltrametricPotentials.Wolenski.pathDist R ↑i ↑j)
+  (x : Fin 3 → { x // x ∈ C }) (x' : Fin 3 → UltrametricPotentials.Plane) (assigned : ∀ (i : Fin 3), ↑(ι (x i)) = x' i)
+  (p : UltrametricPotentials.Plane) :
+  p ∈ R →
+    ∃ q ∈ Y,
+      ∀ (i : Fin 3),
+        UltrametricPotentials.Wolenski.pathDist Y q (x' i) ≤ UltrametricPotentials.Wolenski.pathDist R p ↑(x i)
+UltrametricPotentials.Wolenski.conjecture_3_31.{u_1} {R Y : UltrametricPotentials.Wolenski.Region}
+  {C : Finset UltrametricPotentials.Plane} {J : Type u_1} (src : UltrametricPotentials.Wolenski.Polygon R C)
+  (dst : UltrametricPotentials.Wolenski.Target Y) (site : J → UltrametricPotentials.Plane)
+  (inside : ∀ (j : J), site j ∈ Y) (ι : { x // x ∈ C } → J)
+  (short :
+    ∀ (i j : { x // x ∈ C }),
+      UltrametricPotentials.Wolenski.SmoothPair R C ↑i ↑j →
+        UltrametricPotentials.Wolenski.pathDist Y (site (ι i)) (site (ι j)) ≤
+          UltrametricPotentials.Wolenski.pathDist R ↑i ↑j)
+  (x : Fin 3 → { x // x ∈ C }) (x' : Fin 3 → UltrametricPotentials.Plane)
+  (assigned : ∀ (i : Fin 3), site (ι (x i)) = x' i) (p : UltrametricPotentials.Plane) :
+  p ∈ R →
+    ∃ q ∈ Y,
+      ∀ (i : Fin 3),
+        UltrametricPotentials.Wolenski.pathDist Y q (x' i) ≤ UltrametricPotentials.Wolenski.pathDist R p ↑(x i)
+UltrametricPotentials.Wolenski.comparison_map {R Y : UltrametricPotentials.Wolenski.Region}
+  {C : Finset UltrametricPotentials.Plane} (src : UltrametricPotentials.Wolenski.Polygon R C)
+  (dst : UltrametricPotentials.Wolenski.Target Y) (g : { x // x ∈ C } → UltrametricPotentials.Plane)
+  (inside : ∀ (i : { x // x ∈ C }), g i ∈ Y)
+  (short :
+    ∀ (i j : { x // x ∈ C }),
+      UltrametricPotentials.Wolenski.SmoothPair R C ↑i ↑j →
+        UltrametricPotentials.Wolenski.pathDist Y (g i) (g j) ≤ UltrametricPotentials.Wolenski.pathDist R ↑i ↑j) :
+  ∃ F,
+    Set.MapsTo F R Y ∧
+      (∀ (i : { x // x ∈ C }), F ↑i = g i) ∧
+        (∀ a ∈ R,
+            ∀ b ∈ R,
+              UltrametricPotentials.Wolenski.pathDist Y (F a) (F b) ≤ UltrametricPotentials.Wolenski.pathDist R a b) ∧
+          ∀ a ∈ R,
+            ∀ (i : { x // x ∈ C }),
+              UltrametricPotentials.Wolenski.pathDist Y (F a) (g i) ≤ UltrametricPotentials.Wolenski.pathDist R a ↑i
+UltrametricPotentials.Intrinsic.OrderFree.full_map.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X]
+  [MetricSpace Y] {v : X → UltrametricPotentials.Plane} {C : Finset X} {F : Finset (Set X)} [CompactSpace Y]
+  [Nonempty Y] (src : UltrametricPotentials.Intrinsic.Polygon v C F) (dest : UltrametricPotentials.Intrinsic.CAT Y)
+  (g : { x // x ∈ C } → Y)
+  (short : ∀ (i j : { x // x ∈ C }), UltrametricPotentials.Intrinsic.Straight v ↑i ↑j → dist (g i) (g j) ≤ dist ↑i ↑j) :
+  ∃ f,
+    (∀ (i : { x // x ∈ C }), f ↑i = g i) ∧
+      (∀ (x y : X), dist (f x) (f y) ≤ dist x y) ∧ ∀ (x : X) (i : { x // x ∈ C }), dist (f x) (g i) ≤ dist x ↑i
+UltrametricPotentials.Moments.Flip.insert_visible {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  (ij : i < j) (jn : j ≤ n) (visible : UltrametricPotentials.Moments.VisibleDiagonal M.dev M.marks M.mark n i j) :
+  ∃ H, UltrametricPotentials.Moments.Flip.Insertion M i j H
+UltrametricPotentials.Moments.Flip.Insertion.traces.{u_1} {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} {H : UltrametricPotentials.Moments.Present.Pattern n}
+  {Y : Type u_1} [MetricSpace Y] (g : UltrametricPotentials.Moments.Flip.Insertion M i j H) (k : ℝ)
+  (Q : UltrametricPotentials.Moments.Reduce.Rule (Fin (n + 1)) Y) :
+  (∃ F,
+      UltrametricPotentials.Moments.Reduce.ChartMap (UltrametricPotentials.Moments.Reduce.index n)
+        (UltrametricPotentials.Moments.Reduce.place M.p ∘ UltrametricPotentials.Moments.Reduce.index n) n k Q
+        M.pattern.faces F) ↔
+    ∃ F,
+      UltrametricPotentials.Moments.Reduce.ChartMap (UltrametricPotentials.Moments.Reduce.index n)
+        (UltrametricPotentials.Moments.Reduce.place M.p ∘ UltrametricPotentials.Moments.Reduce.index n) n k Q H.faces F
+UltrametricPotentials.Moments.Flip.task_A {a b c d i j : UltrametricPotentials.Plane} {s t u : ℝ}
+  (pos : UltrametricPotentials.Moments.Flip.PairPos a b c d)
+  (bend : UltrametricPotentials.Moments.Flip.Downward i j a b c d s t u) :
+  UltrametricPotentials.Moments.Flip.ConvexQuad a b c d ∧
+    UltrametricPotentials.Moments.Meet a b d c ∧
+      UltrametricPotentials.Moments.Flip.patch a b c d = UltrametricPotentials.Moments.Flip.patch d c a b ∧
+        UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height i j) a b c d -
+              UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height i j) d c a b =
+            |UltrametricPotentials.Moments.area a b c| / 2 *
+              (UltrametricPotentials.Moments.Flip.interp (UltrametricPotentials.Moments.Flip.height i j) a b c d -
+                UltrametricPotentials.Moments.Flip.height i j d) ∧
+          UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height i j) d c a b <
+            UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height i j) a b c d
+UltrametricPotentials.Moments.Flip.task_A_realized {i j : UltrametricPotentials.Plane} {s t u : ℝ} {n a b c d : ℕ}
+  (M : UltrametricPotentials.Moments.Realize.Model n) (m : {a, b, c} ∈ M.pattern.faces)
+  (k : {a, d, b} ∈ M.pattern.faces) (pos : UltrametricPotentials.Moments.Flip.PairPos (M.p a) (M.p b) (M.p c) (M.p d))
+  (bend : UltrametricPotentials.Moments.Flip.Downward i j (M.p a) (M.p b) (M.p c) (M.p d) s t u) :
+  UltrametricPotentials.Moments.Flip.ConvexQuad (M.p a) (M.p b) (M.p c) (M.p d) ∧
+    UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height i j) (M.p d) (M.p c) (M.p a)
+          (M.p b) <
+        UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height i j) (M.p a) (M.p b)
+          (M.p c) (M.p d) ∧
+      ∀ (x y : M.Space),
+        UltrametricPotentials.Moments.Vary.travel (UltrametricPotentials.Moments.Flip.newCells M a b c d) M.dev x y =
+          dist x y
+UltrametricPotentials.Moments.Flip.task_A_disk.{u_1} {i j : UltrametricPotentials.Plane} {s t u : ℝ} {α : Type}
+  {p : α → UltrametricPotentials.Plane} {a b c d : α} {L R B C : UltrametricPotentials.Moments.Reduce.Arm α}
+  (pos :
+    UltrametricPotentials.Moments.Reduce.Positive p (UltrametricPotentials.Moments.Reduce.focus a b c (L.fork d R) B C))
+  (bend : UltrametricPotentials.Moments.Flip.Downward i j (p a) (p b) (p c) (p d) s t u) :
+  let old := UltrametricPotentials.Moments.Reduce.focus a b c (L.fork d R) B C;
+  let new := UltrametricPotentials.Moments.Reduce.focus d c a (R.fork b B) C L;
+  UltrametricPotentials.Moments.Reduce.Positive p new ∧
+    new.size = old.size ∧
+      old.rim ~r new.rim ∧
+        UltrametricPotentials.Moments.Flip.phi (UltrametricPotentials.Moments.Flip.height i j) p new <
+            UltrametricPotentials.Moments.Flip.phi (UltrametricPotentials.Moments.Flip.height i j) p old ∧
+          ∀ (Y : Type u_1) [inst : MetricSpace Y] (k : ℝ) (Q : UltrametricPotentials.Moments.Reduce.Rule α Y),
+            UltrametricPotentials.Moments.Reduce.Solves p k Q old ↔
+              UltrametricPotentials.Moments.Reduce.Solves p k Q new
+UltrametricPotentials.Moments.Flip.Missing.ordered {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  (h : UltrametricPotentials.Moments.Flip.Missing M i j) :
+  ∃ L,
+    List.Sorted (fun x1 x2 => x1 < x2) L ∧
+      (∀ (r : ℝ), r ∈ L ↔ r = 0 ∨ r = 1 ∨ UltrametricPotentials.Moments.Flip.CrossAt M i j r) ∧
+        ∀ s ∈ L,
+          ∀ t ∈ L,
+            s < t →
+              (∀ r ∈ Set.Ioo s t, r ∉ L) →
+                ∃ U ∈ M.faces, ∀ r ∈ Set.Icc s t, UltrametricPotentials.Moments.Flip.traceAt M i j r ∈ U
+UltrametricPotentials.Moments.Flip.Missing.positive_crossing {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} {t : ℝ} (h : UltrametricPotentials.Moments.Flip.Missing M i j)
+  (ht : UltrametricPotentials.Moments.Flip.CrossAt M i j t) : 0 < UltrametricPotentials.Moments.Flip.profile M i j t
+UltrametricPotentials.Moments.Flip.Missing.peak {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  (h : UltrametricPotentials.Moments.Flip.Missing M i j) :
+  ∃ a b c d s t u,
+    UltrametricPotentials.Moments.Flip.BendAt M i j a b c d s t u ∧
+      UltrametricPotentials.Moments.Flip.CrossAt M i j t ∧
+        (∀ v ∈ h.knots,
+            UltrametricPotentials.Moments.Flip.profile M i j v ≤ UltrametricPotentials.Moments.Flip.profile M i j t) ∧
+          ∀ v ∈ h.knots,
+            v < t →
+              UltrametricPotentials.Moments.Flip.profile M i j v < UltrametricPotentials.Moments.Flip.profile M i j t
+UltrametricPotentials.Moments.Flip.task_B_realized {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  (ij : i < j) (jn : j ≤ n) (visible : UltrametricPotentials.Moments.VisibleDiagonal M.dev M.marks M.mark n i j)
+  (absent : ¬UltrametricPotentials.Moments.Realize.Link M.pattern.faces i j) :
+  ∃ a b c d s t u,
+    UltrametricPotentials.Moments.Flip.BendAt M i j a b c d s t u ∧
+      UltrametricPotentials.Moments.Flip.ConvexQuad (M.p a) (M.p b) (M.p c) (M.p d) ∧
+        UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height (M.p i) (M.p j)) (M.p d)
+              (M.p c) (M.p a) (M.p b) <
+            UltrametricPotentials.Moments.Flip.pairCost (UltrametricPotentials.Moments.Flip.height (M.p i) (M.p j))
+              (M.p a) (M.p b) (M.p c) (M.p d) ∧
+          ∀ (x y : M.Space),
+            UltrametricPotentials.Moments.Vary.travel (UltrametricPotentials.Moments.Flip.newCells M a b c d) M.dev x
+                y =
+              dist x y
+UltrametricPotentials.Moments.Flip.reachable_minimum {α : Type} [Finite α] (i j : UltrametricPotentials.Plane)
+  (p : α → UltrametricPotentials.Plane) (S : UltrametricPotentials.Moments.Reduce.Disk α) :
+  ∃ T,
+    UltrametricPotentials.Moments.Flip.Steps i j p S T ∧
+      ∀ (U : UltrametricPotentials.Moments.Reduce.Disk α),
+        UltrametricPotentials.Moments.Flip.Steps i j p S U →
+          UltrametricPotentials.Moments.Flip.phi (UltrametricPotentials.Moments.Flip.height i j) p T ≤
+            UltrametricPotentials.Moments.Flip.phi (UltrametricPotentials.Moments.Flip.height i j) p U
+UltrametricPotentials.Moments.Flip.Division.left_isometry {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} (d : UltrametricPotentials.Moments.Flip.Division M i j) :
+  Isometry ⋯.embed
+UltrametricPotentials.Moments.Flip.Division.right_isometry {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} (d : UltrametricPotentials.Moments.Flip.Division M i j) :
+  Isometry ⋯.embed
+UltrametricPotentials.Moments.Flip.Division.distance_formula {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} (d : UltrametricPotentials.Moments.Flip.Division M i j)
+  (x : ⋯.child.Space) (y : ⋯.child.Space) : IsLeast (d.acrossCost x y '' Set.Icc 0 1) (dist (⋯.embed x) (⋯.embed y))
+UltrametricPotentials.Moments.Flip.task_C2 {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  {δ : UltrametricPotentials.Moments.Table} (d : UltrametricPotentials.Moments.Flip.Division M i j)
+  (lower : UltrametricPotentials.Moments.Flip.LowerTable M δ)
+  (tight : UltrametricPotentials.Moments.Collapse.cornerDist M.pattern.faces n M.p i j = δ i j) :
+  UltrametricPotentials.Moments.Flip.LowerTable ⋯.child (UltrametricPotentials.Moments.Flip.alongArc n i δ) ∧
+    UltrametricPotentials.Moments.Flip.LowerTable ⋯.child (UltrametricPotentials.Moments.Flip.alongArc n j δ) ∧
+      UltrametricPotentials.Moments.Collapse.cornerDist d.first.faces (j - i) ⋯.child.p (j - i) 0 = δ i j ∧
+        UltrametricPotentials.Moments.Collapse.cornerDist d.second.faces (n + 1 - (j - i)) ⋯.child.p (n + 1 - (j - i))
+            0 =
+          δ i j
+UltrametricPotentials.Moments.Flip.task_C3.{u_1} {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  {Y : Type u_1} [MetricSpace Y] {v : Fin (n + 1) → Y} {u : Fin (n + 1) → Fin (n + 1) → ℝ} {K : ℝ}
+  {J : UltrametricPotentials.Moments.Reduce.Interpolation Y} (d : UltrametricPotentials.Moments.Flip.Division M i j)
+  (l : UltrametricPotentials.Moments.Flip.ChildInput ⋯ u) (r : UltrametricPotentials.Moments.Flip.ChildInput ⋯ u)
+  {f : ⋯.child.Space → Y} {g : ⋯.child.Space → Y}
+  (lf : UltrametricPotentials.Moments.Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J f)
+  (rg : UltrametricPotentials.Moments.Flip.Realizes ⋯.child (⋯.values v) (⋯.bounds u) K J g) :
+  ∃! F,
+    d.Pastes f g F ∧
+      UltrametricPotentials.Moments.Flip.Realizes M v u K J F ∧
+        ∀ t ∈ Set.Icc 0 1,
+          F (M.put (UltrametricPotentials.Moments.Reduce.edgePoint i j t)) =
+            J.path (v (UltrametricPotentials.Moments.Reduce.index n i))
+              (v (UltrametricPotentials.Moments.Reduce.index n j)) t
+UltrametricPotentials.Moments.Flip.glue_coordinates {n i j : ℕ} {M : UltrametricPotentials.Moments.Realize.Model n}
+  {q : ℕ} {D : UltrametricPotentials.Moments.Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  (d : UltrametricPotentials.Moments.Flip.Division M i j)
+  (lower :
+    ∀ (x y : Fin (n + 1)),
+      UltrametricPotentials.Moments.Flip.costs D lab x y ≤
+        UltrametricPotentials.Moments.Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y)
+  (tight :
+    UltrametricPotentials.Moments.Collapse.cornerDist M.pattern.faces n M.p i j =
+      UltrametricPotentials.Moments.Flip.costs D lab (UltrametricPotentials.Moments.Reduce.index n i)
+        (UltrametricPotentials.Moments.Reduce.index n j))
+  {f : ⋯.child.Space → UltrametricPotentials.Weights q} {g : ⋯.child.Space → UltrametricPotentials.Weights q}
+  (lf : UltrametricPotentials.Moments.Flip.CoordinateMap ⋯.child D (⋯.labels lab) f)
+  (rg : UltrametricPotentials.Moments.Flip.CoordinateMap ⋯.child D (⋯.labels lab) g) :
+  ∃! φ,
+    UltrametricPotentials.Moments.Flip.CoordinateMap M D lab φ ∧
+      (∀ (x : ⋯.child.Space), φ (⋯.embed x) = f x) ∧
+        (∀ (y : ⋯.child.Space), φ (⋯.embed y) = g y) ∧
+          ∀ t ∈ Set.Icc 0 1,
+            φ (M.put (UltrametricPotentials.Moments.Reduce.edgePoint i j t)) =
+              UltrametricPotentials.Moments.Flip.lineWeights (lab (UltrametricPotentials.Moments.Reduce.index n i))
+                (lab (UltrametricPotentials.Moments.Reduce.index n j)) t
+UltrametricPotentials.Moments.Flip.Insertion.glue_coordinates {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} {H : UltrametricPotentials.Moments.Present.Pattern n} {q : ℕ}
+  {D : UltrametricPotentials.Moments.Flip.LabelMetric q} {lab : Fin (n + 1) → Fin q}
+  (s : UltrametricPotentials.Moments.Flip.Insertion M i j H)
+  (d : UltrametricPotentials.Moments.Flip.Division s.result i j)
+  (lower :
+    ∀ (x y : Fin (n + 1)),
+      UltrametricPotentials.Moments.Flip.costs D lab x y ≤
+        UltrametricPotentials.Moments.Collapse.cornerDist M.pattern.faces n M.p ↑x ↑y)
+  (tight :
+    UltrametricPotentials.Moments.Collapse.cornerDist M.pattern.faces n M.p i j =
+      UltrametricPotentials.Moments.Flip.costs D lab (UltrametricPotentials.Moments.Reduce.index n i)
+        (UltrametricPotentials.Moments.Reduce.index n j))
+  {f : ⋯.child.Space → UltrametricPotentials.Weights q} {g : ⋯.child.Space → UltrametricPotentials.Weights q}
+  (lf : UltrametricPotentials.Moments.Flip.CoordinateMap ⋯.child D (⋯.labels lab) f)
+  (rg : UltrametricPotentials.Moments.Flip.CoordinateMap ⋯.child D (⋯.labels lab) g) :
+  ∃ φ ψ,
+    UltrametricPotentials.Moments.Flip.CoordinateMap M D lab φ ∧
+      UltrametricPotentials.Moments.Flip.CoordinateMap s.result D lab ψ ∧
+        (∀ (x : ⋯.child.Space), ψ (⋯.embed x) = f x) ∧
+          (∀ (y : ⋯.child.Space), ψ (⋯.embed y) = g y) ∧
+            ∀ (k l : ℕ),
+              UltrametricPotentials.Moments.Reduce.RimSide n k l →
+                ∀ t ∈ Set.Icc 0 1,
+                  φ (M.put (UltrametricPotentials.Moments.Reduce.edgePoint k l t)) =
+                    ψ (s.result.put (UltrametricPotentials.Moments.Reduce.edgePoint k l t))
+UltrametricPotentials.Moments.lemma_5_1.{u_1} {X : Type u_1} [MetricSpace X] {n : ℕ} {C : Finset X} {v : ℕ → X}
+  {F : Finset (Set X)} {D : X → UltrametricPotentials.Plane} {T : UltrametricPotentials.Moments.Triangulation (D ∘ v) n}
+  {σ : UltrametricPotentials.Moments.Table} (M : UltrametricPotentials.Moments.Indexed D C F v T) (size : 2 ≤ n)
+  (bal : UltrametricPotentials.Moments.Equilibrium (D ∘ v) n σ)
+  (stress : UltrametricPotentials.Moments.VisibleStress D C v n σ) (a : ℕ) (ha : a ≤ n) :
+  0 < UltrametricPotentials.Moments.cornerAngle M size a ha ∧
+    UltrametricPotentials.Moments.cornerAngle M size a ha < Real.pi
+UltrametricPotentials.Moments.lemma_5_2 {p : ℕ → UltrametricPotentials.Plane} {n : ℕ}
+  {σ : UltrametricPotentials.Moments.Table} (polygon : UltrametricPotentials.Moments.StrictPolygon p n)
+  (e : UltrametricPotentials.Moments.Equilibrium p n σ) (diag : UltrametricPotentials.Moments.NonnegDiagonals n σ)
+  (z : ℕ → ℝ) : ∑ ij ∈ UltrametricPotentials.Moments.pairs n, σ ij.1 ij.2 * (z ij.1 - z ij.2) ^ 2 ≤ 0
+UltrametricPotentials.Moments.Flip.task_C {n q : ℕ} {D : UltrametricPotentials.Moments.Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X : UltrametricPotentials.Moments.Realize.Model n}
+  (lower :
+    ∀ (x y : Fin (n + 1)),
+      UltrametricPotentials.Moments.Flip.costs D lab x y ≤
+        UltrametricPotentials.Moments.Collapse.cornerDist X.pattern.faces n X.p ↑x ↑y)
+  (ih : UltrametricPotentials.Moments.Flip.SmallerCoordinates n D) :
+  ∃ m,
+    0 < m ∧
+      m ≤ (n + 1) * (n - 2) / 2 + 1 ∧
+        ∃ Z w,
+          (∀ (k : Fin m),
+              Z k ∈
+                UltrametricPotentials.Moments.Flip.goodFamily D lab (UltrametricPotentials.Moments.Flip.inputCaps X)
+                  (UltrametricPotentials.Moments.Flip.inputSides X D lab)) ∧
+            (∀ (k : Fin m), 0 < w k) ∧
+              ∑ k, w k = 1 ∧
+                ∀ i ≤ n,
+                  ∀ j ≤ n,
+                    ∑ k, w k * UltrametricPotentials.Moments.Present.table (Z k) i j ^ 2 ≤
+                      UltrametricPotentials.Moments.Collapse.cornerDist X.pattern.faces n X.p i j ^ 2
+UltrametricPotentials.Network.mst_threshold {n : ℕ} {b : UltrametricPotentials.Table n} {es : List (Fin n × Fin n)}
+  {p : UltrametricPotentials.Sites n} (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b) (t : ℝ)
+  (ht : 0 ≤ t)
+  (tr :
+    UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) Finset.univ
+      (UltrametricPotentials.Network.mst (UltrametricPotentials.Network.siteDist p) Finset.univ) es) :
+  (List.filter (fun a => decide (t < UltrametricPotentials.Network.siteDist p a.1 a.2)) es).length + 1 =
+    (Finset.image (fun i => {j | UltrametricPotentials.Reach p (t ^ 2) i j}) Finset.univ).card
+UltrametricPotentials.Network.plane_mst {n : ℕ} {b : UltrametricPotentials.Table n} {p : UltrametricPotentials.Sites n}
+  (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b) (hn : 0 < n) :
+  UltrametricPotentials.Network.mst (UltrametricPotentials.Network.siteDist p) Finset.univ =
+    UltrametricPotentials.Network.heightSum b Finset.univ
+UltrametricPotentials.Network.network_bound {n : ℕ} {p : UltrametricPotentials.Sites n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (E : Finset (UltrametricPotentials.Plane × UltrametricPotentials.Plane))
+  (sp : UltrametricPotentials.Network.Spans (Finset.image p Finset.univ) E) :
+  √3 / 2 * UltrametricPotentials.Network.M p ≤ UltrametricPotentials.Network.length UltrametricPotentials.euclidean E
+UltrametricPotentials.Network.marked_segment {n : ℕ} {b : UltrametricPotentials.Table n} {i j : Fin n}
+  {p : UltrametricPotentials.Sites n} (hn : 2 ≤ n) (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (e : UltrametricPotentials.Eligible p b i j)
+  {z : UltrametricPotentials.Plane} (hz : z ∈ segment ℝ (p i) (p j)) :
+  let d := UltrametricPotentials.Network.siteDist p i j;
+  let δ := UltrametricPotentials.Network.delta p j;
+  √3 / 2 * (UltrametricPotentials.Network.M p - min δ (UltrametricPotentials.euclidean z (p j) * (d + δ) / (2 * d))) ≤
+    UltrametricPotentials.Network.wireLength (UltrametricPotentials.Network.marked p j z)
+UltrametricPotentials.Network.gilbert_pollak {n : ℕ} (hn : 2 ≤ n) (p : UltrametricPotentials.Sites n)
+  (hp : Function.Injective p) : √3 / 2 * UltrametricPotentials.Network.M p ≤ UltrametricPotentials.Network.S p
+UltrametricPotentials.Network.steiner_ratio :
+  IsLeast
+    {q |
+      ∃ n,
+        ∃ (_ : 2 ≤ n),
+          ∃ p, Function.Injective p ∧ q = UltrametricPotentials.Network.S p / UltrametricPotentials.Network.M p}
+    (√3 / 2)
+UltrametricPotentials.Network.explicit_bound {n : ℕ} (hn : 2 ≤ n) (p : Fin n → ℝ × ℝ) (hp : Function.Injective p) :
+  let d := fun x y => √((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2);
+  ∃ L,
+    0 < L ∧
+      IsLeast
+          {l |
+            ∃ F,
+              (∀ (i j : Fin n), Relation.ReflTransGen (fun x y => (x, y) ∈ F ∨ (y, x) ∈ F) i j) ∧
+                l = ∑ e ∈ F, d (p e.1) (p e.2)}
+          L ∧
+        √3 / 2 * L ≤
+          sInf
+            {l |
+              ∃ E,
+                let W := ⋃ e ∈ ↑E, segment ℝ e.1 e.2;
+                IsPreconnected W ∧ (∀ (i : Fin n), p i ∈ W) ∧ l = ∑ e ∈ E, d e.1 e.2}
+UltrametricPotentials.Network.sharp :
+  UltrametricPotentials.Network.M UltrametricPotentials.Network.triangle = 2 ∧
+    UltrametricPotentials.Network.S UltrametricPotentials.Network.triangle = √3
+UltrametricPotentials.Network.Record.tight {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {A : UltrametricPotentials.Network.Group n} {L : ℝ} {es : List (Fin n × Fin n)}
+  (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b)
+  (tr : UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) A L es)
+  (eq : L = UltrametricPotentials.Network.heightSum b A) (e : Fin n × Fin n) :
+  e ∈ es → UltrametricPotentials.Eligible p b e.1 e.2
+UltrametricPotentials.Network.mst_record_eligible {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} {es : List (Fin n × Fin n)} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b)
+  (tr :
+    UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) Finset.univ
+      (UltrametricPotentials.Network.M p) es)
+  (h : (i, j) ∈ es ∨ (j, i) ∈ es) : UltrametricPotentials.Eligible p b i j
+UltrametricPotentials.Network.minimum_spanning_edge {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} {F : Finset (Fin n × Fin n)} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (sp : UltrametricPotentials.Network.Spans Finset.univ F)
+  (cost :
+    UltrametricPotentials.Network.length (UltrametricPotentials.Network.siteDist p) F =
+      UltrametricPotentials.Network.M p)
+  (ne : i ≠ j) (h : (i, j) ∈ F) : UltrametricPotentials.Eligible p b i j
+UltrametricPotentials.Network.mst_edge_eligible {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} {F : Finset (Fin n × Fin n)} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (t : UltrametricPotentials.Network.IsMST p F) (ne : i ≠ j)
+  (h : UltrametricPotentials.Network.HasEdge F i j) : UltrametricPotentials.Eligible p b i j
+UltrametricPotentials.Network.Record.realize {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {A : UltrametricPotentials.Network.Group n} {L : ℝ} {es : List (Fin n × Fin n)}
+  (t : UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) A L es) :
+  UltrametricPotentials.Network.Spans A es.toFinset ∧
+    UltrametricPotentials.Network.length (UltrametricPotentials.Network.siteDist p) es.toFinset = L ∧
+      (∀ e ∈ es.toFinset, e.1 ∈ A ∧ e.2 ∈ A) ∧ es.toFinset.card + 1 = Finset.card A
+UltrametricPotentials.Network.extend_record {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {A : UltrametricPotentials.Network.Group n} {es : List (Fin n × Fin n)}
+  (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b)
+  (t :
+    UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) A
+      (UltrametricPotentials.Network.heightSum b A) es) :
+  ∃ xs,
+    UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) Finset.univ
+        (UltrametricPotentials.Network.M p) xs ∧
+      ∀ e ∈ es, e ∈ xs
+UltrametricPotentials.Network.eligible_record {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (e : UltrametricPotentials.Eligible p b i j) :
+  ∃ xs,
+    UltrametricPotentials.Network.Record (UltrametricPotentials.Network.siteDist p) Finset.univ
+        (UltrametricPotentials.Network.M p) xs ∧
+      (i, j) ∈ xs
+UltrametricPotentials.Network.eligible_in_mst {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (e : UltrametricPotentials.Eligible p b i j) :
+  ∃ F, UltrametricPotentials.Network.IsMST p F ∧ UltrametricPotentials.Network.HasEdge F i j
+UltrametricPotentials.Network.eligible_iff_mst {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (ne : i ≠ j) :
+  UltrametricPotentials.Eligible p b i j ↔
+    ∃ F, UltrametricPotentials.Network.IsMST p F ∧ UltrametricPotentials.Network.HasEdge F i j
+UltrametricPotentials.Network.eligible_union {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b) :
+  UltrametricPotentials.Network.edgeUnion p (UltrametricPotentials.Eligible p b) =
+    ⋃ F,
+      ⋃ (_ : UltrametricPotentials.Network.IsMST p F),
+        UltrametricPotentials.Network.edgeUnion p (UltrametricPotentials.Network.HasEdge F)
+UltrametricPotentials.Network.spans_size {n : ℕ} {F : Finset (Fin n × Fin n)} (hn : 0 < n)
+  (sp : UltrametricPotentials.Network.Spans Finset.univ F) : n ≤ F.card + 1
+UltrametricPotentials.Network.IsMST.no_loop {n : ℕ} {p : UltrametricPotentials.Sites n} {F : Finset (Fin n × Fin n)}
+  (t : UltrametricPotentials.Network.IsMST p F) (i : Fin n) : (i, i) ∉ F
+UltrametricPotentials.Network.every_mst_edge {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} {F : Finset (Fin n × Fin n)} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (t : UltrametricPotentials.Network.IsMST p F)
+  (e : UltrametricPotentials.Network.HasEdge F i j) : UltrametricPotentials.Eligible p b i j
+UltrametricPotentials.Network.eligible_iff_some_mst {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {i j : Fin n} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) :
+  UltrametricPotentials.Eligible p b i j ↔
+    ∃ F, UltrametricPotentials.Network.IsMST p F ∧ UltrametricPotentials.Network.HasEdge F i j
+UltrametricPotentials.Network.triangle_msts :
+  UltrametricPotentials.Network.IsMST UltrametricPotentials.Network.triangle {(0, 1), (0, 2)} ∧
+    UltrametricPotentials.Network.IsMST UltrametricPotentials.Network.triangle {(1, 0), (1, 2)} ∧
+      UltrametricPotentials.Network.IsMST UltrametricPotentials.Network.triangle {(2, 0), (2, 1)}
+UltrametricPotentials.Network.tied_eligible_can_be_absent {c : UltrametricPotentials.Table 3}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.Network.triangle c) :
+  UltrametricPotentials.Eligible UltrametricPotentials.Network.triangle c 0 1 ∧
+    (∃ F,
+        UltrametricPotentials.Network.IsMST UltrametricPotentials.Network.triangle F ∧
+          UltrametricPotentials.Network.HasEdge F 0 1) ∧
+      ∃ G,
+        UltrametricPotentials.Network.IsMST UltrametricPotentials.Network.triangle G ∧
+          ¬UltrametricPotentials.Network.HasEdge G 0 1
+UltrametricPotentials.Moments.FanSix.r2 : UltrametricPotentials.Moments.FanSix.r ^ 2 = 3
+UltrametricPotentials.Moments.FanSix.rp : 0 < UltrametricPotentials.Moments.FanSix.r
+UltrametricPotentials.Moments.FanSix.face_data {k : ℕ} (lo : 0 < k) (hi : k < 7) :
+  UltrametricPotentials.Moments.area (UltrametricPotentials.Moments.FanSix.src 0)
+        (UltrametricPotentials.Moments.FanSix.src k) (UltrametricPotentials.Moments.FanSix.src (k + 1)) =
+      UltrametricPotentials.Moments.FanSix.r / 2 ∧
+    UltrametricPotentials.Intrinsic.sq (UltrametricPotentials.Moments.FanSix.src k) = 1 ∧
+      UltrametricPotentials.Intrinsic.sq (UltrametricPotentials.Moments.FanSix.src (k + 1)) = 1 ∧
+        UltrametricPotentials.Intrinsic.dot (UltrametricPotentials.Moments.FanSix.src k)
+            (UltrametricPotentials.Moments.FanSix.src (k + 1)) =
+          1 / 2
+UltrametricPotentials.Moments.FanSix.positive :
+  UltrametricPotentials.Moments.Perturb.PositiveFan UltrametricPotentials.Moments.FanSix.src 7
+UltrametricPotentials.Moments.FanSix.six_faces : UltrametricPotentials.Moments.FanSix.X.faces.card = 6
+UltrametricPotentials.Moments.FanSix.distinct_ends :
+  UltrametricPotentials.Moments.FanSix.X.dev (UltrametricPotentials.Moments.FanSix.X.mark 1) =
+      UltrametricPotentials.Moments.FanSix.X.dev (UltrametricPotentials.Moments.FanSix.X.mark 7) ∧
+    UltrametricPotentials.Moments.FanSix.X.mark 1 ≠ UltrametricPotentials.Moments.FanSix.X.mark 7
+UltrametricPotentials.Moments.FanSix.in_face_node {k : ℕ} {x : UltrametricPotentials.Moments.Perturb.Node} (lo : 0 < k)
+  (h : UltrametricPotentials.Moments.Perturb.InFace k x) :
+  x = UltrametricPotentials.Moments.Vary.node3 0 k (k + 1) (x k) (x (k + 1))
+UltrametricPotentials.Moments.FanSix.on_face {k : ℕ} {x : UltrametricPotentials.Moments.Perturb.Node}
+  (p : UltrametricPotentials.Moments.Vary.Config) (lo : 0 < k) (hi : k < 7)
+  (h : UltrametricPotentials.Moments.Perturb.InFace k x) :
+  UltrametricPotentials.Moments.Perturb.position p 7 x =
+    UltrametricPotentials.Moments.Vary.mix3 (p 0) (p k) (p (k + 1)) (x k) (x (k + 1))
+UltrametricPotentials.Moments.FanSix.face_sq {k : ℕ} {x y : UltrametricPotentials.Moments.Perturb.Node} (lo : 0 < k)
+  (hi : k < 7) (hx : UltrametricPotentials.Moments.Perturb.InFace k x)
+  (hy : UltrametricPotentials.Moments.Perturb.InFace k y) :
+  UltrametricPotentials.distSq
+      (UltrametricPotentials.Moments.Perturb.position UltrametricPotentials.Moments.FanSix.src 7 x)
+      (UltrametricPotentials.Moments.Perturb.position UltrametricPotentials.Moments.FanSix.src 7 y) =
+    (y k - x k) ^ 2 + (y k - x k) * (y (k + 1) - x (k + 1)) + (y (k + 1) - x (k + 1)) ^ 2
+UltrametricPotentials.Moments.FanSix.radial_unit {i : ℕ} (lo : 0 < i) (hi : i ≤ 7) :
+  dist (UltrametricPotentials.Moments.FanSix.X.mark 0) (UltrametricPotentials.Moments.FanSix.X.mark i) = 1
+UltrametricPotentials.Moments.FanSix.rim_unit {k : ℕ} (lo : 0 < k) (hi : k < 7) :
+  dist (UltrametricPotentials.Moments.FanSix.X.mark k) (UltrametricPotentials.Moments.FanSix.X.mark (k + 1)) = 1
+UltrametricPotentials.Moments.FanSix.coeff_ok {i j : ℕ} (gap : i + 3 ≤ j) (k : ℕ) :
+  4 *
+      (UltrametricPotentials.Moments.FanSix.coeff i j k ^ 2 -
+          UltrametricPotentials.Moments.FanSix.coeff i j k * UltrametricPotentials.Moments.FanSix.coeff i j (k + 1) +
+        UltrametricPotentials.Moments.FanSix.coeff i j (k + 1) ^ 2) ≤
+    3
+UltrametricPotentials.Moments.FanSix.dual_bound (a b u v : ℝ) (h : 4 * (a ^ 2 - a * b + b ^ 2) ≤ 3) :
+  (a * u + b * v) ^ 2 ≤ u ^ 2 + u * v + v ^ 2
+UltrametricPotentials.Moments.FanSix.test_apply {k : ℕ} {x : UltrametricPotentials.Moments.Perturb.Node} (i j : ℕ)
+  (lo : 0 < k) (hi : k < 7) (hx : UltrametricPotentials.Moments.Perturb.InFace k x) :
+  UltrametricPotentials.Moments.FanSix.test i j x =
+    x k * UltrametricPotentials.Moments.FanSix.coeff i j k +
+      x (k + 1) * UltrametricPotentials.Moments.FanSix.coeff i j (k + 1)
+UltrametricPotentials.Moments.FanSix.test_step {i j k : ℕ} {x y : UltrametricPotentials.Moments.Perturb.Node}
+  (gap : i + 3 ≤ j) (lo : 0 < k) (hi : k < 7) (hx : UltrametricPotentials.Moments.Perturb.InFace k x)
+  (hy : UltrametricPotentials.Moments.Perturb.InFace k y) :
+  UltrametricPotentials.Moments.FanSix.test i j y - UltrametricPotentials.Moments.FanSix.test i j x ≤
+    UltrametricPotentials.Moments.Perturb.length
+      (UltrametricPotentials.Moments.Perturb.position UltrametricPotentials.Moments.FanSix.src 7 x)
+      (UltrametricPotentials.Moments.Perturb.position UltrametricPotentials.Moments.FanSix.src 7 y)
+UltrametricPotentials.Moments.FanSix.walk_bound {i j : ℕ} {x y : UltrametricPotentials.Moments.Perturb.Node} {s : ℝ}
+  (gap : i + 3 ≤ j) (w : UltrametricPotentials.Moments.Perturb.Walk UltrametricPotentials.Moments.FanSix.src 7 x y s) :
+  UltrametricPotentials.Moments.FanSix.test i j y - UltrametricPotentials.Moments.FanSix.test i j x ≤ s
+UltrametricPotentials.Moments.FanSix.lower {i j : ℕ} (hi : i ≤ 7) (hj : j ≤ 7) {d : ℝ}
+  (h :
+    ∀ (s : ℝ),
+      UltrametricPotentials.Moments.Perturb.Walk UltrametricPotentials.Moments.FanSix.src 7
+          (UltrametricPotentials.Moments.Perturb.corner i) (UltrametricPotentials.Moments.Perturb.corner j) s →
+        d ≤ s) :
+  d ≤ dist (UltrametricPotentials.Moments.FanSix.X.mark i) (UltrametricPotentials.Moments.FanSix.X.mark j)
+UltrametricPotentials.Moments.FanSix.chord_le {i j : ℕ} (hi : i ≤ 7) (hj : j ≤ 7) :
+  UltrametricPotentials.Moments.Perturb.length (UltrametricPotentials.Moments.FanSix.src i)
+      (UltrametricPotentials.Moments.FanSix.src j) ≤
+    dist (UltrametricPotentials.Moments.FanSix.X.mark i) (UltrametricPotentials.Moments.FanSix.X.mark j)
+UltrametricPotentials.Moments.FanSix.far {i j : ℕ} (lo : 0 < i) (gap : i + 3 ≤ j) (hi : j ≤ 7) :
+  dist (UltrametricPotentials.Moments.FanSix.X.mark i) (UltrametricPotentials.Moments.FanSix.X.mark j) = 2
+UltrametricPotentials.Moments.FanSix.positive_target :
+  UltrametricPotentials.Moments.Perturb.PositiveFan UltrametricPotentials.Moments.FanSix.tgt 2
+UltrametricPotentials.Moments.FanSix.single :
+  UltrametricPotentials.Moments.FanSix.Y.pattern.faces = {UltrametricPotentials.Moments.Collapse.fanFace 1}
+UltrametricPotentials.Moments.FanSix.target_dist (x y : UltrametricPotentials.Moments.FanSix.Y.Space) :
+  dist x y =
+    UltrametricPotentials.Moments.Perturb.length (UltrametricPotentials.Moments.FanSix.Y.dev x)
+      (UltrametricPotentials.Moments.FanSix.Y.dev y)
+UltrametricPotentials.Moments.FanSix.target_region :
+  Set.range UltrametricPotentials.Moments.FanSix.Y.dev =
+    UltrametricPotentials.Moments.Reduce.tri (0, 0) (2, 0) (1, UltrametricPotentials.Moments.FanSix.r)
+UltrametricPotentials.Moments.FanSix.dev_image {i : ℕ} (lo : 0 < i) (hi : i ≤ 7) :
+  UltrametricPotentials.Moments.FanSix.Y.dev (UltrametricPotentials.Moments.FanSix.image i) =
+    UltrametricPotentials.Moments.FanSix.rim i
+UltrametricPotentials.Moments.FanSix.normSq {i j : ℕ} (hi : 0 < i) (hi' : i ≤ 7) (hj : 0 < j) (hj' : j ≤ 7) :
+  dist (UltrametricPotentials.Moments.FanSix.image i) (UltrametricPotentials.Moments.FanSix.image j) ^ 2 =
+    UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim i)
+      (UltrametricPotentials.Moments.FanSix.rim j)
+UltrametricPotentials.Moments.FanSix.targets :
+  UltrametricPotentials.Moments.FanSix.rim 1 = (0, 0) ∧
+    UltrametricPotentials.Moments.FanSix.rim 4 = (2, 0) ∧
+      UltrametricPotentials.Moments.FanSix.rim 7 = (1, UltrametricPotentials.Moments.FanSix.r) ∧
+        UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim 1)
+              (UltrametricPotentials.Moments.FanSix.rim 4) =
+            4 ∧
+          UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim 4)
+                (UltrametricPotentials.Moments.FanSix.rim 7) =
+              4 ∧
+            UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim 1)
+                (UltrametricPotentials.Moments.FanSix.rim 7) =
+              4
+UltrametricPotentials.Moments.FanSix.centroid (z : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.distSq z (UltrametricPotentials.Moments.FanSix.rim 1) +
+          UltrametricPotentials.distSq z (UltrametricPotentials.Moments.FanSix.rim 4) +
+        UltrametricPotentials.distSq z (UltrametricPotentials.Moments.FanSix.rim 7)) /
+      3 =
+    UltrametricPotentials.distSq z (1, UltrametricPotentials.Moments.FanSix.r / 3) + 4 / 3
+UltrametricPotentials.Moments.FanSix.no_center (y : UltrametricPotentials.Moments.FanSix.Y.Space) :
+  ¬(dist y (UltrametricPotentials.Moments.FanSix.image 1) ≤ 1 ∧
+      dist y (UltrametricPotentials.Moments.FanSix.image 4) ≤ 1 ∧
+        dist y (UltrametricPotentials.Moments.FanSix.image 7) ≤ 1)
+UltrametricPotentials.Moments.FanSix.pair_bounds {i j : ℕ} (lo : 0 < i) (lt : i < j) (hi : j ≤ 7) :
+  UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim i)
+        (UltrametricPotentials.Moments.FanSix.rim j) ≤
+      4 ∧
+    (j = i + 1 →
+        UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim i)
+              (UltrametricPotentials.Moments.FanSix.rim j) =
+            4 / 9 ∧
+          UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.src i)
+              (UltrametricPotentials.Moments.FanSix.src j) =
+            1) ∧
+      (j = i + 2 →
+        UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.rim i)
+              (UltrametricPotentials.Moments.FanSix.rim j) ≤
+            16 / 9 ∧
+          UltrametricPotentials.distSq (UltrametricPotentials.Moments.FanSix.src i)
+              (UltrametricPotentials.Moments.FanSix.src j) =
+            3)
+UltrametricPotentials.Moments.FanSix.increasing {i j : ℕ} (lo : 0 < i) (lt : i < j) (hi : j ≤ 7) :
+  dist (UltrametricPotentials.Moments.FanSix.image i) (UltrametricPotentials.Moments.FanSix.image j) ≤
+    dist (UltrametricPotentials.Moments.FanSix.X.mark i) (UltrametricPotentials.Moments.FanSix.X.mark j)
+UltrametricPotentials.Moments.FanSix.short {i j : ℕ} (lo : 0 < i) (hi : i ≤ 7) (lo' : 0 < j) (hi' : j ≤ 7) :
+  dist (UltrametricPotentials.Moments.FanSix.image i) (UltrametricPotentials.Moments.FanSix.image j) ≤
+    dist (UltrametricPotentials.Moments.FanSix.X.mark i) (UltrametricPotentials.Moments.FanSix.X.mark j)
+UltrametricPotentials.Moments.FanSix.in_A (x : UltrametricPotentials.Moments.FanSix.X.Space) :
+  x ∈ UltrametricPotentials.Moments.FanSix.A ↔ ∃ k, 0 < k ∧ k ≤ 7 ∧ UltrametricPotentials.Moments.FanSix.X.mark k = x
+UltrametricPotentials.Moments.FanSix.rim_mem {i : ℕ} (lo : 0 < i) (hi : i ≤ 7) :
+  UltrametricPotentials.Moments.FanSix.X.mark i ∈ UltrametricPotentials.Moments.FanSix.A
+UltrametricPotentials.Moments.FanSix.idx_spec (x : { x // x ∈ UltrametricPotentials.Moments.FanSix.A }) :
+  0 < UltrametricPotentials.Moments.FanSix.idx x ∧
+    UltrametricPotentials.Moments.FanSix.idx x ≤ 7 ∧
+      UltrametricPotentials.Moments.FanSix.X.mark (UltrametricPotentials.Moments.FanSix.idx x) = ↑x
+UltrametricPotentials.Moments.FanSix.data_at {i : ℕ} (lo : 0 < i) (hi : i ≤ 7) :
+  UltrametricPotentials.Moments.FanSix.data ⟨UltrametricPotentials.Moments.FanSix.X.mark i, ⋯⟩ =
+    UltrametricPotentials.Moments.FanSix.image i
+UltrametricPotentials.Moments.FanSix.data_short (x y : { x // x ∈ UltrametricPotentials.Moments.FanSix.A }) :
+  dist (UltrametricPotentials.Moments.FanSix.data x) (UltrametricPotentials.Moments.FanSix.data y) ≤ dist ↑x ↑y
+UltrametricPotentials.Moments.FanSix.no_extension :
+  ¬∃ F,
+      (∀ (x : { x // x ∈ UltrametricPotentials.Moments.FanSix.A }),
+          F ↑x = UltrametricPotentials.Moments.FanSix.data x) ∧
+        ∀ (x y : UltrametricPotentials.Moments.FanSix.X.Space), dist (F x) (F y) ≤ dist x y
+UltrametricPotentials.Moments.FanSix.one_corner_obstruction :
+  UltrametricPotentials.Intrinsic.Polygon UltrametricPotentials.Moments.FanSix.X.dev
+      UltrametricPotentials.Moments.FanSix.X.marks UltrametricPotentials.Moments.FanSix.X.faces ∧
+    UltrametricPotentials.Moments.FanSix.X.mark 0 ∈ UltrametricPotentials.Moments.FanSix.X.marks ∧
+      Nonempty UltrametricPotentials.Moments.FanSix.Y.Space ∧
+        IsCompact Set.univ ∧
+          Nonempty (UltrametricPotentials.Intrinsic.CAT UltrametricPotentials.Moments.FanSix.Y.Space) ∧
+            ∃ g,
+              (∀
+                  (x y :
+                    { x //
+                      x ∈
+                        UltrametricPotentials.Moments.FanSix.X.marks.erase
+                          (UltrametricPotentials.Moments.FanSix.X.mark 0) }),
+                  dist (g x) (g y) ≤ dist ↑x ↑y) ∧
+                ¬∃ F,
+                    (∀
+                        (x :
+                          { x //
+                            x ∈
+                              UltrametricPotentials.Moments.FanSix.X.marks.erase
+                                (UltrametricPotentials.Moments.FanSix.X.mark 0) }),
+                        F ↑x = g x) ∧
+                      ∀ (x y : UltrametricPotentials.Moments.FanSix.X.Space), dist (F x) (F y) ≤ dist x y
+UltrametricPotentials.Operator.apply_T.{u_1} {n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  (φ : UltrametricPotentials.Coordinates n) (g : Fin n → E) (x : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.Operator.T φ) g x = ∑ i, φ x i • g i
+UltrametricPotentials.Operator.at_site.{u_1} {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (h : UltrametricPotentials.IsExtension p b φ) (g : Fin n → E) (i : Fin n) :
+  (UltrametricPotentials.Operator.T φ) g (p i) = g i
+UltrametricPotentials.Operator.on_segment.{u_1} {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (h : UltrametricPotentials.IsExtension p b φ) (g : Fin n → E) {i j : Fin n}
+  (e : UltrametricPotentials.Eligible p b i j) {t : ℝ} (lo : 0 ≤ t) (hi : t ≤ 1) :
+  (UltrametricPotentials.Operator.T φ) g (UltrametricPotentials.interpolate (p i) (p j) t) = (1 - t) • g i + t • g j
+UltrametricPotentials.Operator.constants.{u_1} {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (h : UltrametricPotentials.IsExtension p b φ) (c : E) (x : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.Operator.T φ) (fun x => c) x = c
+UltrametricPotentials.Operator.convex_constraints.{u_1} {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (h : UltrametricPotentials.IsExtension p b φ) {S : Set E} (cv : Convex ℝ S) {g : Fin n → E}
+  (hg : ∀ (i : Fin n), g i ∈ S) (x : UltrametricPotentials.Plane) : (UltrametricPotentials.Operator.T φ) g x ∈ S
+UltrametricPotentials.Operator.positive {n : ℕ} {p : UltrametricPotentials.Sites n} {b : UltrametricPotentials.Table n}
+  {φ : UltrametricPotentials.Coordinates n} (h : UltrametricPotentials.IsExtension p b φ)
+  {g : UltrametricPotentials.Weights n} (hg : ∀ (i : Fin n), 0 ≤ g i) (x : UltrametricPotentials.Plane) :
+  0 ≤ (UltrametricPotentials.Operator.T φ) g x
+UltrametricPotentials.Operator.monotone_data {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n}
+  (h : UltrametricPotentials.IsExtension p b φ) : Monotone ⇑(UltrametricPotentials.Operator.T φ)
+UltrametricPotentials.Operator.on_signed {n : ℕ} (φ : UltrametricPotentials.Coordinates n)
+  (b : UltrametricPotentials.Table n) (D : UltrametricPotentials.Cut n) (x : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.Operator.T φ) (UltrametricPotentials.signed b D) x = UltrametricPotentials.potential b φ D x
+UltrametricPotentials.Operator.combination.{u_2} {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n} {ι : Type u_2}
+  (h : UltrametricPotentials.IsExtension p b φ) (s : Finset ι) (D : ι → UltrametricPotentials.Cut n) (a : ι → ℝ) (c : ℝ)
+  (x y : UltrametricPotentials.Plane) :
+  let g := (fun x => c) + ∑ k ∈ s, a k • UltrametricPotentials.signed b (D k);
+  |(UltrametricPotentials.Operator.T φ) g x - (UltrametricPotentials.Operator.T φ) g y| ≤
+    (UltrametricPotentials.Network.K * ∑ k ∈ s, |a k|) * UltrametricPotentials.euclidean x y
+UltrametricPotentials.Operator.abs_hull_bound {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n}
+  (h : UltrametricPotentials.IsExtension p b φ) {g : UltrametricPotentials.Weights n}
+  (hg : UltrametricPotentials.Operator.inAbsHullModConstants b g) (x y : UltrametricPotentials.Plane) :
+  |(UltrametricPotentials.Operator.T φ) g x - (UltrametricPotentials.Operator.T φ) g y| ≤
+    UltrametricPotentials.Network.K * UltrametricPotentials.euclidean x y
+UltrametricPotentials.Operator.preserves_inequality.{u_1} {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n}
+  (h : UltrametricPotentials.IsExtension p b φ) {ι : Type u_1} (s : Finset ι) (D : ι → UltrametricPotentials.Cut n)
+  (a : ι → ℝ) (c : ℝ) (hyp : ∀ (i : Fin n), ∑ k ∈ s, a k * UltrametricPotentials.signed b (D k) i ≤ c)
+  (x : UltrametricPotentials.Plane) : ∑ k ∈ s, a k * UltrametricPotentials.potential b φ (D k) x ≤ c
+UltrametricPotentials.Operator.good_convex {n : ℕ} (φ : UltrametricPotentials.Coordinates n) :
+  Convex ℝ (UltrametricPotentials.Operator.good φ)
+UltrametricPotentials.Operator.convex_hull_bound {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n}
+  (h : UltrametricPotentials.IsExtension p b φ) :
+  (convexHull ℝ) (UltrametricPotentials.Operator.translates b) ⊆ UltrametricPotentials.Operator.good φ
+UltrametricPotentials.ScalarInfimum.triangle (x y z : UltrametricPotentials.Plane) :
+  UltrametricPotentials.euclidean x z ≤ UltrametricPotentials.euclidean x y + UltrametricPotentials.euclidean y z
+UltrametricPotentials.ScalarInfimum.self (x : UltrametricPotentials.Plane) : UltrametricPotentials.euclidean x x = 0
+UltrametricPotentials.ScalarInfimum.exists_cost {A : Set UltrametricPotentials.Plane} (ne : A.Nonempty)
+  (g : UltrametricPotentials.Plane → ℝ) (C : ℝ) (x : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.ScalarInfimum.costs A g C x).Nonempty
+UltrametricPotentials.ScalarInfimum.lower {A : Set UltrametricPotentials.Plane} {g : UltrametricPotentials.Plane → ℝ}
+  {C : ℝ} (ne : A.Nonempty) (nn : 0 ≤ C) (h : UltrametricPotentials.ScalarInfimum.shortOn A g C)
+  (x : UltrametricPotentials.Plane) : BddBelow (UltrametricPotentials.ScalarInfimum.costs A g C x)
+UltrametricPotentials.ScalarInfimum.agrees {A : Set UltrametricPotentials.Plane} {g : UltrametricPotentials.Plane → ℝ}
+  {C : ℝ} (nn : 0 ≤ C) (h : UltrametricPotentials.ScalarInfimum.shortOn A g C) {x : UltrametricPotentials.Plane}
+  (hx : x ∈ A) : UltrametricPotentials.ScalarInfimum.extend A g C x = g x
+UltrametricPotentials.ScalarInfimum.one_side {A : Set UltrametricPotentials.Plane} {g : UltrametricPotentials.Plane → ℝ}
+  {C : ℝ} (ne : A.Nonempty) (nn : 0 ≤ C) (h : UltrametricPotentials.ScalarInfimum.shortOn A g C)
+  (x y : UltrametricPotentials.Plane) :
+  UltrametricPotentials.ScalarInfimum.extend A g C x - UltrametricPotentials.ScalarInfimum.extend A g C y ≤
+    C * UltrametricPotentials.euclidean x y
+UltrametricPotentials.ScalarInfimum.global_bound {A : Set UltrametricPotentials.Plane}
+  {g : UltrametricPotentials.Plane → ℝ} {C : ℝ} (ne : A.Nonempty) (nn : 0 ≤ C)
+  (h : UltrametricPotentials.ScalarInfimum.shortOn A g C) (x y : UltrametricPotentials.Plane) :
+  |UltrametricPotentials.ScalarInfimum.extend A g C x - UltrametricPotentials.ScalarInfimum.extend A g C y| ≤
+    C * UltrametricPotentials.euclidean x y
+UltrametricPotentials.Separate.signed_value (i k : Fin 3) :
+  UltrametricPotentials.signed UltrametricPotentials.Tight.Equilateral.unit (UltrametricPotentials.Separate.single i)
+      k =
+    UltrametricPotentials.vertex i k - 1 / 2
+UltrametricPotentials.Separate.unit_table :
+  UltrametricPotentials.Network.siteDist UltrametricPotentials.Network.triangle =
+    UltrametricPotentials.Tight.Equilateral.unit
+UltrametricPotentials.Separate.bottle :
+  UltrametricPotentials.IsBottleneck UltrametricPotentials.Network.triangle UltrametricPotentials.Tight.Equilateral.unit
+UltrametricPotentials.Separate.side {i j : Fin 3} (ne : i ≠ j) :
+  UltrametricPotentials.Eligible UltrametricPotentials.Network.triangle UltrametricPotentials.Tight.Equilateral.unit i j
+UltrametricPotentials.Separate.formula {φ : UltrametricPotentials.Coordinates 3} {x : UltrametricPotentials.Plane}
+  (h : ∑ k, φ x k = 1) (i : Fin 3) :
+  UltrametricPotentials.potential UltrametricPotentials.Tight.Equilateral.unit φ
+      (UltrametricPotentials.Separate.single i) x =
+    φ x i - 1 / 2
+UltrametricPotentials.Separate.sum_potentials {φ : UltrametricPotentials.Coordinates 3}
+  {x : UltrametricPotentials.Plane} (h : ∑ k, φ x k = 1) :
+  ∑ i,
+      UltrametricPotentials.potential UltrametricPotentials.Tight.Equilateral.unit φ
+        (UltrametricPotentials.Separate.single i) x =
+    -1 / 2
+UltrametricPotentials.Separate.far {x : UltrametricPotentials.Plane}
+  (hx : x ∈ UltrametricPotentials.Separate.boundary) :
+  1 ≤ UltrametricPotentials.Network.K * UltrametricPotentials.euclidean x UltrametricPotentials.Separate.w
+UltrametricPotentials.Separate.outside : UltrametricPotentials.Separate.w ∉ UltrametricPotentials.Separate.boundary
+UltrametricPotentials.Separate.on_boundary (φ : UltrametricPotentials.Coordinates 3) (i : Fin 3)
+  {x : UltrametricPotentials.Plane} (hx : x ∈ UltrametricPotentials.Separate.boundary) :
+  UltrametricPotentials.Separate.datum φ i x =
+    UltrametricPotentials.potential UltrametricPotentials.Tight.Equilateral.unit φ
+      (UltrametricPotentials.Separate.single i) x
+UltrametricPotentials.Separate.enlarged {φ : UltrametricPotentials.Coordinates 3}
+  (h :
+    UltrametricPotentials.IsExtension UltrametricPotentials.Network.triangle
+      UltrametricPotentials.Tight.Equilateral.unit φ)
+  (i : Fin 3) :
+  UltrametricPotentials.ScalarInfimum.shortOn
+    (insert UltrametricPotentials.Separate.w UltrametricPotentials.Separate.boundary)
+    (UltrametricPotentials.Separate.datum φ i) UltrametricPotentials.Network.K
+UltrametricPotentials.Separate.separate_extensions :
+  ∃ F,
+    UltrametricPotentials.Separate.traces F ∧
+      (∀ (k : Fin 3) (x y : UltrametricPotentials.Plane),
+          |F k x - F k y| ≤ UltrametricPotentials.Network.K * UltrametricPotentials.euclidean x y) ∧
+        (∀ x ∈ UltrametricPotentials.Separate.boundary, ∑ i, F i x = -1 / 2) ∧
+          (∀ (i : Fin 3), F i UltrametricPotentials.Separate.w = 0) ∧
+            ¬∃ ψ,
+                (∀ (x : UltrametricPotentials.Plane), ∑ k, ψ x k = 1) ∧
+                  ∀ (i : Fin 3) (x : UltrametricPotentials.Plane),
+                    F i x =
+                      UltrametricPotentials.potential UltrametricPotentials.Tight.Equilateral.unit ψ
+                        (UltrametricPotentials.Separate.single i) x
+UltrametricPotentials.Network.penalizedCost_dom {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {F : Finset (Fin n × Fin n)} (hb : UltrametricPotentials.IsBottleneck p b)
+  (x y : Fin n) : b x y ≤ UltrametricPotentials.Network.penalizedCost p F x y
+UltrametricPotentials.Network.short_path_of_tight {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {F : Finset (Fin n × Fin n)} {A : UltrametricPotentials.Network.Group n} {L t : ℝ}
+  (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b)
+  (tr : UltrametricPotentials.Network.Tree (UltrametricPotentials.Network.penalizedCost p F) A L)
+  (eq : L = UltrametricPotentials.Network.heightSum b A) (i : Fin n) :
+  i ∈ A → ∀ j ∈ A, b i j ≤ t → UltrametricPotentials.Network.ShortPath p F t i j
+UltrametricPotentials.Network.mst_components {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {F : Finset (Fin n × Fin n)} {t : ℝ} (hp : Function.Injective p)
+  (hb : UltrametricPotentials.IsBottleneck p b) (tr : UltrametricPotentials.Network.IsMST p F) (ht : 0 ≤ t)
+  (i j : Fin n) : UltrametricPotentials.Network.ShortPath p F t i j ↔ UltrametricPotentials.Reach p (t ^ 2) i j
+UltrametricPotentials.Network.mst_iff_no_shorter_chain {n : ℕ} {p : UltrametricPotentials.Sites n} {i j : Fin n}
+  (hp : Function.Injective p) (ne : i ≠ j) :
+  (∃ F, UltrametricPotentials.Network.IsMST p F ∧ UltrametricPotentials.Network.HasEdge F i j) ↔
+    ¬Relation.ReflTransGen
+        (fun u v => UltrametricPotentials.distSq (p u) (p v) < UltrametricPotentials.distSq (p i) (p j)) i j
+UltrametricPotentials.Network.theorem11_mst {n : ℕ} {p : UltrametricPotentials.Sites n} (hn : 2 ≤ n)
+  (hp : Function.Injective p) :
+  ∃ b,
+    UltrametricPotentials.IsBottleneck p b ∧
+      ∃ φ,
+        UltrametricPotentials.IsExtension p b φ ∧
+          (∀ (F : Finset (Fin n × Fin n)),
+              UltrametricPotentials.Network.IsMST p F →
+                ∀ (i j : Fin n),
+                  UltrametricPotentials.Network.HasEdge F i j →
+                    ∀ t ∈ Set.Icc 0 1,
+                      ∀ (k : Fin n),
+                        φ (UltrametricPotentials.interpolate (p i) (p j) t) k =
+                          (1 - t) * UltrametricPotentials.vertex i k + t * UltrametricPotentials.vertex j k) ∧
+            ∀ (D : UltrametricPotentials.Cut n) (x y : UltrametricPotentials.Plane),
+              |UltrametricPotentials.potential b φ D x - UltrametricPotentials.potential b φ D y| ≤
+                2 / √3 * UltrametricPotentials.euclidean x y
+UltrametricPotentials.Network.sharp_mst_approximation :
+  (∀ (m : ℕ),
+      2 ≤ m →
+        ∀ (q : UltrametricPotentials.Sites m),
+          Function.Injective q →
+            UltrametricPotentials.Network.M q ≤ UltrametricPotentials.Network.K * UltrametricPotentials.Network.S q) ∧
+    UltrametricPotentials.Network.M UltrametricPotentials.Network.triangle =
+      UltrametricPotentials.Network.K * UltrametricPotentials.Network.S UltrametricPotentials.Network.triangle
+UltrametricPotentials.Moments.Flip.every_minimum_contains {n i j : ℕ}
+  {M : UltrametricPotentials.Moments.Realize.Model n} {A : UltrametricPotentials.Moments.Reduce.Arm (Fin (n + 1))}
+  {S : UltrametricPotentials.Moments.Reduce.Disk (Fin (n + 1))} (ij : i < j) (jn : j ≤ n)
+  (visible : UltrametricPotentials.Moments.VisibleDiagonal M.dev M.marks M.mark n i j)
+  (old : UltrametricPotentials.Moments.Reduce.Code (UltrametricPotentials.Moments.Reduce.index n) 0 n M.pattern.faces A)
+  (r :
+    UltrametricPotentials.Moments.Flip.Steps (M.p i) (M.p j) (UltrametricPotentials.Moments.Reduce.place M.p)
+      (UltrametricPotentials.Moments.Reduce.outer (UltrametricPotentials.Moments.Reduce.index n) n A) S)
+  (best :
+    ∀ (T : UltrametricPotentials.Moments.Reduce.Disk (Fin (n + 1))),
+      UltrametricPotentials.Moments.Flip.Steps (M.p i) (M.p j) (UltrametricPotentials.Moments.Reduce.place M.p)
+          (UltrametricPotentials.Moments.Reduce.outer (UltrametricPotentials.Moments.Reduce.index n) n A) T →
+        UltrametricPotentials.Moments.Flip.phi (UltrametricPotentials.Moments.Flip.height (M.p i) (M.p j))
+            (UltrametricPotentials.Moments.Reduce.place M.p) S ≤
+          UltrametricPotentials.Moments.Flip.phi (UltrametricPotentials.Moments.Flip.height (M.p i) (M.p j))
+            (UltrametricPotentials.Moments.Reduce.place M.p) T) :
+  ∃ H B,
+    UltrametricPotentials.Moments.Reduce.Code (UltrametricPotentials.Moments.Reduce.index n) 0 n H.faces B ∧
+      UltrametricPotentials.Moments.Flip.Recut S
+          (UltrametricPotentials.Moments.Reduce.outer (UltrametricPotentials.Moments.Reduce.index n) n B) ∧
+        UltrametricPotentials.Moments.Flip.Insertion M i j H
+UltrametricPotentials.SquareMixture.product_isometry (x y : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.distSq (UltrametricPotentials.SquareMixture.G 1 x)
+          (UltrametricPotentials.SquareMixture.G 1 y) +
+        UltrametricPotentials.distSq (UltrametricPotentials.SquareMixture.G (-1) x)
+          (UltrametricPotentials.SquareMixture.G (-1) y)) /
+      2 =
+    UltrametricPotentials.distSq x y
+UltrametricPotentials.SquareMixture.diagonals :
+  UltrametricPotentials.distSq
+        (UltrametricPotentials.SquareMixture.G 1 (UltrametricPotentials.EligibleExamples.square 0))
+        (UltrametricPotentials.SquareMixture.G 1 (UltrametricPotentials.EligibleExamples.square 2)) =
+      3 ∧
+    UltrametricPotentials.distSq
+          (UltrametricPotentials.SquareMixture.G 1 (UltrametricPotentials.EligibleExamples.square 1))
+          (UltrametricPotentials.SquareMixture.G 1 (UltrametricPotentials.EligibleExamples.square 3)) =
+        1 ∧
+      UltrametricPotentials.distSq
+            (UltrametricPotentials.SquareMixture.G (-1) (UltrametricPotentials.EligibleExamples.square 0))
+            (UltrametricPotentials.SquareMixture.G (-1) (UltrametricPotentials.EligibleExamples.square 2)) =
+          1 ∧
+        UltrametricPotentials.distSq
+            (UltrametricPotentials.SquareMixture.G (-1) (UltrametricPotentials.EligibleExamples.square 1))
+            (UltrametricPotentials.SquareMixture.G (-1) (UltrametricPotentials.EligibleExamples.square 3)) =
+          3
+UltrametricPotentials.SquareMixture.sides_unit (a : ℝ) (ha : a ^ 2 = 1) :
+  UltrametricPotentials.distSq
+        (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 0))
+        (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 1)) =
+      1 ∧
+    UltrametricPotentials.distSq
+          (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 1))
+          (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 2)) =
+        1 ∧
+      UltrametricPotentials.distSq
+            (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 2))
+            (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 3)) =
+          1 ∧
+        UltrametricPotentials.distSq
+            (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 3))
+            (UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square 0)) =
+          1
+UltrametricPotentials.SquareMixture.bottlenecks {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b) (i j : Fin 4) (ne : i ≠ j) :
+  b i j = 1
+UltrametricPotentials.SquareMixture.barycentric (a : ℝ) (x : UltrametricPotentials.Plane) (r : ℝ) :
+  ∑ i, UltrametricPotentials.SquareMixture.bary x r i = 1 ∧
+    ∑ i,
+        UltrametricPotentials.SquareMixture.bary x r i •
+          UltrametricPotentials.SquareMixture.G a (UltrametricPotentials.EligibleExamples.square i) =
+      UltrametricPotentials.SquareMixture.G a x
+UltrametricPotentials.SquareMixture.supports (x : UltrametricPotentials.Plane) :
+  (UltrametricPotentials.SquareMixture.plus x 0 = 0 ∨ UltrametricPotentials.SquareMixture.plus x 2 = 0) ∧
+    (UltrametricPotentials.SquareMixture.minus x 1 = 0 ∨ UltrametricPotentials.SquareMixture.minus x 3 = 0)
+UltrametricPotentials.SquareMixture.box :
+  UltrametricPotentials.Hull.region UltrametricPotentials.EligibleExamples.square ⊆ Set.Icc 0 1 ×ˢ Set.Icc 0 1
+UltrametricPotentials.SquareMixture.probability (x : UltrametricPotentials.Plane)
+  (hx : x ∈ UltrametricPotentials.Hull.region UltrametricPotentials.EligibleExamples.square) :
+  UltrametricPotentials.Transport.Probability (UltrametricPotentials.SquareMixture.plus x) ∧
+    UltrametricPotentials.Transport.Probability (UltrametricPotentials.SquareMixture.minus x)
+UltrametricPotentials.SquareMixture.total (x : UltrametricPotentials.Plane) :
+  ∑ i, UltrametricPotentials.SquareMixture.mix x i = 1
+UltrametricPotentials.SquareMixture.center :
+  UltrametricPotentials.SquareMixture.plus (1 / 2, 1 / 2) = ![0, 1 / 2, 0, 1 / 2] ∧
+    UltrametricPotentials.SquareMixture.minus (1 / 2, 1 / 2) = ![1 / 2, 0, 1 / 2, 0] ∧
+      ∀ (i : Fin 4), UltrametricPotentials.SquareMixture.mix (1 / 2, 1 / 2) i = 1 / 4
+UltrametricPotentials.SquareMixture.pairs (x : UltrametricPotentials.Plane) :
+  UltrametricPotentials.SquareMixture.mix x 0 + UltrametricPotentials.SquareMixture.mix x 2 =
+      UltrametricPotentials.SquareMixture.d x ∧
+    UltrametricPotentials.SquareMixture.mix x 2 - UltrametricPotentials.SquareMixture.mix x 0 =
+        UltrametricPotentials.SquareMixture.u x ∧
+      UltrametricPotentials.SquareMixture.mix x 1 + UltrametricPotentials.SquareMixture.mix x 3 =
+          1 - UltrametricPotentials.SquareMixture.d x ∧
+        UltrametricPotentials.SquareMixture.mix x 1 - UltrametricPotentials.SquareMixture.mix x 3 =
+          UltrametricPotentials.SquareMixture.v x
+UltrametricPotentials.SquareMixture.pair_bound (a b A B : ℝ) (s : |a + b| ≤ A) (t : |a - b| ≤ B) : |a| + |b| ≤ max A B
+UltrametricPotentials.SquareMixture.scalar_bound (a b r : ℝ) (e : a ^ 2 + b ^ 2 = 2 * r ^ 2) (hr : 0 ≤ r) :
+  (max ((a + b) / 2) a + max ((a + b) / 2) b) / 2 ≤ √5 / 2 * r
+UltrametricPotentials.SquareMixture.half_variation (x y : UltrametricPotentials.Plane) :
+  1 / 2 * ∑ i, |(UltrametricPotentials.SquareMixture.mix x - UltrametricPotentials.SquareMixture.mix y) i| ≤
+    √5 / 2 * UltrametricPotentials.euclidean x y
+UltrametricPotentials.SquareMixture.cut_formula {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b)
+  (x y : UltrametricPotentials.Plane) :
+  UltrametricPotentials.cutNorm b
+      (UltrametricPotentials.SquareMixture.mix x - UltrametricPotentials.SquareMixture.mix y) =
+    1 / 2 * ∑ i, |(UltrametricPotentials.SquareMixture.mix x - UltrametricPotentials.SquareMixture.mix y) i|
+UltrametricPotentials.SquareMixture.improved_bound {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b)
+  (x y : UltrametricPotentials.Plane) :
+  UltrametricPotentials.cutNorm b
+      (UltrametricPotentials.SquareMixture.mix x - UltrametricPotentials.SquareMixture.mix y) ≤
+    √5 / 2 * UltrametricPotentials.euclidean x y
+UltrametricPotentials.SquareMixture.traces {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b) (i j : Fin 4)
+  (e : UltrametricPotentials.Eligible UltrametricPotentials.EligibleExamples.square b i j) (t : ℝ)
+  (ht : t ∈ Set.Icc 0 1) :
+  UltrametricPotentials.SquareMixture.mix
+      (UltrametricPotentials.interpolate (UltrametricPotentials.EligibleExamples.square i)
+        (UltrametricPotentials.EligibleExamples.square j) t) =
+    UltrametricPotentials.Moments.Flip.lineWeights i j t
+UltrametricPotentials.SquareMixture.better : √5 / 2 < 2 / √3
+UltrametricPotentials.SquareMixture.on_hull {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b) :
+  UltrametricPotentials.Hull.OnHull UltrametricPotentials.EligibleExamples.square b
+    UltrametricPotentials.SquareMixture.mix
+UltrametricPotentials.SquareMixture.extension {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b) :
+  UltrametricPotentials.IsExtension UltrametricPotentials.EligibleExamples.square b
+      UltrametricPotentials.SquareMixture.field ∧
+    (∀ (i : Fin 4), UltrametricPotentials.SquareMixture.field (1 / 2, 1 / 2) i = 1 / 4) ∧
+      ∀ (x y : UltrametricPotentials.Plane),
+        UltrametricPotentials.cutNorm b
+            (UltrametricPotentials.SquareMixture.field x - UltrametricPotentials.SquareMixture.field y) ≤
+          √5 / 2 * UltrametricPotentials.euclidean x y
+UltrametricPotentials.SquareMixture.attained {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b) :
+  let x := (0, 0);
+  let y := (1 / 4, 1 / 8);
+  0 < UltrametricPotentials.euclidean x y ∧
+    UltrametricPotentials.cutNorm b
+        (UltrametricPotentials.SquareMixture.field x - UltrametricPotentials.SquareMixture.field y) =
+      √5 / 2 * UltrametricPotentials.euclidean x y
+UltrametricPotentials.SquareMixture.exact_square {b : UltrametricPotentials.Table 4}
+  (hb : UltrametricPotentials.IsBottleneck UltrametricPotentials.EligibleExamples.square b) :
+  UltrametricPotentials.IsExtension UltrametricPotentials.EligibleExamples.square b
+      UltrametricPotentials.SquareMixture.field ∧
+    (∀ (i : Fin 4), UltrametricPotentials.SquareMixture.field (1 / 2, 1 / 2) i = 1 / 4) ∧
+      (∀ (x y : UltrametricPotentials.Plane),
+          UltrametricPotentials.Transport.W1 b (UltrametricPotentials.SquareMixture.field x)
+              (UltrametricPotentials.SquareMixture.field y) =
+            UltrametricPotentials.cutNorm b
+              (UltrametricPotentials.SquareMixture.field x - UltrametricPotentials.SquareMixture.field y)) ∧
+        IsLeast
+            {C |
+              ∀ (x y : UltrametricPotentials.Plane),
+                UltrametricPotentials.cutNorm b
+                    (UltrametricPotentials.SquareMixture.field x - UltrametricPotentials.SquareMixture.field y) ≤
+                  C * UltrametricPotentials.euclidean x y}
+            (√5 / 2) ∧
+          IsLeast
+            {C |
+              ∀ (x y : UltrametricPotentials.Plane),
+                UltrametricPotentials.Transport.W1 b (UltrametricPotentials.SquareMixture.field x)
+                    (UltrametricPotentials.SquareMixture.field y) ≤
+                  C * UltrametricPotentials.euclidean x y}
+            (√5 / 2)
+UltrametricPotentials.Network.field_network_bound {n : ℕ} {p : UltrametricPotentials.Sites n}
+  {b : UltrametricPotentials.Table n} {φ : UltrametricPotentials.Coordinates n} {C : ℝ} (hn : 2 ≤ n)
+  (hp : Function.Injective p) (hb : UltrametricPotentials.IsBottleneck p b)
+  (nn : ∀ (x : UltrametricPotentials.Plane) (i : Fin n), 0 ≤ φ x i)
+  (total : ∀ (x : UltrametricPotentials.Plane), ∑ i, φ x i = 1)
+  (sites : ∀ (i k : Fin n), φ (p i) k = UltrametricPotentials.vertex i k) (pos : 0 < C)
+  (lip :
+    ∀ (x y : UltrametricPotentials.Plane),
+      UltrametricPotentials.cutNorm b (φ x - φ y) ≤ C * UltrametricPotentials.euclidean x y) :
+  UltrametricPotentials.Network.M p / C ≤ UltrametricPotentials.Network.S p
+UltrametricPotentials.Network.square_mst :
+  UltrametricPotentials.Network.M UltrametricPotentials.EligibleExamples.square = 3
+UltrametricPotentials.Network.square_bound :
+  √7 < 6 / √5 ∧ 6 / √5 ≤ UltrametricPotentials.Network.S UltrametricPotentials.EligibleExamples.square
+'UltrametricPotentials.Network.Record.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_record_eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.minimum_spanning_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_edge_eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.Record.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.extend_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.eligible_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.eligible_in_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.eligible_iff_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.eligible_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.spans_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.IsMST.no_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.every_mst_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.eligible_iff_some_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.triangle_msts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.tied_eligible_can_be_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.r2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.rp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.face_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.six_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.distinct_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.in_face_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.on_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.face_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.radial_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.rim_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.coeff_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.dual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.test_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.test_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.walk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.chord_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.positive_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.target_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.target_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.dev_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.normSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.centroid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.no_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.pair_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.in_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.rim_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.idx_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.data_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.data_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.no_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.FanSix.one_corner_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.apply_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.at_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.on_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.convex_constraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.monotone_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.on_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.combination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.abs_hull_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.preserves_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.good_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Operator.convex_hull_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.exists_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.one_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.ScalarInfimum.global_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.signed_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.unit_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.bottle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.sum_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.on_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.enlarged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Separate.separate_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.penalizedCost_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.short_path_of_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.mst_iff_no_shorter_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.theorem11_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.sharp_mst_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.every_minimum_contains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.product_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.sides_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.bottlenecks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.barycentric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.supports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.pair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.scalar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.half_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.cut_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.improved_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.better' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.on_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.SquareMixture.exact_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.field_network_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.square_mst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Network.square_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

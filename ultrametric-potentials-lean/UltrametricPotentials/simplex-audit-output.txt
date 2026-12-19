@@ -1,0 +1,112 @@
+structure UltrametricPotentials.Moments.Flip.LabelMetric (q : ℕ) : Type
+number of parameters: 1
+fields:
+  UltrametricPotentials.Moments.Flip.LabelMetric.table : UltrametricPotentials.Table q
+  UltrametricPotentials.Moments.Flip.LabelMetric.size : 2 ≤ q
+  UltrametricPotentials.Moments.Flip.LabelMetric.ultra : PositiveUltra self.table
+constructor:
+  UltrametricPotentials.Moments.Flip.LabelMetric.mk {q : ℕ} (table : UltrametricPotentials.Table q) (size : 2 ≤ q)
+    (ultra : PositiveUltra table) : Flip.LabelMetric q
+structure UltrametricPotentials.Moments.Flip.MassVector {q : ℕ} (D : Flip.LabelMetric q) : Type
+number of parameters: 2
+fields:
+  UltrametricPotentials.Moments.Flip.MassVector.weights : Weights q
+  UltrametricPotentials.Moments.Flip.MassVector.nonneg : ∀ (k : Fin q), 0 ≤ self.weights k
+  UltrametricPotentials.Moments.Flip.MassVector.total : ∑ k, self.weights k = 1
+constructor:
+  UltrametricPotentials.Moments.Flip.MassVector.mk {q : ℕ} {D : Flip.LabelMetric q} (weights : Weights q)
+    (nonneg : ∀ (k : Fin q), 0 ≤ weights k) (total : ∑ k, weights k = 1) : Flip.MassVector D
+UltrametricPotentials.Moments.Flip.MassVector.distance {q : ℕ} {D : Flip.LabelMetric q} (x y : Flip.MassVector D) :
+  dist x y = cutNorm D.table (x.weights - y.weights)
+def UltrametricPotentials.Moments.Flip.MassVector.coordinates : (q : ℕ) → Set (Weights q) :=
+fun q => {w | (∀ (k : Fin q), 0 ≤ w k) ∧ ∑ k, w k = 1}
+def UltrametricPotentials.Moments.Flip.MassVector.ofCoordinates : {q : ℕ} →
+  (D : Flip.LabelMetric q) → ↑(Flip.MassVector.coordinates q) ≃ Flip.MassVector D :=
+fun {q} D =>
+  { toFun := fun w => { weights := ↑w, nonneg := ⋯, total := ⋯ }, invFun := fun x => ⟨x.weights, ⋯⟩, left_inv := ⋯,
+    right_inv := ⋯ }
+def UltrametricPotentials.Moments.Flip.MassVector.coordinateHomeomorph : {q : ℕ} →
+  (D : Flip.LabelMetric q) → ↑(Flip.MassVector.coordinates q) ≃ₜ Flip.MassVector D :=
+fun {q} D => ⋯.homeoOfEquivCompactToT2
+theorem UltrametricPotentials.Moments.Flip.MassVector.compactSpace : ∀ {q : ℕ} {D : Flip.LabelMetric q},
+  CompactSpace (Flip.MassVector D) :=
+fun {q} {D} => Homeomorph.compactSpace (Flip.MassVector.coordinateHomeomorph D)
+theorem UltrametricPotentials.Moments.Flip.task_A1 : ∀ {q : ℕ} (D : Flip.LabelMetric q), IsCompact Set.univ :=
+fun {q} D => isCompact_univ
+UltrametricPotentials.Moments.Flip.MassVector.tendsto_iff_cuts.{u_1} {q : ℕ} {D : Flip.LabelMetric q} {ι : Type u_1}
+  {l : Filter ι} {u : ι → Flip.MassVector D} {x : Flip.MassVector D} :
+  Filter.Tendsto u l (nhds x) ↔
+    ∀ (c : Cut q), Filter.Tendsto (fun a => Flip.cutValue D c (u a).weights) l (nhds (Flip.cutValue D c x.weights))
+UltrametricPotentials.Moments.Flip.MassVector.tendsto_iff_coordinates.{u_1} {q : ℕ} {D : Flip.LabelMetric q}
+  {ι : Type u_1} {l : Filter ι} {u : ι → Flip.MassVector D} {x : Flip.MassVector D} :
+  Filter.Tendsto u l (nhds x) ↔ ∀ (k : Fin q), Filter.Tendsto (fun a => (u a).weights k) l (nhds (x.weights k))
+UltrametricPotentials.Moments.Flip.MassVector.subsequence {q : ℕ} {D : Flip.LabelMetric q} (u : ℕ → Flip.MassVector D) :
+  ∃ x σ,
+    StrictMono σ ∧
+      Filter.Tendsto (u ∘ σ) Filter.atTop (nhds x) ∧
+        ∀ (k : Fin q), Filter.Tendsto (fun a => (u (σ a)).weights k) Filter.atTop (nhds (x.weights k))
+UltrametricPotentials.Moments.Flip.MassVector.maps_compact.{u_1} {q : ℕ} (D : Flip.LabelMetric q) (S : Type u_1) :
+  IsCompact Set.univ
+UltrametricPotentials.Moments.Flip.MassVector.maps_tendsto_iff.{u_1, u_2} {q : ℕ} {D : Flip.LabelMetric q}
+  {S : Type u_1} {ι : Type u_2} {l : Filter ι} {f : ι → S → Flip.MassVector D} {g : S → Flip.MassVector D} :
+  Filter.Tendsto f l (nhds g) ↔
+    ∀ (z : S) (k : Fin q), Filter.Tendsto (fun a => (f a z).weights k) l (nhds ((g z).weights k))
+UltrametricPotentials.Moments.Flip.MassVector.continuous_eval_weight.{u_1} {q : ℕ} (D : Flip.LabelMetric q)
+  {S : Type u_1} (x : S) (k : Fin q) : Continuous fun f => (f x).weights k
+UltrametricPotentials.Moments.Flip.MassVector.continuous_eval_distance.{u_1} {q : ℕ} (D : Flip.LabelMetric q)
+  {S : Type u_1} (x y : S) : Continuous fun f => cutNorm D.table ((f x).weights - (f y).weights)
+UltrametricPotentials.Moments.Flip.fixed_ambient_compact {q n : ℕ} (D : Flip.LabelMetric q) (T : Present.Pattern n)
+  (b cap : Moments.Table) : IsCompact (Present.slice T b cap ×ˢ Set.univ)
+'UltrametricPotentials.Moments.Flip.MassVector.cut_distance_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.attaining_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_cut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.tendsto_iff_cuts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.tendsto_of_coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_of_coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.coordinates_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.coordinates_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.ofCoordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_ofCoordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.coordinateHomeomorph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.compactSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_weight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.tendsto_iff_coordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_A1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.maps_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.maps_tendsto_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_eval_weight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.MassVector.continuous_eval_distance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.fixed_ambient_compact' depends on axioms: [propext, Classical.choice, Quot.sound]

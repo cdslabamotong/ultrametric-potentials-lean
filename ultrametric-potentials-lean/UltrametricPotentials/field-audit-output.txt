@@ -1,0 +1,239 @@
+UltrametricPotentials.Moments.Flip.fixed_ambient_compact {q n : ℕ} (D : Flip.LabelMetric q) (T : Present.Pattern n)
+  (b cap : Moments.Table) : IsCompact (Present.slice T b cap ×ˢ Set.univ)
+def UltrametricPotentials.Moments.Flip.inputSides : {n q : ℕ} →
+  Realize.Model n → Flip.LabelMetric q → (Fin (n + 1) → Fin q) → Set (ℕ × ℕ) :=
+fun {n q} X D lab =>
+  {e |
+    Reduce.RimSide n e.1 e.2 ∧ Collapse.cornerDist X.pattern.faces n X.p e.1 e.2 = Flip.occurrenceCosts D lab e.1 e.2}
+def UltrametricPotentials.Moments.Flip.rimPoint : {n i j : ℕ} →
+  (T : Present.Pattern n) → Reduce.RimSide n i j → {t : ℝ} → t ∈ Set.Icc 0 1 → Collapse.Point T.faces :=
+fun {n i j} T s {t} ht => ⟨Reduce.edgePoint i j t, ⋯⟩
+structure UltrametricPotentials.Moments.Flip.AbstractCoordinates {n q : ℕ} (T : Present.Pattern n)
+  (D : Flip.LabelMetric q) (lab : Fin (n + 1) → Fin q) (J : Set (ℕ × ℕ)) (p : Vary.Config) (F : Flip.FaceField T D) :
+  Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Moments.Flip.AbstractCoordinates.lip : ∀ (x y : Collapse.Point T.faces),
+      dist (F x) (F y) ≤ Flip.diskK * Collapse.diskDist T.faces n p x y
+  UltrametricPotentials.Moments.Flip.AbstractCoordinates.mark : ∀ (i : ℕ) (hi : i ≤ n),
+      F (⋯.vertex hi) = Flip.targets D lab (Reduce.index n i)
+  UltrametricPotentials.Moments.Flip.AbstractCoordinates.trace : ∀ (i j : ℕ) (s : Reduce.RimSide n i j),
+      (i, j) ∈ J →
+        ∀ (t : ℝ) (ht : t ∈ Set.Icc 0 1),
+          F (Flip.rimPoint T s ht) =
+            (Flip.targets D lab (Reduce.index n i)).blend (Flip.targets D lab (Reduce.index n j)) t
+constructor:
+  UltrametricPotentials.Moments.Flip.AbstractCoordinates.mk {n q : ℕ} {T : Present.Pattern n} {D : Flip.LabelMetric q}
+    {lab : Fin (n + 1) → Fin q} {J : Set (ℕ × ℕ)} {p : Vary.Config} {F : Flip.FaceField T D}
+    (lip : ∀ (x y : Collapse.Point T.faces), dist (F x) (F y) ≤ Flip.diskK * Collapse.diskDist T.faces n p x y)
+    (mark : ∀ (i : ℕ) (hi : i ≤ n), F (⋯.vertex hi) = Flip.targets D lab (Reduce.index n i))
+    (trace :
+      ∀ (i j : ℕ) (s : Reduce.RimSide n i j),
+        (i, j) ∈ J →
+          ∀ (t : ℝ) (ht : t ∈ Set.Icc 0 1),
+            F (Flip.rimPoint T s ht) =
+              (Flip.targets D lab (Reduce.index n i)).blend (Flip.targets D lab (Reduce.index n j)) t) :
+    Flip.AbstractCoordinates T D lab J p F
+def UltrametricPotentials.Moments.Flip.fieldPairs : {n q : ℕ} →
+  (T : Present.Pattern n) →
+    (D : Flip.LabelMetric q) → (Fin (n + 1) → Fin q) → Moments.Table → Set (ℕ × ℕ) → Set (Flip.FieldPair T D) :=
+fun {n q} T D lab cap J =>
+  {z | z.1 ∈ Present.slice T (Flip.occurrenceCosts D lab) cap ∧ Flip.AbstractCoordinates T D lab J z.1 z.2}
+UltrametricPotentials.Moments.Flip.closed_distance_test {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (x y : Collapse.Point T.faces) :
+  IsClosed {z | dist (z.2 x) (z.2 y) ≤ Flip.diskK * Collapse.diskDist T.faces n z.1 x y}
+UltrametricPotentials.Moments.Flip.closed_value_test {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (x : Collapse.Point T.faces) (v : Flip.MassVector D) : IsClosed {z | z.2 x = v}
+UltrametricPotentials.Moments.Flip.abstractCoordinates_closed {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (J : Set (ℕ × ℕ)) : IsClosed {z | Flip.AbstractCoordinates T D lab J z.1 z.2}
+theorem UltrametricPotentials.Moments.Flip.task_A2 : ∀ {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (cap : Moments.Table) (J : Set (ℕ × ℕ)), IsClosed (Flip.fieldPairs T D lab cap J) :=
+fun {n q} T D lab cap J =>
+  id
+    (Eq.mpr (id (congrArg (fun _a => IsClosed _a) Set.setOf_and))
+      (IsClosed.inter
+        (IsClosed.preimage continuous_fst
+          (IsCompact.isClosed (Present.fixed_compact T (Flip.occurrenceCosts D lab) cap)))
+        (Flip.abstractCoordinates_closed T D lab J)))
+UltrametricPotentials.Moments.Flip.fieldPairs_compact {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (cap : Moments.Table) (J : Set (ℕ × ℕ)) : IsCompact (Flip.fieldPairs T D lab cap J)
+UltrametricPotentials.Moments.Flip.fieldPairs_limit.{u_1} {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {J : Set (ℕ × ℕ)} {ι : Type u_1} {l : Filter ι} [l.NeBot]
+  {P : ι → Vary.Config} {cap : Moments.Table} {U : ι → Flip.FaceField T D} {F : Flip.FaceField T D}
+  (hp : Filter.Tendsto P l (nhds p))
+  (hu :
+    ∀ (x : Collapse.Point T.faces) (k : Fin q), Filter.Tendsto (fun a => (U a x).weights k) l (nhds ((F x).weights k)))
+  (h : ∀ᶠ (a : ι) in l, (P a, U a) ∈ Flip.fieldPairs T D lab cap J) : (p, F) ∈ Flip.fieldPairs T D lab cap J
+structure UltrametricPotentials.Moments.Flip.FaceWeights {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (J : Set (ℕ × ℕ)) (p : Vary.Config) (φ : Collapse.Point T.faces → Weights q) : Prop
+number of parameters: 8
+fields:
+  UltrametricPotentials.Moments.Flip.FaceWeights.nonneg : ∀ (x : Collapse.Point T.faces) (k : Fin q), 0 ≤ φ x k
+  UltrametricPotentials.Moments.Flip.FaceWeights.total : ∀ (x : Collapse.Point T.faces), ∑ k, φ x k = 1
+  UltrametricPotentials.Moments.Flip.FaceWeights.mark : ∀ (i : ℕ) (hi : i ≤ n),
+      φ (⋯.vertex hi) = vertex (lab (Reduce.index n i))
+  UltrametricPotentials.Moments.Flip.FaceWeights.trace : ∀ (i j : ℕ) (s : Reduce.RimSide n i j),
+      (i, j) ∈ J →
+        ∀ (t : ℝ) (ht : t ∈ Set.Icc 0 1),
+          φ (Flip.rimPoint T s ht) = Flip.lineWeights (lab (Reduce.index n i)) (lab (Reduce.index n j)) t
+  UltrametricPotentials.Moments.Flip.FaceWeights.cuts : ∀ (c : Cut q) (x y : Collapse.Point T.faces),
+      |Flip.cutValue D c (φ x) - Flip.cutValue D c (φ y)| ≤ Flip.diskK * Collapse.diskDist T.faces n p x y
+constructor:
+  UltrametricPotentials.Moments.Flip.FaceWeights.mk {n q : ℕ} {T : Present.Pattern n} {D : Flip.LabelMetric q}
+    {lab : Fin (n + 1) → Fin q} {J : Set (ℕ × ℕ)} {p : Vary.Config} {φ : Collapse.Point T.faces → Weights q}
+    (nonneg : ∀ (x : Collapse.Point T.faces) (k : Fin q), 0 ≤ φ x k)
+    (total : ∀ (x : Collapse.Point T.faces), ∑ k, φ x k = 1)
+    (mark : ∀ (i : ℕ) (hi : i ≤ n), φ (⋯.vertex hi) = vertex (lab (Reduce.index n i)))
+    (trace :
+      ∀ (i j : ℕ) (s : Reduce.RimSide n i j),
+        (i, j) ∈ J →
+          ∀ (t : ℝ) (ht : t ∈ Set.Icc 0 1),
+            φ (Flip.rimPoint T s ht) = Flip.lineWeights (lab (Reduce.index n i)) (lab (Reduce.index n j)) t)
+    (cuts :
+      ∀ (c : Cut q) (x y : Collapse.Point T.faces),
+        |Flip.cutValue D c (φ x) - Flip.cutValue D c (φ y)| ≤ Flip.diskK * Collapse.diskDist T.faces n p x y) :
+    Flip.FaceWeights T D lab J p φ
+UltrametricPotentials.Moments.Flip.AbstractCoordinates.toWeights {n q : ℕ} {D : Flip.LabelMetric q}
+  {T : Present.Pattern n} {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {J : Set (ℕ × ℕ)} {F : Flip.FaceField T D}
+  (h : Flip.AbstractCoordinates T D lab J p F) : Flip.FaceWeights T D lab J p fun x => (F x).weights
+UltrametricPotentials.Moments.Flip.FaceWeights.toAbstract {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {J : Set (ℕ × ℕ)} {φ : Collapse.Point T.faces → Weights q}
+  (h : Flip.FaceWeights T D lab J p φ) : Flip.AbstractCoordinates T D lab J p h.lift
+UltrametricPotentials.Moments.Flip.weightPairs_image {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (cap : Moments.Table) (J : Set (ℕ × ℕ)) :
+  Flip.weightPairs T D lab cap J = Flip.readWeights T D '' Flip.fieldPairs T D lab cap J
+UltrametricPotentials.Moments.Flip.weightPairs_closed {n q : ℕ} (T : Present.Pattern n) (D : Flip.LabelMetric q)
+  (lab : Fin (n + 1) → Fin q) (cap : Moments.Table) (J : Set (ℕ × ℕ)) : IsClosed (Flip.weightPairs T D lab cap J)
+UltrametricPotentials.Moments.Flip.task_A2_pointwise.{u_1} {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {J : Set (ℕ × ℕ)} {ι : Type u_1} {l : Filter ι} [l.NeBot]
+  {P : ι → Vary.Config} {cap : Moments.Table} {U : ι → Collapse.Point T.faces → Weights q}
+  {φ : Collapse.Point T.faces → Weights q} (hp : Filter.Tendsto P l (nhds p))
+  (hu : ∀ (x : Collapse.Point T.faces) (k : Fin q), Filter.Tendsto (fun a => U a x k) l (nhds (φ x k)))
+  (h :
+    ∀ᶠ (a : ι) in l, P a ∈ Present.slice T (Flip.occurrenceCosts D lab) cap ∧ Flip.FaceWeights T D lab J (P a) (U a)) :
+  p ∈ Present.slice T (Flip.occurrenceCosts D lab) cap ∧ Flip.FaceWeights T D lab J p φ
+UltrametricPotentials.Moments.Flip.FaceWeights.eq_of_zero {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {J : Set (ℕ × ℕ)} {φ : Collapse.Point T.faces → Weights q}
+  (h : Flip.FaceWeights T D lab J p φ) {x y : Collapse.Point T.faces} (e : Collapse.diskDist T.faces n p x y = 0) :
+  φ x = φ y
+UltrametricPotentials.Moments.Flip.inputSides_tight {n q i j : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {X : Realize.Model n}
+  (ok : Present.Admissible T (Flip.occurrenceCosts D lab) (Flip.inputCaps X) p) (m : (i, j) ∈ Flip.inputSides X D lab) :
+  Collapse.cornerDist T.faces n p i j = Flip.occurrenceCosts D lab i j
+UltrametricPotentials.Moments.Flip.solution_to_field {n q : ℕ} {D : Flip.LabelMetric q} {T : Present.Pattern n}
+  {lab : Fin (n + 1) → Fin q} {p : Vary.Config} {X : Realize.Model n}
+  (ok : Present.Admissible T (Flip.occurrenceCosts D lab) (Flip.inputCaps X) p)
+  (h : Reduce.Solution T p (Flip.targets D lab) (Flip.costs D lab) Flip.diskK (Flip.MassVector.affine D)) :
+  ∃ F, Flip.AbstractCoordinates T D lab (Flip.inputSides X D lab) p F
+UltrametricPotentials.Moments.Flip.CoordinateMap.fixed_traces {n q : ℕ} {D : Flip.LabelMetric q}
+  {lab : Fin (n + 1) → Fin q} {X M : Realize.Model n} {φ : M.Space → Weights q} (h : Flip.CoordinateMap M D lab φ)
+  (ok : Present.Admissible M.pattern (Flip.occurrenceCosts D lab) (Flip.inputCaps X) M.p) :
+  Flip.FaceWeights M.pattern D lab (Flip.inputSides X D lab) M.p (φ ∘ ⋯.project M.p)
+UltrametricPotentials.Moments.Flip.inputPairs_compact {n q : ℕ} (X : Realize.Model n) (T : Present.Pattern n)
+  (D : Flip.LabelMetric q) (lab : Fin (n + 1) → Fin q) :
+  IsCompact (Flip.fieldPairs T D lab (Flip.inputCaps X) (Flip.inputSides X D lab))
+def UltrametricPotentials.Moments.Flip.TraceTest.profile : ℝ → ℝ :=
+fun z => min 1 (max (1 - z) (11 / 10 * (z - 1)))
+def UltrametricPotentials.Moments.Flip.TraceTest.movingPairs : Set
+  (Flip.FieldPair Flip.TraceTest.pattern Flip.TwoLabel.unitLabels) :=
+{z |
+  z ∈
+    Flip.fieldPairs Flip.TraceTest.pattern Flip.TwoLabel.unitLabels Flip.TraceTest.colors
+      (Flip.inputCaps Flip.TraceTest.input) (Flip.TraceTest.tightAt z.1)}
+UltrametricPotentials.Moments.Flip.TraceTest.input_tight :
+  Flip.inputSides Flip.TraceTest.input Flip.TwoLabel.unitLabels Flip.TraceTest.colors = {(0, 1)}
+UltrametricPotentials.Moments.Flip.TraceTest.new_tight : (1, 2) ∈ Flip.TraceTest.tightAt (Present.FlatLimit.u 0)
+UltrametricPotentials.Moments.Flip.TraceTest.midpoint (s : Reduce.RimSide 2 1 2) (ht : 1 / 2 ∈ Set.Icc 0 1) :
+  (Flip.TraceTest.field (Flip.rimPoint Flip.TraceTest.pattern s ht)).weights 1 = 11 / 20 ∧
+    ((Flip.targets Flip.TwoLabel.unitLabels Flip.TraceTest.colors (Reduce.index 2 1)).blend
+            (Flip.targets Flip.TwoLabel.unitLabels Flip.TraceTest.colors (Reduce.index 2 2)) (1 / 2)).weights
+        1 =
+      1 / 2
+UltrametricPotentials.Moments.Flip.TraceTest.moving_not_closed : ¬IsClosed Flip.TraceTest.movingPairs
+UltrametricPotentials.Moments.Flip.TraceTest.fixed_limit :
+  Flip.TraceTest.path 0 ∈
+      Flip.fieldPairs Flip.TraceTest.pattern Flip.TwoLabel.unitLabels Flip.TraceTest.colors
+        (Flip.inputCaps Flip.TraceTest.input)
+        (Flip.inputSides Flip.TraceTest.input Flip.TwoLabel.unitLabels Flip.TraceTest.colors) ∧
+    ¬Present.StrictFaces Flip.TraceTest.pattern.faces (Present.FlatLimit.u 0) ∧
+      Flip.TraceTest.path 0 ∉ Flip.TraceTest.movingPairs
+'UltrametricPotentials.Moments.Flip.rim_in_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.rimPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.rimPoint_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.rimPoint_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.inputSides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.FaceField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.FieldPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AbstractCoordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.fieldPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.closed_forall_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.closed_distance_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.closed_value_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.abstractCoordinates_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_A2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.fieldPairs_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.FaceWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AbstractCoordinates.toWeights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.FaceWeights.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.FaceWeights.toAbstract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.FaceWeights.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.weightPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.readWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.continuous_readWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.weightPairs_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.weightPairs_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.weightPairs_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AbstractCoordinates.of_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.fieldPairs_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.task_A2_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.AbstractCoordinates.eq_of_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.FaceWeights.eq_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.inputCaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.inputSides_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.solution_to_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.CoordinateMap.fixed_traces' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.inputPairs_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.profile_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.profile_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.colors' depends on axioms: [propext]
+'UltrametricPotentials.Moments.Flip.TraceTest.horizontal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.horizontal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.horizontal_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.at_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.horizontal_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.first_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.tightAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.input_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.tight_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.input_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.new_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.movingPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.path_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.fixed_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.moving_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.moving_invalid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.moving_not_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UltrametricPotentials.Moments.Flip.TraceTest.fixed_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
